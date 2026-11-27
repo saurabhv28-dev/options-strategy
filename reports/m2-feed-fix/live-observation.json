@@ -1,0 +1,750 @@
+{
+  "source": "REAL_DEPLOYMENT",
+  "authenticated": true,
+  "samples": [
+    {
+      "time": "2026-11-23T04:32:40.946909+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 218,
+      "ticks_accepted": 218,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25645.7,
+          "exchange_ts": "2026-11-23T04:32:38+00:00",
+          "received_at": "2026-11-23T04:32:40.710946+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63527.15,
+          "exchange_ts": "2026-11-23T04:32:38+00:00",
+          "received_at": "2026-11-23T04:32:40.453960+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:32:42.984055+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 375,
+      "ticks_accepted": 375,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25645.3,
+          "exchange_ts": "2026-11-23T04:32:40+00:00",
+          "received_at": "2026-11-23T04:32:42.959089+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63528.3,
+          "exchange_ts": "2026-11-23T04:32:40+00:00",
+          "received_at": "2026-11-23T04:32:42.959089+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:32:45.027358+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 516,
+      "ticks_accepted": 516,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25647.35,
+          "exchange_ts": "2026-11-23T04:32:42+00:00",
+          "received_at": "2026-11-23T04:32:44.964482+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63533.15,
+          "exchange_ts": "2026-11-23T04:32:42+00:00",
+          "received_at": "2026-11-23T04:32:44.964482+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:32:47.132956+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 658,
+      "ticks_accepted": 658,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25646.9,
+          "exchange_ts": "2026-11-23T04:32:44+00:00",
+          "received_at": "2026-11-23T04:32:46.956201+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63532.55,
+          "exchange_ts": "2026-11-23T04:32:44+00:00",
+          "received_at": "2026-11-23T04:32:46.460336+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:32:49.174267+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 789,
+      "ticks_accepted": 789,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25646.5,
+          "exchange_ts": "2026-11-23T04:32:46+00:00",
+          "received_at": "2026-11-23T04:32:48.975663+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63532.7,
+          "exchange_ts": "2026-11-23T04:32:46+00:00",
+          "received_at": "2026-11-23T04:32:48.975663+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:32:51.225324+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 976,
+      "ticks_accepted": 976,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25647.2,
+          "exchange_ts": "2026-11-23T04:32:48+00:00",
+          "received_at": "2026-11-23T04:32:51.207738+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63537.8,
+          "exchange_ts": "2026-11-23T04:32:48+00:00",
+          "received_at": "2026-11-23T04:32:51.207738+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:32:53.256468+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 1123,
+      "ticks_accepted": 1123,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25647.9,
+          "exchange_ts": "2026-11-23T04:32:50+00:00",
+          "received_at": "2026-11-23T04:32:53.218328+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63544.0,
+          "exchange_ts": "2026-11-23T04:32:50+00:00",
+          "received_at": "2026-11-23T04:32:53.218328+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:32:55.302579+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 1254,
+      "ticks_accepted": 1254,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25647.7,
+          "exchange_ts": "2026-11-23T04:32:52+00:00",
+          "received_at": "2026-11-23T04:32:55.206797+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63547.9,
+          "exchange_ts": "2026-11-23T04:32:52+00:00",
+          "received_at": "2026-11-23T04:32:55.206797+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:32:57.333642+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 1388,
+      "ticks_accepted": 1388,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25646.2,
+          "exchange_ts": "2026-11-23T04:32:54+00:00",
+          "received_at": "2026-11-23T04:32:57.230612+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63538.2,
+          "exchange_ts": "2026-11-23T04:32:54+00:00",
+          "received_at": "2026-11-23T04:32:57.230612+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:32:59.391140+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 1537,
+      "ticks_accepted": 1537,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25645.85,
+          "exchange_ts": "2026-11-23T04:32:56+00:00",
+          "received_at": "2026-11-23T04:32:59.210200+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63536.25,
+          "exchange_ts": "2026-11-23T04:32:56+00:00",
+          "received_at": "2026-11-23T04:32:59.210200+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:01.421576+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 1678,
+      "ticks_accepted": 1678,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25646.05,
+          "exchange_ts": "2026-11-23T04:32:58+00:00",
+          "received_at": "2026-11-23T04:33:01.210733+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63538.7,
+          "exchange_ts": "2026-11-23T04:32:58+00:00",
+          "received_at": "2026-11-23T04:33:01.210733+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:03.453401+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 1830,
+      "ticks_accepted": 1830,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25650.0,
+          "exchange_ts": "2026-11-23T04:33:00+00:00",
+          "received_at": "2026-11-23T04:33:03.209383+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63547.85,
+          "exchange_ts": "2026-11-23T04:33:00+00:00",
+          "received_at": "2026-11-23T04:33:03.209383+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:05.523639+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 1977,
+      "ticks_accepted": 1977,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25652.5,
+          "exchange_ts": "2026-11-23T04:33:03+00:00",
+          "received_at": "2026-11-23T04:33:05.462149+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63549.35,
+          "exchange_ts": "2026-11-23T04:33:03+00:00",
+          "received_at": "2026-11-23T04:33:05.462149+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:07.573859+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 2121,
+      "ticks_accepted": 2121,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25652.75,
+          "exchange_ts": "2026-11-23T04:33:05+00:00",
+          "received_at": "2026-11-23T04:33:07.457424+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63555.45,
+          "exchange_ts": "2026-11-23T04:33:05+00:00",
+          "received_at": "2026-11-23T04:33:07.457424+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:09.627374+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 2260,
+      "ticks_accepted": 2260,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25652.45,
+          "exchange_ts": "2026-11-23T04:33:07+00:00",
+          "received_at": "2026-11-23T04:33:09.457697+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63559.2,
+          "exchange_ts": "2026-11-23T04:33:07+00:00",
+          "received_at": "2026-11-23T04:33:09.457697+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:11.676135+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 2405,
+      "ticks_accepted": 2405,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25654.85,
+          "exchange_ts": "2026-11-23T04:33:09+00:00",
+          "received_at": "2026-11-23T04:33:11.456672+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63565.15,
+          "exchange_ts": "2026-11-23T04:33:09+00:00",
+          "received_at": "2026-11-23T04:33:11.456672+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:13.706457+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 2552,
+      "ticks_accepted": 2552,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25654.15,
+          "exchange_ts": "2026-11-23T04:33:11+00:00",
+          "received_at": "2026-11-23T04:33:13.463300+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63567.7,
+          "exchange_ts": "2026-11-23T04:33:11+00:00",
+          "received_at": "2026-11-23T04:33:13.463300+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:15.756557+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 2713,
+      "ticks_accepted": 2713,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25654.2,
+          "exchange_ts": "2026-11-23T04:33:13+00:00",
+          "received_at": "2026-11-23T04:33:15.724744+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63568.95,
+          "exchange_ts": "2026-11-23T04:33:13+00:00",
+          "received_at": "2026-11-23T04:33:15.458065+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:17.831005+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 2852,
+      "ticks_accepted": 2852,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25652.55,
+          "exchange_ts": "2026-11-23T04:33:15+00:00",
+          "received_at": "2026-11-23T04:33:17.709231+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63560.65,
+          "exchange_ts": "2026-11-23T04:33:15+00:00",
+          "received_at": "2026-11-23T04:33:17.458150+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:19.867026+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 2994,
+      "ticks_accepted": 2994,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25653.2,
+          "exchange_ts": "2026-11-23T04:33:17+00:00",
+          "received_at": "2026-11-23T04:33:19.707978+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63562.95,
+          "exchange_ts": "2026-11-23T04:33:17+00:00",
+          "received_at": "2026-11-23T04:33:19.458302+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:21.918509+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 3129,
+      "ticks_accepted": 3129,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25649.25,
+          "exchange_ts": "2026-11-23T04:33:19+00:00",
+          "received_at": "2026-11-23T04:33:21.706543+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63549.95,
+          "exchange_ts": "2026-11-23T04:33:19+00:00",
+          "received_at": "2026-11-23T04:33:21.458916+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:23.958891+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 3275,
+      "ticks_accepted": 3275,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25648.6,
+          "exchange_ts": "2026-11-23T04:33:21+00:00",
+          "received_at": "2026-11-23T04:33:23.956742+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63549.8,
+          "exchange_ts": "2026-11-23T04:33:21+00:00",
+          "received_at": "2026-11-23T04:33:23.956742+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:26.010278+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 3432,
+      "ticks_accepted": 3432,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25650.2,
+          "exchange_ts": "2026-11-23T04:33:23+00:00",
+          "received_at": "2026-11-23T04:33:25.979433+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63556.4,
+          "exchange_ts": "2026-11-23T04:33:23+00:00",
+          "received_at": "2026-11-23T04:33:25.979433+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:28.045843+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 3569,
+      "ticks_accepted": 3569,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25651.1,
+          "exchange_ts": "2026-11-23T04:33:25+00:00",
+          "received_at": "2026-11-23T04:33:28.022725+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63557.6,
+          "exchange_ts": "2026-11-23T04:33:25+00:00",
+          "received_at": "2026-11-23T04:33:28.022725+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:30.115182+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 3710,
+      "ticks_accepted": 3710,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25650.9,
+          "exchange_ts": "2026-11-23T04:33:27+00:00",
+          "received_at": "2026-11-23T04:33:29.993493+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63561.15,
+          "exchange_ts": "2026-11-23T04:33:27+00:00",
+          "received_at": "2026-11-23T04:33:29.993493+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:32.175061+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 3847,
+      "ticks_accepted": 3847,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25650.2,
+          "exchange_ts": "2026-11-23T04:33:29+00:00",
+          "received_at": "2026-11-23T04:33:31.966292+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63558.2,
+          "exchange_ts": "2026-11-23T04:33:29+00:00",
+          "received_at": "2026-11-23T04:33:31.966292+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:34.258951+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 4027,
+      "ticks_accepted": 4027,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25649.45,
+          "exchange_ts": "2026-11-23T04:33:31+00:00",
+          "received_at": "2026-11-23T04:33:34.218351+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63555.05,
+          "exchange_ts": "2026-11-23T04:33:31+00:00",
+          "received_at": "2026-11-23T04:33:34.218351+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:36.289243+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 4158,
+      "ticks_accepted": 4158,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25649.15,
+          "exchange_ts": "2026-11-23T04:33:33+00:00",
+          "received_at": "2026-11-23T04:33:36.210013+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63548.8,
+          "exchange_ts": "2026-11-23T04:33:33+00:00",
+          "received_at": "2026-11-23T04:33:36.210013+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:38.371725+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 4314,
+      "ticks_accepted": 4314,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25649.85,
+          "exchange_ts": "2026-11-23T04:33:35+00:00",
+          "received_at": "2026-11-23T04:33:38.224129+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63549.6,
+          "exchange_ts": "2026-11-23T04:33:35+00:00",
+          "received_at": "2026-11-23T04:33:38.224129+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:40.422462+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 4447,
+      "ticks_accepted": 4447,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25651.65,
+          "exchange_ts": "2026-11-23T04:33:37+00:00",
+          "received_at": "2026-11-23T04:33:40.219752+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63554.4,
+          "exchange_ts": "2026-11-23T04:33:37+00:00",
+          "received_at": "2026-11-23T04:33:40.219752+00:00"
+        }
+      ]
+    },
+    {
+      "time": "2026-11-23T04:33:42.473118+00:00",
+      "stream_status": "CONNECTED",
+      "ticks_received": 4608,
+      "ticks_accepted": 4608,
+      "ticks_rejected_old": 0,
+      "error_code": null,
+      "indices": [
+        {
+          "index": "NIFTY",
+          "data_status": "LIVE",
+          "spot": 25649.45,
+          "exchange_ts": "2026-11-23T04:33:40+00:00",
+          "received_at": "2026-11-23T04:33:42.460407+00:00"
+        },
+        {
+          "index": "BANKNIFTY",
+          "data_status": "LIVE",
+          "spot": 63551.15,
+          "exchange_ts": "2026-11-23T04:33:39+00:00",
+          "received_at": "2026-11-23T04:33:42.211846+00:00"
+        }
+      ]
+    }
+  ]
+}

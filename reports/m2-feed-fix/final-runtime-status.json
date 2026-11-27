@@ -1,0 +1,9 @@
+{
+  "authenticated": true,
+  "stream_status": "CONNECTED",
+  "last_tick_at": "2026-11-23T09:40:55.700198+00:00",
+  "ticks_received": 701528,
+  "ticks_accepted": 701527,
+  "ticks_rejected_old": 1,
+  "error_code": null
+}

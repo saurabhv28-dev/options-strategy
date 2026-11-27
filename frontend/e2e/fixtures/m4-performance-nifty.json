@@ -1,0 +1,882 @@
+{
+ "index": "NIFTY",
+ "status": "READY",
+ "run_id": "63f0f06f2ce48ace347ac07aecde98d9",
+ "created_at": "2026-11-23T07:46:07.944006+00:00",
+ "parameters": {
+  "validation_version": "m4-validation-1.0",
+  "rule_version": "m4-rules-1.0",
+  "rules_digest": "21e593598570337b701223e1eb9701dbd1371f73772b05452b2bcee1943ed55d",
+  "history_artifact_sha256": "c11ef7700e4bf38c27b70ea8a3174a5703f4c612f3b8695c4d31d1031d9a7f38",
+  "history_build": "m4-history-1.0",
+  "pairs_digest": "628d53912d14d291294cc6a27fc2474f3e52290022da9f1200ebb75b2b18224c",
+  "validated_pairs": 1231,
+  "cutoff": "EOD close of each session",
+  "fitted_parameters": "NONE",
+  "sample_start": {
+   "NIFTY": "2020-07-23",
+   "BANKNIFTY": "2023-10-19"
+  }
+ },
+ "historical": {
+  "NEXT_SESSION": {
+   "first_session": "2020-07-23",
+   "last_session": "2026-11-20",
+   "direction": {
+    "n": 1572,
+    "hits": 578,
+    "accuracy": 0.3677,
+    "accuracy_ci95": [
+     0.3442,
+     0.3918
+    ],
+    "realized_base_rates": {
+     "BULLISH": 0.327,
+     "SIDEWAYS": 0.4109,
+     "BEARISH": 0.2621
+    },
+    "predicted_rates": {
+     "BULLISH": 0.2754,
+     "SIDEWAYS": 0.5254,
+     "BEARISH": 0.1991
+    },
+    "confusion": {
+     "BULLISH": {
+      "BULLISH": 138,
+      "SIDEWAYS": 207,
+      "BEARISH": 88
+     },
+     "SIDEWAYS": {
+      "BULLISH": 252,
+      "SIDEWAYS": 345,
+      "BEARISH": 229
+     },
+     "BEARISH": {
+      "BULLISH": 124,
+      "SIDEWAYS": 94,
+      "BEARISH": 95
+     }
+    },
+    "baseline_majority": {
+     "label": "SIDEWAYS",
+     "accuracy": 0.4109,
+     "note": "Most frequent realized class over the whole period (uses hindsight; an upper bound for a constant forecast)."
+    },
+    "p_value_vs_majority": 0.999793,
+    "baseline_direction_persistence": {
+     "n": 1572,
+     "accuracy": 0.3709,
+     "engine_accuracy_same_rows": 0.3677
+    },
+    "by_conviction": {
+     "LOW": {
+      "n": 416,
+      "accuracy": 0.3534
+     },
+     "MODERATE": {
+      "n": 542,
+      "accuracy": 0.4059
+     },
+     "HIGH": {
+      "n": 614,
+      "accuracy": 0.3436
+     }
+    },
+    "calibration": {
+     "BULLISH": [
+      {
+       "score_from": 0,
+       "score_to": 20,
+       "n": 538,
+       "realized_frequency": 0.3476,
+       "mean_score": 10.75
+      },
+      {
+       "score_from": 20,
+       "score_to": 40,
+       "n": 529,
+       "realized_frequency": 0.31,
+       "mean_score": 29.61
+      },
+      {
+       "score_from": 40,
+       "score_to": 60,
+       "n": 333,
+       "realized_frequency": 0.3153,
+       "mean_score": 49.48
+      },
+      {
+       "score_from": 60,
+       "score_to": 80,
+       "n": 165,
+       "realized_frequency": 0.3333,
+       "mean_score": 67.6
+      },
+      {
+       "score_from": 80,
+       "score_to": 100,
+       "n": 7,
+       "realized_frequency": 0.4286,
+       "mean_score": 82.47
+      }
+     ],
+     "SIDEWAYS": [
+      {
+       "score_from": 0,
+       "score_to": 20,
+       "n": 75,
+       "realized_frequency": 0.3867,
+       "mean_score": 15.49
+      },
+      {
+       "score_from": 20,
+       "score_to": 40,
+       "n": 529,
+       "realized_frequency": 0.4045,
+       "mean_score": 31.92
+      },
+      {
+       "score_from": 40,
+       "score_to": 60,
+       "n": 775,
+       "realized_frequency": 0.4245,
+       "mean_score": 49.13
+      },
+      {
+       "score_from": 60,
+       "score_to": 80,
+       "n": 181,
+       "realized_frequency": 0.3812,
+       "mean_score": 65.99
+      },
+      {
+       "score_from": 80,
+       "score_to": 100,
+       "n": 12,
+       "realized_frequency": 0.4167,
+       "mean_score": 82.36
+      }
+     ],
+     "BEARISH": [
+      {
+       "score_from": 0,
+       "score_to": 20,
+       "n": 755,
+       "realized_frequency": 0.2199,
+       "mean_score": 8.07
+      },
+      {
+       "score_from": 20,
+       "score_to": 40,
+       "n": 467,
+       "realized_frequency": 0.2848,
+       "mean_score": 28.5
+      },
+      {
+       "score_from": 40,
+       "score_to": 60,
+       "n": 236,
+       "realized_frequency": 0.3559,
+       "mean_score": 48.47
+      },
+      {
+       "score_from": 60,
+       "score_to": 80,
+       "n": 110,
+       "realized_frequency": 0.2636,
+       "mean_score": 66.42
+      },
+      {
+       "score_from": 80,
+       "score_to": 100,
+       "n": 4,
+       "realized_frequency": 0.0,
+       "mean_score": 83.38
+      }
+     ]
+    },
+    "directional_sign": {
+     "n": 746,
+     "hits": 407,
+     "accuracy": 0.5456,
+     "accuracy_ci95": [
+      0.5097,
+      0.581
+     ],
+     "p_value_vs_half": 0.007056,
+     "note": "Among BULLISH/BEARISH calls: share where the realized return had the called sign."
+    },
+    "mean_realized_return_sigma_by_call": {
+     "BULLISH": {
+      "n": 433,
+      "mean_sigma": 0.1313
+     },
+     "SIDEWAYS": {
+      "n": 826,
+      "mean_sigma": 0.0123
+     },
+     "BEARISH": {
+      "n": 313,
+      "mean_sigma": 0.047
+     }
+    },
+    "by_year": {
+     "2020": {
+      "n": 113,
+      "accuracy": 0.3894
+     },
+     "2021": {
+      "n": 248,
+      "accuracy": 0.3226
+     },
+     "2022": {
+      "n": 248,
+      "accuracy": 0.3871
+     },
+     "2023": {
+      "n": 246,
+      "accuracy": 0.4024
+     },
+     "2024": {
+      "n": 249,
+      "accuracy": 0.3574
+     },
+     "2025": {
+      "n": 249,
+      "accuracy": 0.3494
+     },
+     "2026": {
+      "n": 219,
+      "accuracy": 0.379
+     }
+    },
+    "full_evidence_period": {
+     "n": 1231,
+     "accuracy": 0.3753,
+     "first_session": "2021-11-22",
+     "note": "Assessments where price, OI/PCR (and, for NIFTY, premium) evidence were all available."
+    },
+    "evidence_diagnostics": {
+     "implied_vs_realized": {
+      "directional_n": 0,
+      "directional_sign_accuracy": null,
+      "mean_signed_outcome_sigma": null,
+      "sideways_n": 415,
+      "sideways_realized_rate": 0.5253
+     },
+     "last_session": {
+      "directional_n": 874,
+      "directional_sign_accuracy": 0.5515,
+      "mean_signed_outcome_sigma": 0.0886,
+      "sideways_n": 358,
+      "sideways_realized_rate": 0.4665
+     },
+     "momentum_5": {
+      "directional_n": 946,
+      "directional_sign_accuracy": 0.5529,
+      "mean_signed_outcome_sigma": 0.0498,
+      "sideways_n": 282,
+      "sideways_realized_rate": 0.4113
+     },
+     "oi_flow": {
+      "directional_n": 1151,
+      "directional_sign_accuracy": 0.523,
+      "mean_signed_outcome_sigma": 0.0517,
+      "sideways_n": 39,
+      "sideways_realized_rate": 0.4615
+     },
+     "pcr_change": {
+      "directional_n": 725,
+      "directional_sign_accuracy": 0.531,
+      "mean_signed_outcome_sigma": 0.0911,
+      "sideways_n": 109,
+      "sideways_realized_rate": 0.3761
+     },
+     "pcr_extreme": {
+      "directional_n": 128,
+      "directional_sign_accuracy": 0.3828,
+      "mean_signed_outcome_sigma": -0.3055,
+      "sideways_n": 932,
+      "sideways_realized_rate": 0.4238
+     },
+     "premium_level": {
+      "directional_n": 0,
+      "directional_sign_accuracy": null,
+      "mean_signed_outcome_sigma": null,
+      "sideways_n": 366,
+      "sideways_realized_rate": 0.4426
+     },
+     "range_20": {
+      "directional_n": 1074,
+      "directional_sign_accuracy": 0.5549,
+      "mean_signed_outcome_sigma": 0.0549,
+      "sideways_n": 241,
+      "sideways_realized_rate": 0.4025
+     },
+     "realized_vol": {
+      "directional_n": 0,
+      "directional_sign_accuracy": null,
+      "mean_signed_outcome_sigma": null,
+      "sideways_n": 724,
+      "sideways_realized_rate": 0.4434
+     },
+     "trend_20": {
+      "directional_n": 958,
+      "directional_sign_accuracy": 0.5501,
+      "mean_signed_outcome_sigma": 0.0403,
+      "sideways_n": 308,
+      "sideways_realized_rate": 0.3701
+     }
+    },
+    "assessments": 1573,
+    "insufficient": 0,
+    "resolved": 1572,
+    "unavailable_outcomes": 1
+   },
+   "volatility": {
+    "level": {
+     "n": 1572,
+     "hits": 716,
+     "accuracy": 0.4555,
+     "accuracy_ci95": [
+      0.431,
+      0.4802
+     ],
+     "realized_base_rates": {
+      "LOW": 0.3015,
+      "NORMAL": 0.4701,
+      "HIGH": 0.1813,
+      "EXTREME": 0.0471
+     },
+     "predicted_rates": {
+      "LOW": 0.3238,
+      "NORMAL": 0.4841,
+      "HIGH": 0.1539,
+      "EXTREME": 0.0382
+     },
+     "confusion": {
+      "LOW": {
+       "LOW": 253,
+       "NORMAL": 223,
+       "HIGH": 32,
+       "EXTREME": 1
+      },
+      "NORMAL": {
+       "LOW": 187,
+       "NORMAL": 383,
+       "HIGH": 164,
+       "EXTREME": 27
+      },
+      "HIGH": {
+       "LOW": 33,
+       "NORMAL": 115,
+       "HIGH": 64,
+       "EXTREME": 30
+      },
+      "EXTREME": {
+       "LOW": 1,
+       "NORMAL": 18,
+       "HIGH": 25,
+       "EXTREME": 16
+      }
+     },
+     "baseline_majority": {
+      "label": "NORMAL",
+      "accuracy": 0.4701,
+      "note": "Most frequent realized class over the whole period (uses hindsight; an upper bound for a constant forecast)."
+     },
+     "p_value_vs_majority": 0.882539,
+     "baseline_vol_level_persistence": {
+      "n": 1572,
+      "accuracy": 0.4637,
+      "engine_accuracy_same_rows": 0.4555
+     },
+     "spearman_level_percentile_vs_realized_vol": 0.338
+    },
+    "trend": {
+     "n": 1572,
+     "hits": 688,
+     "accuracy": 0.4377,
+     "accuracy_ci95": [
+      0.4133,
+      0.4623
+     ],
+     "realized_base_rates": {
+      "EXPANDING": 0.2945,
+      "STABLE": 0.4033,
+      "CONTRACTING": 0.3022
+     },
+     "predicted_rates": {
+      "EXPANDING": 0.1113,
+      "STABLE": 0.7894,
+      "CONTRACTING": 0.0992
+     },
+     "confusion": {
+      "EXPANDING": {
+       "EXPANDING": 102,
+       "STABLE": 53,
+       "CONTRACTING": 20
+      },
+      "STABLE": {
+       "EXPANDING": 340,
+       "STABLE": 516,
+       "CONTRACTING": 385
+      },
+      "CONTRACTING": {
+       "EXPANDING": 21,
+       "STABLE": 65,
+       "CONTRACTING": 70
+      }
+     },
+     "baseline_majority": {
+      "label": "STABLE",
+      "accuracy": 0.4033,
+      "note": "Most frequent realized class over the whole period (uses hindsight; an upper bound for a constant forecast)."
+     },
+     "p_value_vs_majority": 0.003064,
+     "baseline_vol_trend_persistence": {
+      "n": 1572,
+      "accuracy": 0.416,
+      "engine_accuracy_same_rows": 0.4377
+     }
+    }
+   }
+  },
+  "MULTI_SESSION_3_5": {
+   "first_session": "2020-07-23",
+   "last_session": "2026-11-20",
+   "direction": {
+    "n": 1568,
+    "hits": 566,
+    "accuracy": 0.361,
+    "accuracy_ci95": [
+     0.3376,
+     0.3851
+    ],
+    "realized_base_rates": {
+     "BULLISH": 0.3699,
+     "SIDEWAYS": 0.3712,
+     "BEARISH": 0.2589
+    },
+    "predicted_rates": {
+     "BULLISH": 0.2812,
+     "SIDEWAYS": 0.5485,
+     "BEARISH": 0.1703
+    },
+    "confusion": {
+     "BULLISH": {
+      "BULLISH": 169,
+      "SIDEWAYS": 178,
+      "BEARISH": 94
+     },
+     "SIDEWAYS": {
+      "BULLISH": 303,
+      "SIDEWAYS": 321,
+      "BEARISH": 236
+     },
+     "BEARISH": {
+      "BULLISH": 108,
+      "SIDEWAYS": 83,
+      "BEARISH": 76
+     }
+    },
+    "baseline_majority": {
+     "label": "SIDEWAYS",
+     "accuracy": 0.3712,
+     "note": "Most frequent realized class over the whole period (uses hindsight; an upper bound for a constant forecast)."
+    },
+    "p_value_vs_majority": 0.805632,
+    "baseline_direction_persistence": {
+     "n": 1568,
+     "accuracy": 0.3355,
+     "engine_accuracy_same_rows": 0.361
+    },
+    "non_overlapping": {
+     "n": 314,
+     "accuracy": 0.3503,
+     "accuracy_ci95": [
+      0.2996,
+      0.4046
+     ],
+     "p_value_vs_majority": 0.889127,
+     "note": "Every 5th assessment, so outcome windows do not overlap."
+    },
+    "by_conviction": {
+     "LOW": {
+      "n": 359,
+      "accuracy": 0.3538
+     },
+     "MODERATE": {
+      "n": 475,
+      "accuracy": 0.3453
+     },
+     "HIGH": {
+      "n": 734,
+      "accuracy": 0.3747
+     }
+    },
+    "calibration": {
+     "BULLISH": [
+      {
+       "score_from": 0,
+       "score_to": 20,
+       "n": 557,
+       "realized_frequency": 0.3752,
+       "mean_score": 10.8
+      },
+      {
+       "score_from": 20,
+       "score_to": 40,
+       "n": 489,
+       "realized_frequency": 0.3354,
+       "mean_score": 29.22
+      },
+      {
+       "score_from": 40,
+       "score_to": 60,
+       "n": 318,
+       "realized_frequency": 0.3679,
+       "mean_score": 49.43
+      },
+      {
+       "score_from": 60,
+       "score_to": 80,
+       "n": 190,
+       "realized_frequency": 0.4368,
+       "mean_score": 68.3
+      },
+      {
+       "score_from": 80,
+       "score_to": 100,
+       "n": 14,
+       "realized_frequency": 0.5,
+       "mean_score": 82.63
+      }
+     ],
+     "SIDEWAYS": [
+      {
+       "score_from": 0,
+       "score_to": 20,
+       "n": 78,
+       "realized_frequency": 0.3462,
+       "mean_score": 15.48
+      },
+      {
+       "score_from": 20,
+       "score_to": 40,
+       "n": 495,
+       "realized_frequency": 0.3576,
+       "mean_score": 31.25
+      },
+      {
+       "score_from": 40,
+       "score_to": 60,
+       "n": 727,
+       "realized_frequency": 0.3769,
+       "mean_score": 49.62
+      },
+      {
+       "score_from": 60,
+       "score_to": 80,
+       "n": 254,
+       "realized_frequency": 0.3898,
+       "mean_score": 66.7
+      },
+      {
+       "score_from": 80,
+       "score_to": 100,
+       "n": 14,
+       "realized_frequency": 0.3571,
+       "mean_score": 82.62
+      }
+     ],
+     "BEARISH": [
+      {
+       "score_from": 0,
+       "score_to": 20,
+       "n": 893,
+       "realized_frequency": 0.243,
+       "mean_score": 8.82
+      },
+      {
+       "score_from": 20,
+       "score_to": 40,
+       "n": 363,
+       "realized_frequency": 0.2645,
+       "mean_score": 29.24
+      },
+      {
+       "score_from": 40,
+       "score_to": 60,
+       "n": 207,
+       "realized_frequency": 0.314,
+       "mean_score": 49.12
+      },
+      {
+       "score_from": 60,
+       "score_to": 80,
+       "n": 102,
+       "realized_frequency": 0.2745,
+       "mean_score": 67.54
+      },
+      {
+       "score_from": 80,
+       "score_to": 100,
+       "n": 3,
+       "realized_frequency": 0.0,
+       "mean_score": 83.4
+      }
+     ]
+    },
+    "directional_sign": {
+     "n": 708,
+     "hits": 376,
+     "accuracy": 0.5311,
+     "accuracy_ci95": [
+      0.4942,
+      0.5676
+     ],
+     "p_value_vs_half": 0.05301,
+     "note": "Among BULLISH/BEARISH calls: share where the realized return had the called sign."
+    },
+    "mean_realized_return_sigma_by_call": {
+     "BULLISH": {
+      "n": 441,
+      "mean_sigma": 0.1639
+     },
+     "SIDEWAYS": {
+      "n": 860,
+      "mean_sigma": 0.0972
+     },
+     "BEARISH": {
+      "n": 267,
+      "mean_sigma": 0.1357
+     }
+    },
+    "by_year": {
+     "2020": {
+      "n": 113,
+      "accuracy": 0.3805
+     },
+     "2021": {
+      "n": 248,
+      "accuracy": 0.4395
+     },
+     "2022": {
+      "n": 248,
+      "accuracy": 0.3105
+     },
+     "2023": {
+      "n": 246,
+      "accuracy": 0.3496
+     },
+     "2024": {
+      "n": 249,
+      "accuracy": 0.2851
+     },
+     "2025": {
+      "n": 249,
+      "accuracy": 0.3414
+     },
+     "2026": {
+      "n": 215,
+      "accuracy": 0.4419
+     }
+    },
+    "full_evidence_period": {
+     "n": 1229,
+     "accuracy": 0.3426,
+     "first_session": "2021-11-22",
+     "note": "Assessments where price, OI/PCR (and, for NIFTY, premium) evidence were all available."
+    },
+    "evidence_diagnostics": {
+     "implied_vs_realized": {
+      "directional_n": 0,
+      "directional_sign_accuracy": null,
+      "mean_signed_outcome_sigma": null,
+      "sideways_n": 413,
+      "sideways_realized_rate": 0.4407
+     },
+     "last_session": {
+      "directional_n": 871,
+      "directional_sign_accuracy": 0.5327,
+      "mean_signed_outcome_sigma": 0.0653,
+      "sideways_n": 358,
+      "sideways_realized_rate": 0.3799
+     },
+     "momentum_5": {
+      "directional_n": 944,
+      "directional_sign_accuracy": 0.535,
+      "mean_signed_outcome_sigma": 0.0359,
+      "sideways_n": 281,
+      "sideways_realized_rate": 0.3203
+     },
+     "oi_flow": {
+      "directional_n": 1149,
+      "directional_sign_accuracy": 0.51,
+      "mean_signed_outcome_sigma": 0.0311,
+      "sideways_n": 39,
+      "sideways_realized_rate": 0.4872
+     },
+     "pcr_change": {
+      "directional_n": 724,
+      "directional_sign_accuracy": 0.4682,
+      "mean_signed_outcome_sigma": -0.0073,
+      "sideways_n": 109,
+      "sideways_realized_rate": 0.4587
+     },
+     "pcr_extreme": {
+      "directional_n": 128,
+      "directional_sign_accuracy": 0.4375,
+      "mean_signed_outcome_sigma": -0.178,
+      "sideways_n": 930,
+      "sideways_realized_rate": 0.3763
+     },
+     "premium_level": {
+      "directional_n": 0,
+      "directional_sign_accuracy": null,
+      "mean_signed_outcome_sigma": null,
+      "sideways_n": 366,
+      "sideways_realized_rate": 0.3607
+     },
+     "range_20": {
+      "directional_n": 1070,
+      "directional_sign_accuracy": 0.5402,
+      "mean_signed_outcome_sigma": 0.0611,
+      "sideways_n": 241,
+      "sideways_realized_rate": 0.3402
+     },
+     "realized_vol": {
+      "directional_n": 0,
+      "directional_sign_accuracy": null,
+      "mean_signed_outcome_sigma": null,
+      "sideways_n": 720,
+      "sideways_realized_rate": 0.4042
+     },
+     "trend_20": {
+      "directional_n": 954,
+      "directional_sign_accuracy": 0.5461,
+      "mean_signed_outcome_sigma": 0.0827,
+      "sideways_n": 308,
+      "sideways_realized_rate": 0.4058
+     }
+    },
+    "assessments": 1573,
+    "insufficient": 0,
+    "resolved": 1568,
+    "unavailable_outcomes": 5
+   },
+   "volatility": {
+    "level": {
+     "n": 1568,
+     "hits": 836,
+     "accuracy": 0.5332,
+     "accuracy_ci95": [
+      0.5084,
+      0.5577
+     ],
+     "realized_base_rates": {
+      "LOW": 0.3221,
+      "NORMAL": 0.4483,
+      "HIGH": 0.1786,
+      "EXTREME": 0.051
+     },
+     "predicted_rates": {
+      "LOW": 0.3246,
+      "NORMAL": 0.4828,
+      "HIGH": 0.1543,
+      "EXTREME": 0.0383
+     },
+     "confusion": {
+      "LOW": {
+       "LOW": 317,
+       "NORMAL": 177,
+       "HIGH": 15,
+       "EXTREME": 0
+      },
+      "NORMAL": {
+       "LOW": 167,
+       "NORMAL": 410,
+       "HIGH": 161,
+       "EXTREME": 19
+      },
+      "HIGH": {
+       "LOW": 21,
+       "NORMAL": 105,
+       "HIGH": 82,
+       "EXTREME": 34
+      },
+      "EXTREME": {
+       "LOW": 0,
+       "NORMAL": 11,
+       "HIGH": 22,
+       "EXTREME": 27
+      }
+     },
+     "baseline_majority": {
+      "label": "NORMAL",
+      "accuracy": 0.4483,
+      "note": "Most frequent realized class over the whole period (uses hindsight; an upper bound for a constant forecast)."
+     },
+     "p_value_vs_majority": 0.0,
+     "baseline_vol_level_persistence": {
+      "n": 1568,
+      "accuracy": 0.5166,
+      "engine_accuracy_same_rows": 0.5332
+     },
+     "spearman_level_percentile_vs_realized_vol": 0.4312
+    },
+    "trend": {
+     "n": 1568,
+     "hits": 893,
+     "accuracy": 0.5695,
+     "accuracy_ci95": [
+      0.5449,
+      0.5938
+     ],
+     "realized_base_rates": {
+      "EXPANDING": 0.2188,
+      "STABLE": 0.5746,
+      "CONTRACTING": 0.2066
+     },
+     "predicted_rates": {
+      "EXPANDING": 0.1537,
+      "STABLE": 0.6684,
+      "CONTRACTING": 0.1779
+     },
+     "confusion": {
+      "EXPANDING": {
+       "EXPANDING": 107,
+       "STABLE": 110,
+       "CONTRACTING": 24
+      },
+      "STABLE": {
+       "EXPANDING": 190,
+       "STABLE": 672,
+       "CONTRACTING": 186
+      },
+      "CONTRACTING": {
+       "EXPANDING": 46,
+       "STABLE": 119,
+       "CONTRACTING": 114
+      }
+     },
+     "baseline_majority": {
+      "label": "STABLE",
+      "accuracy": 0.5746,
+      "note": "Most frequent realized class over the whole period (uses hindsight; an upper bound for a constant forecast)."
+     },
+     "p_value_vs_majority": 0.668287,
+     "baseline_vol_trend_persistence": {
+      "n": 1568,
+      "accuracy": 0.5102,
+      "engine_accuracy_same_rows": 0.5695
+     }
+    }
+   }
+  }
+ },
+ "live": {},
+ "intraday_history": "NOT_AVAILABLE: no verified intraday index history exists before the live feed started on 2026-11-23; intraday assessments are evaluated as live outcomes accumulate.",
+ "fixture": "TEST_FIXTURE / SIMULATED market inputs generated by reports/m4/make_ui_fixtures.py"
+}

@@ -1,0 +1,37 @@
+name: options-intelligence
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: options
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-research-only}
+      POSTGRES_DB: intelligence
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["application-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U options -d intelligence"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://options:${POSTGRES_PASSWORD:-local-research-only}@db:5432/intelligence
+    volumes: ["./reports/backfill_5y:/archive:ro", "./backend/env:/workspace/backend/.env:ro"]
+    ports: ["127.0.0.1:8000:8000", "127.0.0.1:8765:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/system/status')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  ui:
+    build: ./frontend
+    ports: ["127.0.0.1:5173:80"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  application-db:

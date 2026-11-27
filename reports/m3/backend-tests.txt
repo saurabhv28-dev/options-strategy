@@ -1,0 +1,74 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\options-strategy\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\options-strategy
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 58 items
+
+tests/test_pilot.py::PilotTests::test_activity_exclusions PASSED         [  1%]
+tests/test_pilot.py::PilotTests::test_all_internal_dates_checked PASSED  [  3%]
+tests/test_pilot.py::PilotTests::test_both_formats_and_exact_filter PASSED [  5%]
+tests/test_pilot.py::PilotTests::test_calendar_counts_holiday_weekend_and_shift PASSED [  6%]
+tests/test_pilot.py::PilotTests::test_expiry_and_tie PASSED              [  8%]
+tests/test_pilot.py::PilotTests::test_failed_fetch_recoverable PASSED    [ 10%]
+tests/test_pilot.py::PilotTests::test_gap_corruption_hash_and_recovery PASSED [ 12%]
+tests/test_pilot.py::PilotTests::test_invalid_close_and_settlement PASSED [ 13%]
+tests/test_pilot.py::PilotTests::test_never_mix_legs PASSED              [ 15%]
+tests/test_pilot.py::PilotTests::test_normalization PASSED               [ 17%]
+tests/test_pilot.py::PilotTests::test_pipeline_idempotency_controls_and_provenance PASSED [ 18%]
+tests/test_pilot.py::PilotTests::test_spot_rejects_duplicates_zero_and_wrong_date PASSED [ 20%]
+gate_b_tests/test_rolling.py::GateBTests::test_calendar PASSED           [ 22%]
+gate_b_tests/test_rolling.py::GateBTests::test_family_and_leakage PASSED [ 24%]
+gate_b_tests/test_rolling.py::GateBTests::test_mean_of_ratios PASSED     [ 25%]
+gate_b_tests/test_rolling.py::GateBTests::test_normalization PASSED      [ 27%]
+gate_b_tests/test_rolling.py::GateBTests::test_percentile_suppression PASSED [ 29%]
+gate_b_tests/test_spot_import.py::SpotImportTests::test_annual_import_checks_dates_hash_and_overlaps PASSED [ 31%]
+backend/tests/test_foundation.py::test_idempotent_exact_source_and_pair_reconciliation PASSED [ 32%]
+backend/tests/test_foundation.py::test_api_all_stats_match_source PASSED [ 34%]
+backend/tests/test_foundation.py::test_unavailable_validation_export_lineage PASSED [ 36%]
+backend/tests/test_foundation.py::test_invalid_import_is_atomic PASSED   [ 37%]
+backend/tests/test_foundation.py::test_migration_rollback PASSED         [ 39%]
+backend/tests/test_kite.py::test_actual_contract_atm_dte_and_normalization PASSED [ 41%]
+backend/tests/test_kite.py::test_partial_stale_skew_and_monotonic PASSED [ 43%]
+backend/tests/test_kite.py::test_calendar_switch_special_and_zero PASSED [ 44%]
+backend/tests/test_kite.py::test_roll_token_reuse_and_missing_pair PASSED [ 46%]
+backend/tests/test_kite.py::test_auth_binding_replay_and_csrf PASSED     [ 48%]
+backend/tests/test_kite.py::test_auth_missing_wrong_cookie_and_configuration PASSED [ 50%]
+backend/tests/test_kite.py::test_compare_contracts_and_ws PASSED         [ 51%]
+backend/tests/test_kite.py::test_storage_observed_separate_from_derived PASSED [ 53%]
+backend/tests/test_kite.py::test_ticker_reconnect_single_connection_and_expiry PASSED [ 55%]
+backend/tests/test_kite.py::test_depth_missing_pair_and_recycled_token PASSED [ 56%]
+backend/tests/test_kite.py::test_market_closed_and_unknown_calendar PASSED [ 58%]
+backend/tests/test_kite.py::test_sdk_binary_tick_after_rest_is_not_dropped PASSED [ 60%]
+backend/tests/test_kite.py::test_socket_operations_dispatched_to_running_reactor PASSED [ 62%]
+backend/tests/test_kite.py::test_silent_feed_recovers_without_losing_auth_and_is_bounded PASSED [ 63%]
+backend/tests/test_kite.py::test_old_socket_callbacks_cannot_restore_disconnected_session PASSED [ 65%]
+backend/tests/test_premiums.py::test_tracked_expiries_roles_and_comparability PASSED [ 67%]
+backend/tests/test_premiums.py::test_live_atm_premiums_normalized_with_decimal_math PASSED [ 68%]
+backend/tests/test_premiums.py::test_stale_skew_and_missing_legs_are_invalid_not_filled PASSED [ 70%]
+backend/tests/test_premiums.py::test_feed_and_session_states_block_observations PASSED [ 72%]
+backend/tests/test_premiums.py::test_minute_series_rolling_vs_fixed_and_restart_restore PASSED [ 74%]
+backend/tests/test_premiums.py::test_bank_nifty_and_zero_dte_series_are_recorded_without_history PASSED [ 75%]
+backend/tests/test_premiums.py::test_expiry_rollover_starts_new_series_without_splicing PASSED [ 77%]
+backend/tests/test_premiums.py::test_subscription_provider_feeds_existing_collector PASSED [ 79%]
+backend/tests/test_premiums.py::test_engine_failure_does_not_stop_collector PASSED [ 81%]
+backend/tests/test_premiums.py::test_series_metrics_lookbacks_never_interpolate PASSED [ 82%]
+backend/tests/test_premiums.py::test_recomputed_benchmarks_match_published_gate_b_rows_exactly PASSED [ 84%]
+backend/tests/test_premiums.py::test_reproduces_gate_b_premium_anomalies_ranks_and_deviations PASSED [ 86%]
+backend/tests/test_premiums.py::test_sample_rules_match_gate_b_config PASSED [ 87%]
+backend/tests/test_premiums.py::test_history_store_reconciles_all_keys_from_database PASSED [ 89%]
+backend/tests/test_premiums.py::test_live_comparison_matches_dte_family_windows_and_gate_b_suppression PASSED [ 91%]
+backend/tests/test_premiums.py::test_non_expiry_day_matches_four_dte_and_after_close_uses_last_recorded PASSED [ 93%]
+backend/tests/test_premiums.py::test_api_contracts_validation_and_read_only_surface PASSED [ 94%]
+backend/tests/test_premiums.py::test_sessions_listing_after_recording PASSED [ 96%]
+backend/tests/test_premiums.py::test_postgresql_storage_restore_and_duplicate_minutes PASSED [ 98%]
+backend/tests/test_premiums.py::test_migration_0003_is_additive_and_reversible PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\options-strategy\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 58 passed, 1 warning in 14.94s ========================

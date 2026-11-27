@@ -1,0 +1,21 @@
+
+> options-intelligence@1.0.0 test
+> playwright test
+
+
+Running 5 tests using 3 workers
+
+(node:7152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12936) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 e2e\feed-fix.spec.ts:2:1 › TEST_FIXTURE stale cached prices are clearly marked and retry preserves login (900ms)
+  ok 1 e2e\foundation.spec.ts:2:1 › real archive, filtering, unavailable bank and lineage (1.8s)
+  ok 4 e2e\foundation.spec.ts:21:1 › mobile layout and future feature shell (589ms)
+  ok 3 e2e\m2.spec.ts:2:1 › M2 real deployment, callback route and historical preservation (2.5s)
+TEST_FIXTURE / SIMULATED browser push-to-render: 119ms (not real broker latency)
+  ok 5 e2e\m2.spec.ts:21:1 › TEST_FIXTURE / SIMULATED push ordering and browser update latency (460ms)
+
+  5 passed (4.6s)

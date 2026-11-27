@@ -1,0 +1,11 @@
+﻿alembic|0004_market_regimes
+benchmark_rows|180
+evidence_rows|8668
+versions|1
+live_snapshots|308
+master_versions|8
+premium_observations|1008
+regime_assessments|4684
+regime_outcomes|4672
+regime_validation_runs|1
+regime_session_bars|4

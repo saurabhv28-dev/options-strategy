@@ -1,0 +1,4 @@
+NAME                         IMAGE                      COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+options-intelligence-api-1   options-intelligence-api   "sh -c 'python -m ba…"   api       38 seconds ago   Up 25 seconds (healthy)   127.0.0.1:8000->8000/tcp
+options-intelligence-db-1    postgres:17-alpine         "docker-entrypoint.s…"   db        38 seconds ago   Up 29 seconds (healthy)   127.0.0.1:5433->5432/tcp
+options-intelligence-ui-1    options-intelligence-ui    "/docker-entrypoint.…"   ui        31 seconds ago   Up 19 seconds             127.0.0.1:5173->80/tcp

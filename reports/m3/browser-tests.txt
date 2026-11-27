@@ -1,0 +1,17 @@
+
+Running 10 tests using 5 workers
+
+  -   2 e2e\live-verification.spec.ts:2:1 › real authenticated feed keeps both index timestamps advancing
+  ok  1 e2e\feed-fix.spec.ts:2:1 › TEST_FIXTURE stale cached prices are clearly marked and retry preserves login (843ms)
+  ok  5 e2e\m3.spec.ts:14:1 › TEST_FIXTURE M3 live premiums, DTE-matched comparison and 0-DTE exclusion (1.4s)
+  ok  3 e2e\foundation.spec.ts:2:1 › real archive, filtering, unavailable bank and lineage (1.7s)
+  ok  4 e2e\m2.spec.ts:2:1 › M2 real deployment, callback route and historical preservation (2.0s)
+  ok  6 e2e\m3.spec.ts:45:1 › TEST_FIXTURE stale quotes withhold live values and label the last recorded minute (742ms)
+  ok  7 e2e\foundation.spec.ts:21:1 › mobile layout and future feature shell (754ms)
+TEST_FIXTURE / SIMULATED browser push-to-render: 126ms (not real broker latency)
+  ok  8 e2e\m2.spec.ts:21:1 › TEST_FIXTURE / SIMULATED push ordering and browser update latency (541ms)
+  ok  9 e2e\m3.spec.ts:55:1 › TEST_FIXTURE BANK NIFTY shows live premiums without borrowing NIFTY history (540ms)
+  ok 10 e2e\m3.spec.ts:64:1 › TEST_FIXTURE M3 mobile layout has no page-level horizontal scroll (509ms)
+
+  1 skipped
+  9 passed (5.0s)

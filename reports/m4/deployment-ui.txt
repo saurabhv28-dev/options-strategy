@@ -1,0 +1,116 @@
+﻿docker :  Image options-intelligence-ui Building 
+At line:1 char:392
++ ... ence-api-1; docker compose -p options-intelligence up -d --no-deps -- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image options-intelligence-ui Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+#1 [internal] load local bake definitions
+#1 reading from stdin 523B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 256B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/nginx:alpine
+#3 ...
+
+#4 [auth] library/nginx:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/node:22-alpine
+#5 ...
+
+#6 [auth] library/node:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/node:22-alpine
+#5 ...
+
+#3 [internal] load metadata for docker.io/library/nginx:alpine
+#3 DONE 2.5s
+
+#5 [internal] load metadata for docker.io/library/node:22-alpine
+#5 DONE 2.9s
+
+#7 [internal] load .dockerignore
+#7 transferring context: 89B done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 291.77kB 0.0s done
+#8 DONE 0.1s
+
+#9 [build 1/6] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#9 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#9 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.1s done
+#9 DONE 0.1s
+
+#10 [stage-1 1/3] FROM docker.io/library/nginx:alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7
+#10 resolve docker.io/library/nginx:alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7 0.1s done
+#10 DONE 0.1s
+
+#11 [build 2/6] WORKDIR /app
+#11 CACHED
+
+#12 [build 3/6] COPY package*.json ./
+#12 CACHED
+
+#13 [build 4/6] RUN npm ci
+#13 CACHED
+
+#14 [build 5/6] COPY . .
+#14 DONE 0.1s
+
+#15 [build 6/6] RUN npm run build
+#15 0.677 
+#15 0.677 > options-intelligence@1.0.0 build
+#15 0.677 > tsc --noEmit && vite build
+#15 0.677 
+#15 5.185 vite v7.3.8 building client environment for production...
+#15 5.290 transforming...
+#15 9.159 ✓ 498 modules transformed.
+#15 9.790 rendering chunks...
+#15 9.810 computing gzip size...
+#15 9.839 dist/index.html                   0.37 kB │ gzip:   0.27 kB
+#15 9.839 dist/assets/index-g62qhyF1.css   12.70 kB │ gzip:   3.34 kB
+#15 9.839 dist/assets/index-DmEHV7UW.js   822.31 kB │ gzip: 242.82 kB
+#15 9.839 
+#15 9.839 (!) Some chunks are larger than 500 kB after minification. Consider:
+#15 9.839 - Using dynamic import() to code-split the application
+#15 9.839 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+#15 9.839 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#15 9.840 ✓ built in 4.61s
+#15 DONE 10.0s
+
+#10 [stage-1 1/3] FROM docker.io/library/nginx:alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7
+#10 CACHED
+
+#16 [stage-1 2/3] COPY --from=build /app/dist /usr/share/nginx/html
+#16 DONE 0.1s
+
+#17 [stage-1 3/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#17 DONE 0.1s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 0.4s done
+#18 exporting manifest sha256:e50f66ef84872b79f13ba35863535df6cd9825f747e5dc9885e134735116cea9 0.0s done
+#18 exporting config sha256:0c677f6b4b97cf6b080efd1f551bf16048c78d81dc4b6f5e70ed6fdffbd07c93 0.0s done
+#18 exporting attestation manifest sha256:9734389914de0708a8ccebd491ce60d7ad92e2ec34f786ace31a7e1b02fb31f8
+#18 exporting attestation manifest sha256:9734389914de0708a8ccebd491ce60d7ad92e2ec34f786ace31a7e1b02fb31f8 0.0s done
+#18 exporting manifest list sha256:f2ab25b01e9e4338c26fdea8a28736baeb01f77728a3686bafedceec77dfdb71 0.0s done
+#18 naming to docker.io/library/options-intelligence-ui:latest done
+#18 unpacking to docker.io/library/options-intelligence-ui:latest
+#18 unpacking to docker.io/library/options-intelligence-ui:latest 0.1s done
+#18 DONE 0.8s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image options-intelligence-ui Built 
+ Container options-intelligence-ui-1 Recreate 
+ Container options-intelligence-ui-1 Recreated 
+ Container options-intelligence-ui-1 Starting 
+ Container options-intelligence-ui-1 Started 
+api container unchanged: True

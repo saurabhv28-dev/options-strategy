@@ -1,0 +1,239 @@
+{
+ "rule_version": "m4-rules-1.0",
+ "rules_digest": "21e593598570337b701223e1eb9701dbd1371f73772b05452b2bcee1943ed55d",
+ "engine_version": "m4-regime-1.0",
+ "rules": {
+  "sideways_band_sigma": 0.5,
+  "rv_long": 20,
+  "rv_long_min": 15,
+  "rv_short": 5,
+  "rv_short_min": 4,
+  "percentile_lookback_sessions": 252,
+  "percentile_min_samples": 120,
+  "premium_rank_min_samples": 20,
+  "vol_level_percentiles": [
+   25,
+   75,
+   95
+  ],
+  "vol_trend_outcome_ratio": [
+   0.8,
+   1.25
+  ],
+  "conviction_margin": [
+   10,
+   25
+  ],
+  "min_coverage": 0.5,
+  "stale_spot_seconds": 120,
+  "intraday_min_minute_returns": 30,
+  "shock_sigma": 2.5,
+  "gap_sigma": 1.0,
+  "scales": {
+   "trend": 1.0,
+   "momentum": 1.0,
+   "last_move": 1.0,
+   "oi_flow": 0.03,
+   "pcr_change": 0.08,
+   "straddle_change_pct": 5.0
+  },
+  "weights": {
+   "NEXT_SESSION": {
+    "trend_20": [
+     1.0,
+     0
+    ],
+    "momentum_5": [
+     1.0,
+     0
+    ],
+    "last_session": [
+     0.5,
+     0
+    ],
+    "range_20": [
+     0.5,
+     0
+    ],
+    "realized_vol": [
+     0.5,
+     1.0
+    ],
+    "premium_level": [
+     0.75,
+     0
+    ],
+    "implied_vs_realized": [
+     0.5,
+     1.0
+    ],
+    "oi_flow": [
+     0.75,
+     0
+    ],
+    "pcr_change": [
+     0.5,
+     0
+    ],
+    "pcr_extreme": [
+     0.25,
+     0
+    ],
+    "holiday_break": [
+     0,
+     0.5
+    ],
+    "price_shock": [
+     0,
+     0.5
+    ],
+    "expiry_next": [
+     0,
+     0.25
+    ]
+   },
+   "MULTI_SESSION_3_5": {
+    "trend_20": [
+     1.5,
+     0
+    ],
+    "momentum_5": [
+     1.0,
+     0
+    ],
+    "last_session": [
+     0.25,
+     0
+    ],
+    "range_20": [
+     0.5,
+     0
+    ],
+    "realized_vol": [
+     0.5,
+     1.0
+    ],
+    "premium_level": [
+     0.75,
+     0
+    ],
+    "implied_vs_realized": [
+     0.5,
+     1.0
+    ],
+    "oi_flow": [
+     0.5,
+     0
+    ],
+    "pcr_change": [
+     0.25,
+     0
+    ],
+    "pcr_extreme": [
+     0.25,
+     0
+    ],
+    "holiday_break": [
+     0,
+     0.25
+    ],
+    "price_shock": [
+     0,
+     0.5
+    ],
+    "expiry_next": [
+     0,
+     0
+    ]
+   },
+   "INTRADAY_2_4H": {
+    "session_move": [
+     1.0,
+     0
+    ],
+    "momentum_60m": [
+     1.0,
+     0
+    ],
+    "momentum_15m": [
+     0.5,
+     0
+    ],
+    "intraday_range": [
+     0.5,
+     0
+    ],
+    "intraday_vol": [
+     0.5,
+     1.0
+    ],
+    "premium_trend": [
+     0.5,
+     1.0
+    ],
+    "oi_flow_intraday": [
+     0.75,
+     0
+    ],
+    "pcr_change_intraday": [
+     0.5,
+     0
+    ],
+    "daily_trend": [
+     0.5,
+     0
+    ],
+    "realized_vol": [
+     0,
+     0.5
+    ],
+    "opening_gap": [
+     0,
+     0.5
+    ],
+    "session_close_in_window": [
+     0,
+     0.25
+    ]
+   }
+  }
+ },
+ "horizons": {
+  "INTRADAY_2_4H": {
+   "label": "Next 2\u20134 trading hours",
+   "minutes": 240,
+   "checkpoint_minutes": 120,
+   "sessions_equivalent": 0.64
+  },
+  "NEXT_SESSION": {
+   "label": "Next trading session",
+   "sessions": 1,
+   "sessions_equivalent": 1
+  },
+  "MULTI_SESSION_3_5": {
+   "label": "Next 3\u20135 trading sessions",
+   "sessions": 5,
+   "checkpoint_sessions": 3,
+   "sessions_equivalent": 5
+  }
+ },
+ "outcome_version": "m4-outcome-1.0",
+ "definitions": {
+  "direction_scores": "Each available evidence item casts weighted votes for BULLISH, SIDEWAYS and BEARISH; scores are the weighted shares (0\u2013100). They are not probabilities and are not calibrated.",
+  "direction_label": "Highest score. INSUFFICIENT_EVIDENCE when under 50% of the configured weight is available, core price evidence is missing, trailing volatility is unavailable, the live spot is not live during the session, or the target window cannot be verified.",
+  "conviction": "Margin between the top two scores: under 10 LOW, 10\u201325 MODERATE, over 25 HIGH.",
+  "volatility_level": "Mean of the available volatility percentiles (realized 20-session vs prior year, ATM straddle vs 1Y same-DTE history, intraday realized): <25 LOW, 25\u201375 NORMAL, 75\u201395 HIGH, \u226595 EXTREME.",
+  "volatility_trend": "Weighted votes from realized short/long volatility, premium-implied vs realized, intraday premium and calendar/price events.",
+  "outcome_direction": "Log return from the reference to the end of the window; SIDEWAYS within \u00b10.5\u03c3\u00b7\u221ah, \u03c3 = trailing 20-session daily volatility at the cutoff.",
+  "outcome_windows": "Intraday: 240 trading minutes from the cutoff (checkpoint 120). Next session: close of the reference session to the next session close. 3\u20135 sessions: reference close to the 5th session close (checkpoint at the 3rd).",
+  "outcome_volatility": "Realized daily variance (overnight gap\u00b2 + high-low range estimator, close-to-close when OHLC is missing; minute returns intraday), annualized and banded with the P25/P75/P95 edges of the prior-year 20-session volatility stored at the cutoff.",
+  "look_ahead": "Assessments read only data timestamped at or before the cutoff; outcome thresholds are stored with the assessment; outcomes read only later data."
+ },
+ "sources": {
+  "history": "backend/regime_data (built by backend.regime_sources from hash-verified NSE files)",
+  "premiums": "M3 PremiumEngine / Gate B archive",
+  "live": "M2 MarketService quote cache and one-minute snapshots",
+  "news": "NOT_AVAILABLE"
+ },
+ "fixture": "TEST_FIXTURE / SIMULATED market inputs generated by reports/m4/make_ui_fixtures.py"
+}

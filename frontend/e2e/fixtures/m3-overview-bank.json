@@ -1,0 +1,1195 @@
+{
+ "schema_version": "1.0",
+ "engine_version": "m3-premium-1.0",
+ "index": "BANKNIFTY",
+ "session_date": "2026-11-23",
+ "server_time": "2026-11-23T04:59:05+00:00",
+ "feed": {
+  "stream_status": "CONNECTED",
+  "session_status": "AUTHENTICATED",
+  "authenticated": true,
+  "configured": true,
+  "error_code": null,
+  "is_market_open": true,
+  "session_type": "REGULAR",
+  "last_tick_at": null,
+  "ticks_accepted": 0,
+  "spot": 63487.0,
+  "spot_status": "LIVE",
+  "spot_exchange_ts": "2026-11-23T04:59:05+00:00",
+  "spot_received_at": "2026-11-23T04:59:05+00:00",
+  "spot_age_seconds": 0.0,
+  "server_time": "2026-11-23T04:59:05+00:00"
+ },
+ "default_expiry": "2026-11-23",
+ "expiries": [
+  {
+   "expiry": "2026-11-23",
+   "expiry_family": "monthly",
+   "trading_dte": 0,
+   "calendar_status": "VERIFIED",
+   "roles": [
+    "NEAREST_LISTED",
+    "SELECTED"
+   ],
+   "comparability": "NO_VALIDATED_HISTORY",
+   "anchor": {
+    "strike": 63400.0,
+    "set_at": "2026-11-23T04:30:00+00:00"
+   },
+   "rolling": {
+    "index": "BANKNIFTY",
+    "expiry": "2026-11-23",
+    "expiry_family": "monthly",
+    "trading_dte": 0,
+    "basis": "ROLLING_ATM",
+    "strike": 63500.0,
+    "status": "VALID",
+    "reasons": [],
+    "warnings": [],
+    "sampled_at": "2026-11-23T04:59:05+00:00",
+    "spot": 63487.0,
+    "spot_status": "LIVE",
+    "spot_exchange_ts": "2026-11-23T04:59:05+00:00",
+    "atm_distance_points": -13.0,
+    "quote_skew_seconds": 0.0,
+    "ce": {
+     "instrument_token": 1098,
+     "instrument_uid": "13b5e32764dc5613765817a3aab4c162a41dd9ef9c7256390a509745f42fe5aa",
+     "tradingsymbol": "BANKNIFTY2026-11-2363500CE",
+     "ltp": 74.8,
+     "bid": 74.75,
+     "ask": 74.85,
+     "exchange_ts": "2026-11-23T04:59:05+00:00",
+     "received_at": "2026-11-23T04:59:05+00:00",
+     "last_trade_ts": "2026-11-23T04:59:05+00:00",
+     "status": "LIVE",
+     "age_seconds": 0.0
+    },
+    "pe": {
+     "instrument_token": 1099,
+     "instrument_uid": "2ecb9aa38c9fa3c020fc5f64f2d4941e19028cf90b127d4acaee37784f52df5f",
+     "tradingsymbol": "BANKNIFTY2026-11-2363500PE",
+     "ltp": 87.8,
+     "bid": 87.75,
+     "ask": 87.85,
+     "exchange_ts": "2026-11-23T04:59:05+00:00",
+     "received_at": "2026-11-23T04:59:05+00:00",
+     "last_trade_ts": "2026-11-23T04:59:05+00:00",
+     "status": "LIVE",
+     "age_seconds": 0.0
+    },
+    "straddle_points": 162.6,
+    "ce_pct_spot": 0.117819396097,
+    "pe_pct_spot": 0.138296029108,
+    "straddle_pct_spot": 0.256115425205
+   },
+   "fixed": {
+    "index": "BANKNIFTY",
+    "expiry": "2026-11-23",
+    "expiry_family": "monthly",
+    "trading_dte": 0,
+    "basis": "FIXED_STRIKE",
+    "strike": 63400.0,
+    "status": "VALID",
+    "reasons": [],
+    "warnings": [],
+    "sampled_at": "2026-11-23T04:59:05+00:00",
+    "spot": 63487.0,
+    "spot_status": "LIVE",
+    "spot_exchange_ts": "2026-11-23T04:59:05+00:00",
+    "atm_distance_points": 87.0,
+    "quote_skew_seconds": 0.0,
+    "ce": {
+     "instrument_token": 1096,
+     "instrument_uid": "c03c97db15f02602a7ead8ba54e8ad6e1fcee46a8a95383632084c41ccb32197",
+     "tradingsymbol": "BANKNIFTY2026-11-2363400CE",
+     "ltp": 132.2,
+     "bid": 132.15,
+     "ask": 132.25,
+     "exchange_ts": "2026-11-23T04:59:05+00:00",
+     "received_at": "2026-11-23T04:59:05+00:00",
+     "last_trade_ts": "2026-11-23T04:59:05+00:00",
+     "status": "LIVE",
+     "age_seconds": 0.0
+    },
+    "pe": {
+     "instrument_token": 1097,
+     "instrument_uid": "d81faa9dcb88456caef73d4a789a5aa707990e747a86fcbad5f90efd76095309",
+     "tradingsymbol": "BANKNIFTY2026-11-2363400PE",
+     "ltp": 45.2,
+     "bid": 45.15,
+     "ask": 45.25,
+     "exchange_ts": "2026-11-23T04:59:05+00:00",
+     "received_at": "2026-11-23T04:59:05+00:00",
+     "last_trade_ts": "2026-11-23T04:59:05+00:00",
+     "status": "LIVE",
+     "age_seconds": 0.0
+    },
+    "straddle_points": 177.4,
+    "ce_pct_spot": 0.208231606471,
+    "pe_pct_spot": 0.071195677855,
+    "straddle_pct_spot": 0.279427284326
+   },
+   "last_valid": {
+    "rolling": {
+     "minute": "2026-11-23T04:59:00+00:00",
+     "sampled_at": "2026-11-23T04:59:05+00:00",
+     "basis": "ROLLING_ATM",
+     "expiry_family": "monthly",
+     "trading_dte": 0,
+     "strike": 63500.0,
+     "spot": 63487.0,
+     "ce_ltp": 74.8,
+     "pe_ltp": 87.8,
+     "straddle_points": 162.6,
+     "ce_pct_spot": 0.117819396097,
+     "pe_pct_spot": 0.138296029108,
+     "straddle_pct_spot": 0.256115425205,
+     "quote_skew_seconds": 0.0,
+     "status": "VALID",
+     "reasons": [],
+     "warnings": []
+    },
+    "fixed": {
+     "minute": "2026-11-23T04:59:00+00:00",
+     "sampled_at": "2026-11-23T04:59:05+00:00",
+     "basis": "FIXED_STRIKE",
+     "expiry_family": "monthly",
+     "trading_dte": 0,
+     "strike": 63400.0,
+     "spot": 63487.0,
+     "ce_ltp": 132.2,
+     "pe_ltp": 45.2,
+     "straddle_points": 177.4,
+     "ce_pct_spot": 0.208231606471,
+     "pe_pct_spot": 0.071195677855,
+     "straddle_pct_spot": 0.279427284326,
+     "quote_skew_seconds": 0.0,
+     "status": "VALID",
+     "reasons": [],
+     "warnings": []
+    }
+   },
+   "comparison": {
+    "series": "ROLLING_ATM",
+    "status": "NOT_COMPARABLE",
+    "reason": "NO_VALIDATED_HISTORY",
+    "observation_basis": "LIVE_LTP_INTRADAY",
+    "benchmark_basis": "NSE_EOD_CLOSE",
+    "label": "Indicative only: live intraday last-traded premiums compared with historical NSE end-of-day closing premiums.",
+    "comparability": "NO_VALIDATED_HISTORY",
+    "comparability_text": "BANK NIFTY history has not been validated; NIFTY history is never substituted.",
+    "source": "LIVE",
+    "observed_at": "2026-11-23T04:59:05+00:00",
+    "families": [],
+    "cells": [],
+    "benchmark_version": null,
+    "as_of": null,
+    "algorithm_version": null,
+    "reconciliation": null,
+    "fixed_strike_note": "Fixed-strike premiums stop being ATM once spot moves, so only the rolling-ATM series is compared with ATM history."
+   },
+   "intraday": {
+    "rolling": {
+     "basis": "ROLLING_ATM",
+     "status": "OK",
+     "coverage": {
+      "rows": 30,
+      "valid": 30,
+      "invalid": 0,
+      "first_minute": "2026-11-23T04:30:00+00:00",
+      "last_minute": "2026-11-23T04:59:00+00:00",
+      "expected_minutes": 30,
+      "missing_minutes": 0
+     },
+     "primary_metric": "straddle_pct_spot",
+     "first": {
+      "minute": "2026-11-23T04:30:00+00:00",
+      "sampled_at": "2026-11-23T04:30:05+00:00",
+      "basis": "ROLLING_ATM",
+      "expiry_family": "monthly",
+      "trading_dte": 0,
+      "strike": 63400.0,
+      "spot": 63400.0,
+      "ce_ltp": 80.0,
+      "pe_ltp": 80.0,
+      "straddle_points": 160.0,
+      "ce_pct_spot": 0.1261829653,
+      "pe_pct_spot": 0.1261829653,
+      "straddle_pct_spot": 0.252365930599,
+      "quote_skew_seconds": 0.0,
+      "status": "VALID",
+      "reasons": [],
+      "warnings": []
+     },
+     "last": {
+      "minute": "2026-11-23T04:59:00+00:00",
+      "sampled_at": "2026-11-23T04:59:05+00:00",
+      "basis": "ROLLING_ATM",
+      "expiry_family": "monthly",
+      "trading_dte": 0,
+      "strike": 63500.0,
+      "spot": 63487.0,
+      "ce_ltp": 74.8,
+      "pe_ltp": 87.8,
+      "straddle_points": 162.6,
+      "ce_pct_spot": 0.117819396097,
+      "pe_pct_spot": 0.138296029108,
+      "straddle_pct_spot": 0.256115425205,
+      "quote_skew_seconds": 0.0,
+      "status": "VALID",
+      "reasons": [],
+      "warnings": []
+     },
+     "since_first": {
+      "straddle_pct_spot": {
+       "from_value": 0.252365930599,
+       "to_value": 0.256115425205,
+       "change": 0.003749494606000048,
+       "change_pct": 1.485737237629703,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "ce_pct_spot": {
+       "from_value": 0.1261829653,
+       "to_value": 0.117819396097,
+       "change": -0.008363569203000007,
+       "change_pct": -6.6281285933609375,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "pe_pct_spot": {
+       "from_value": 0.1261829653,
+       "to_value": 0.138296029108,
+       "change": 0.012113063808000007,
+       "change_pct": 9.599603067815998,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      }
+     },
+     "lookbacks": [
+      {
+       "minutes": 5,
+       "status": "OK",
+       "changes": {
+        "straddle_pct_spot": {
+         "from_value": 0.260902445173,
+         "to_value": 0.256115425205,
+         "change": -0.0047870199679999614,
+         "change_pct": -1.83479306406108,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_pct_spot": {
+         "from_value": 0.108394252584,
+         "to_value": 0.117819396097,
+         "change": 0.009425143513,
+         "change_pct": 8.695242864187836,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_pct_spot": {
+         "from_value": 0.152508192589,
+         "to_value": 0.138296029108,
+         "change": -0.01421216348099999,
+         "change_pct": -9.318950831251982,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        }
+       }
+      },
+      {
+       "minutes": 15,
+       "status": "OK",
+       "changes": {
+        "straddle_pct_spot": {
+         "from_value": 0.265439298887,
+         "to_value": 0.256115425205,
+         "change": -0.009323873681999995,
+         "change_pct": -3.51261991765931,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_pct_spot": {
+         "from_value": 0.165820749661,
+         "to_value": 0.117819396097,
+         "change": -0.048001353563999996,
+         "change_pct": -28.947736433548165,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_pct_spot": {
+         "from_value": 0.099618549226,
+         "to_value": 0.138296029108,
+         "change": 0.038677479882000015,
+         "change_pct": 38.8255803587886,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        }
+       }
+      },
+      {
+       "minutes": 30,
+       "status": "INSUFFICIENT_OBSERVATIONS",
+       "changes": {}
+      },
+      {
+       "minutes": 60,
+       "status": "INSUFFICIENT_OBSERVATIONS",
+       "changes": {}
+      }
+     ],
+     "direction": "EXPANSION",
+     "high": {
+      "value": 0.267608075523,
+      "minute": "2026-11-23T04:47:00+00:00",
+      "strike": 63500.0
+     },
+     "low": {
+      "value": 0.252365930599,
+      "minute": "2026-11-23T04:30:00+00:00",
+      "strike": 63400.0
+     },
+     "strike_changes": [
+      {
+       "minute": "2026-11-23T04:47:00+00:00",
+       "from_strike": 63400.0,
+       "to_strike": 63500.0
+      }
+     ],
+     "note": "Rolling ATM follows the current ATM strike; compare % of spot, not points."
+    },
+    "fixed": {
+     "basis": "FIXED_STRIKE",
+     "status": "OK",
+     "coverage": {
+      "rows": 30,
+      "valid": 30,
+      "invalid": 0,
+      "first_minute": "2026-11-23T04:30:00+00:00",
+      "last_minute": "2026-11-23T04:59:00+00:00",
+      "expected_minutes": 30,
+      "missing_minutes": 0
+     },
+     "primary_metric": "straddle_points",
+     "first": {
+      "minute": "2026-11-23T04:30:00+00:00",
+      "sampled_at": "2026-11-23T04:30:05+00:00",
+      "basis": "FIXED_STRIKE",
+      "expiry_family": "monthly",
+      "trading_dte": 0,
+      "strike": 63400.0,
+      "spot": 63400.0,
+      "ce_ltp": 80.0,
+      "pe_ltp": 80.0,
+      "straddle_points": 160.0,
+      "ce_pct_spot": 0.1261829653,
+      "pe_pct_spot": 0.1261829653,
+      "straddle_pct_spot": 0.252365930599,
+      "quote_skew_seconds": 0.0,
+      "status": "VALID",
+      "reasons": [],
+      "warnings": []
+     },
+     "last": {
+      "minute": "2026-11-23T04:59:00+00:00",
+      "sampled_at": "2026-11-23T04:59:05+00:00",
+      "basis": "FIXED_STRIKE",
+      "expiry_family": "monthly",
+      "trading_dte": 0,
+      "strike": 63400.0,
+      "spot": 63487.0,
+      "ce_ltp": 132.2,
+      "pe_ltp": 45.2,
+      "straddle_points": 177.4,
+      "ce_pct_spot": 0.208231606471,
+      "pe_pct_spot": 0.071195677855,
+      "straddle_pct_spot": 0.279427284326,
+      "quote_skew_seconds": 0.0,
+      "status": "VALID",
+      "reasons": [],
+      "warnings": []
+     },
+     "since_first": {
+      "straddle_points": {
+       "from_value": 160.0,
+       "to_value": 177.4,
+       "change": 17.400000000000006,
+       "change_pct": 10.875000000000012,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "ce_ltp": {
+       "from_value": 80.0,
+       "to_value": 132.2,
+       "change": 52.19999999999999,
+       "change_pct": 65.24999999999999,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "pe_ltp": {
+       "from_value": 80.0,
+       "to_value": 45.2,
+       "change": -34.8,
+       "change_pct": -43.49999999999999,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "straddle_pct_spot": {
+       "from_value": 0.252365930599,
+       "to_value": 0.279427284326,
+       "change": 0.027061353727000026,
+       "change_pct": 10.723061414339451,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "ce_pct_spot": {
+       "from_value": 0.1261829653,
+       "to_value": 0.208231606471,
+       "change": 0.082048641171,
+       "change_pct": 65.02354812785494,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "pe_pct_spot": {
+       "from_value": 0.1261829653,
+       "to_value": 0.071195677855,
+       "change": -0.054987287445000005,
+       "change_pct": -43.57742530005356,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      }
+     },
+     "lookbacks": [
+      {
+       "minutes": 5,
+       "status": "OK",
+       "changes": {
+        "straddle_points": {
+         "from_value": 174.4,
+         "to_value": 177.4,
+         "change": 3.0,
+         "change_pct": 1.7201834862385246,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_ltp": {
+         "from_value": 123.2,
+         "to_value": 132.2,
+         "change": 8.999999999999986,
+         "change_pct": 7.3051948051948035,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_ltp": {
+         "from_value": 51.2,
+         "to_value": 45.2,
+         "change": -6.0,
+         "change_pct": -11.71875,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "straddle_pct_spot": {
+         "from_value": 0.274766826317,
+         "to_value": 0.279427284326,
+         "change": 0.004660458009000001,
+         "change_pct": 1.6961501763037345,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_pct_spot": {
+         "from_value": 0.194101336022,
+         "to_value": 0.208231606471,
+         "change": 0.014130270449000004,
+         "change_pct": 7.279841931329334,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_pct_spot": {
+         "from_value": 0.080665490295,
+         "to_value": 0.071195677855,
+         "change": -0.009469812440000003,
+         "change_pct": -11.73960810920278,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        }
+       }
+      },
+      {
+       "minutes": 15,
+       "status": "OK",
+       "changes": {
+        "straddle_points": {
+         "from_value": 168.4,
+         "to_value": 177.4,
+         "change": 9.0,
+         "change_pct": 5.344418052256539,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_ltp": {
+         "from_value": 105.2,
+         "to_value": 132.2,
+         "change": 26.999999999999986,
+         "change_pct": 25.665399239543717,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_ltp": {
+         "from_value": 63.2,
+         "to_value": 45.2,
+         "change": -18.0,
+         "change_pct": -28.481012658227844,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "straddle_pct_spot": {
+         "from_value": 0.265439298887,
+         "to_value": 0.279427284326,
+         "change": 0.013987985438999984,
+         "change_pct": 5.269749241220989,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_pct_spot": {
+         "from_value": 0.165820749661,
+         "to_value": 0.208231606471,
+         "change": 0.04241085681000001,
+         "change_pct": 25.576326784617585,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_pct_spot": {
+         "from_value": 0.099618549226,
+         "to_value": 0.071195677855,
+         "change": -0.028422871370999997,
+         "change_pct": -28.531705783546734,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        }
+       }
+      },
+      {
+       "minutes": 30,
+       "status": "INSUFFICIENT_OBSERVATIONS",
+       "changes": {}
+      },
+      {
+       "minutes": 60,
+       "status": "INSUFFICIENT_OBSERVATIONS",
+       "changes": {}
+      }
+     ],
+     "direction": "EXPANSION",
+     "high": {
+      "value": 177.4,
+      "minute": "2026-11-23T04:59:00+00:00",
+      "strike": 63400.0
+     },
+     "low": {
+      "value": 160.0,
+      "minute": "2026-11-23T04:30:00+00:00",
+      "strike": 63400.0
+     },
+     "strike_changes": [],
+     "note": "Same CE/PE contracts all session; points changes include spot movement and time decay."
+    }
+   }
+  },
+  {
+   "expiry": "2026-12-29",
+   "expiry_family": null,
+   "trading_dte": 24,
+   "calendar_status": "VERIFIED",
+   "roles": [
+    "NEAREST_AFTER_TODAY"
+   ],
+   "comparability": "NO_VALIDATED_HISTORY",
+   "anchor": {
+    "strike": 63400.0,
+    "set_at": "2026-11-23T04:30:00+00:00"
+   },
+   "rolling": {
+    "index": "BANKNIFTY",
+    "expiry": "2026-12-29",
+    "expiry_family": null,
+    "trading_dte": 24,
+    "basis": "ROLLING_ATM",
+    "strike": 63500.0,
+    "status": "VALID",
+    "reasons": [],
+    "warnings": [],
+    "sampled_at": "2026-11-23T04:59:05+00:00",
+    "spot": 63487.0,
+    "spot_status": "LIVE",
+    "spot_exchange_ts": "2026-11-23T04:59:05+00:00",
+    "atm_distance_points": -13.0,
+    "quote_skew_seconds": 0.0,
+    "ce": {
+     "instrument_token": 1120,
+     "instrument_uid": "8531b16c1932e842cec79e238a87ca894a3d87f8f6972320d0eab00af648089a",
+     "tradingsymbol": "BANKNIFTY2026-12-2963500CE",
+     "ltp": 414.8,
+     "bid": 414.75,
+     "ask": 414.85,
+     "exchange_ts": "2026-11-23T04:59:05+00:00",
+     "received_at": "2026-11-23T04:59:05+00:00",
+     "last_trade_ts": "2026-11-23T04:59:05+00:00",
+     "status": "LIVE",
+     "age_seconds": 0.0
+    },
+    "pe": {
+     "instrument_token": 1121,
+     "instrument_uid": "744da2cf45a7a9225fdf01de65760e17b06b92a2a91b6830a149a68158dc6d16",
+     "tradingsymbol": "BANKNIFTY2026-12-2963500PE",
+     "ltp": 427.8,
+     "bid": 427.75,
+     "ask": 427.85,
+     "exchange_ts": "2026-11-23T04:59:05+00:00",
+     "received_at": "2026-11-23T04:59:05+00:00",
+     "last_trade_ts": "2026-11-23T04:59:05+00:00",
+     "status": "LIVE",
+     "age_seconds": 0.0
+    },
+    "straddle_points": 842.6,
+    "ce_pct_spot": 0.653362105628,
+    "pe_pct_spot": 0.673838738639,
+    "straddle_pct_spot": 1.327200844267
+   },
+   "fixed": {
+    "index": "BANKNIFTY",
+    "expiry": "2026-12-29",
+    "expiry_family": null,
+    "trading_dte": 24,
+    "basis": "FIXED_STRIKE",
+    "strike": 63400.0,
+    "status": "VALID",
+    "reasons": [],
+    "warnings": [],
+    "sampled_at": "2026-11-23T04:59:05+00:00",
+    "spot": 63487.0,
+    "spot_status": "LIVE",
+    "spot_exchange_ts": "2026-11-23T04:59:05+00:00",
+    "atm_distance_points": 87.0,
+    "quote_skew_seconds": 0.0,
+    "ce": {
+     "instrument_token": 1118,
+     "instrument_uid": "d70898a4b8af9b6e21b67364db2bec66f6a057476b55e6f8adab459b252f09f2",
+     "tradingsymbol": "BANKNIFTY2026-12-2963400CE",
+     "ltp": 472.2,
+     "bid": 472.15,
+     "ask": 472.25,
+     "exchange_ts": "2026-11-23T04:59:05+00:00",
+     "received_at": "2026-11-23T04:59:05+00:00",
+     "last_trade_ts": "2026-11-23T04:59:05+00:00",
+     "status": "LIVE",
+     "age_seconds": 0.0
+    },
+    "pe": {
+     "instrument_token": 1119,
+     "instrument_uid": "99260a58253aefaf6a7e229d3c44d8b08654ae52e5ca612ff63d86c42b3974e6",
+     "tradingsymbol": "BANKNIFTY2026-12-2963400PE",
+     "ltp": 385.2,
+     "bid": 385.15,
+     "ask": 385.25,
+     "exchange_ts": "2026-11-23T04:59:05+00:00",
+     "received_at": "2026-11-23T04:59:05+00:00",
+     "last_trade_ts": "2026-11-23T04:59:05+00:00",
+     "status": "LIVE",
+     "age_seconds": 0.0
+    },
+    "straddle_points": 857.4,
+    "ce_pct_spot": 0.743774316002,
+    "pe_pct_spot": 0.606738387386,
+    "straddle_pct_spot": 1.350512703388
+   },
+   "last_valid": {
+    "rolling": {
+     "minute": "2026-11-23T04:59:00+00:00",
+     "sampled_at": "2026-11-23T04:59:05+00:00",
+     "basis": "ROLLING_ATM",
+     "expiry_family": null,
+     "trading_dte": 24,
+     "strike": 63500.0,
+     "spot": 63487.0,
+     "ce_ltp": 414.8,
+     "pe_ltp": 427.8,
+     "straddle_points": 842.6,
+     "ce_pct_spot": 0.653362105628,
+     "pe_pct_spot": 0.673838738639,
+     "straddle_pct_spot": 1.327200844267,
+     "quote_skew_seconds": 0.0,
+     "status": "VALID",
+     "reasons": [],
+     "warnings": []
+    },
+    "fixed": {
+     "minute": "2026-11-23T04:59:00+00:00",
+     "sampled_at": "2026-11-23T04:59:05+00:00",
+     "basis": "FIXED_STRIKE",
+     "expiry_family": null,
+     "trading_dte": 24,
+     "strike": 63400.0,
+     "spot": 63487.0,
+     "ce_ltp": 472.2,
+     "pe_ltp": 385.2,
+     "straddle_points": 857.4,
+     "ce_pct_spot": 0.743774316002,
+     "pe_pct_spot": 0.606738387386,
+     "straddle_pct_spot": 1.350512703388,
+     "quote_skew_seconds": 0.0,
+     "status": "VALID",
+     "reasons": [],
+     "warnings": []
+    }
+   },
+   "comparison": {
+    "series": "ROLLING_ATM",
+    "status": "NOT_COMPARABLE",
+    "reason": "NO_VALIDATED_HISTORY",
+    "observation_basis": "LIVE_LTP_INTRADAY",
+    "benchmark_basis": "NSE_EOD_CLOSE",
+    "label": "Indicative only: live intraday last-traded premiums compared with historical NSE end-of-day closing premiums.",
+    "comparability": "NO_VALIDATED_HISTORY",
+    "comparability_text": "BANK NIFTY history has not been validated; NIFTY history is never substituted.",
+    "source": "LIVE",
+    "observed_at": "2026-11-23T04:59:05+00:00",
+    "families": [],
+    "cells": [],
+    "benchmark_version": null,
+    "as_of": null,
+    "algorithm_version": null,
+    "reconciliation": null,
+    "fixed_strike_note": "Fixed-strike premiums stop being ATM once spot moves, so only the rolling-ATM series is compared with ATM history."
+   },
+   "intraday": {
+    "rolling": {
+     "basis": "ROLLING_ATM",
+     "status": "OK",
+     "coverage": {
+      "rows": 30,
+      "valid": 30,
+      "invalid": 0,
+      "first_minute": "2026-11-23T04:30:00+00:00",
+      "last_minute": "2026-11-23T04:59:00+00:00",
+      "expected_minutes": 30,
+      "missing_minutes": 0
+     },
+     "primary_metric": "straddle_pct_spot",
+     "first": {
+      "minute": "2026-11-23T04:30:00+00:00",
+      "sampled_at": "2026-11-23T04:30:05+00:00",
+      "basis": "ROLLING_ATM",
+      "expiry_family": null,
+      "trading_dte": 24,
+      "strike": 63400.0,
+      "spot": 63400.0,
+      "ce_ltp": 420.0,
+      "pe_ltp": 420.0,
+      "straddle_points": 840.0,
+      "ce_pct_spot": 0.662460567823,
+      "pe_pct_spot": 0.662460567823,
+      "straddle_pct_spot": 1.324921135647,
+      "quote_skew_seconds": 0.0,
+      "status": "VALID",
+      "reasons": [],
+      "warnings": []
+     },
+     "last": {
+      "minute": "2026-11-23T04:59:00+00:00",
+      "sampled_at": "2026-11-23T04:59:05+00:00",
+      "basis": "ROLLING_ATM",
+      "expiry_family": null,
+      "trading_dte": 24,
+      "strike": 63500.0,
+      "spot": 63487.0,
+      "ce_ltp": 414.8,
+      "pe_ltp": 427.8,
+      "straddle_points": 842.6,
+      "ce_pct_spot": 0.653362105628,
+      "pe_pct_spot": 0.673838738639,
+      "straddle_pct_spot": 1.327200844267,
+      "quote_skew_seconds": 0.0,
+      "status": "VALID",
+      "reasons": [],
+      "warnings": []
+     },
+     "since_first": {
+      "straddle_pct_spot": {
+       "from_value": 1.324921135647,
+       "to_value": 1.327200844267,
+       "change": 0.0022797086199999317,
+       "change_pct": 0.1720637220332888,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "ce_pct_spot": {
+       "from_value": 0.662460567823,
+       "to_value": 0.653362105628,
+       "change": -0.00909846219499999,
+       "change_pct": -1.3734345313411889,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "pe_pct_spot": {
+       "from_value": 0.662460567823,
+       "to_value": 0.673838738639,
+       "change": 0.01137817081600001,
+       "change_pct": 1.71756197555899,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      }
+     },
+     "lookbacks": [
+      {
+       "minutes": 5,
+       "status": "OK",
+       "changes": {
+        "straddle_pct_spot": {
+         "from_value": 1.332240988152,
+         "to_value": 1.327200844267,
+         "change": -0.00504014388500007,
+         "change_pct": -0.3783207339980943,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_pct_spot": {
+         "from_value": 0.644063524074,
+         "to_value": 0.653362105628,
+         "change": 0.009298581553999985,
+         "change_pct": 1.4437367132953183,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_pct_spot": {
+         "from_value": 0.688177464079,
+         "to_value": 0.673838738639,
+         "change": -0.014338725440000033,
+         "change_pct": -2.083579627122756,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        }
+       }
+      },
+      {
+       "minutes": 15,
+       "status": "OK",
+       "changes": {
+        "straddle_pct_spot": {
+         "from_value": 1.337284448788,
+         "to_value": 1.327200844267,
+         "change": -0.01008360452099999,
+         "change_pct": -0.7540358769698496,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_pct_spot": {
+         "from_value": 0.701743324611,
+         "to_value": 0.653362105628,
+         "change": -0.04838121898299996,
+         "change_pct": -6.8944323780805945,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_pct_spot": {
+         "from_value": 0.635541124176,
+         "to_value": 0.673838738639,
+         "change": 0.03829761446300006,
+         "change_pct": 6.025985259829447,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        }
+       }
+      },
+      {
+       "minutes": 30,
+       "status": "INSUFFICIENT_OBSERVATIONS",
+       "changes": {}
+      },
+      {
+       "minutes": 60,
+       "status": "INSUFFICIENT_OBSERVATIONS",
+       "changes": {}
+      }
+     ],
+     "direction": "EXPANSION",
+     "high": {
+      "value": 1.339301193047,
+      "minute": "2026-11-23T04:47:00+00:00",
+      "strike": 63500.0
+     },
+     "low": {
+      "value": 1.324921135647,
+      "minute": "2026-11-23T04:30:00+00:00",
+      "strike": 63400.0
+     },
+     "strike_changes": [
+      {
+       "minute": "2026-11-23T04:47:00+00:00",
+       "from_strike": 63400.0,
+       "to_strike": 63500.0
+      }
+     ],
+     "note": "Rolling ATM follows the current ATM strike; compare % of spot, not points."
+    },
+    "fixed": {
+     "basis": "FIXED_STRIKE",
+     "status": "OK",
+     "coverage": {
+      "rows": 30,
+      "valid": 30,
+      "invalid": 0,
+      "first_minute": "2026-11-23T04:30:00+00:00",
+      "last_minute": "2026-11-23T04:59:00+00:00",
+      "expected_minutes": 30,
+      "missing_minutes": 0
+     },
+     "primary_metric": "straddle_points",
+     "first": {
+      "minute": "2026-11-23T04:30:00+00:00",
+      "sampled_at": "2026-11-23T04:30:05+00:00",
+      "basis": "FIXED_STRIKE",
+      "expiry_family": null,
+      "trading_dte": 24,
+      "strike": 63400.0,
+      "spot": 63400.0,
+      "ce_ltp": 420.0,
+      "pe_ltp": 420.0,
+      "straddle_points": 840.0,
+      "ce_pct_spot": 0.662460567823,
+      "pe_pct_spot": 0.662460567823,
+      "straddle_pct_spot": 1.324921135647,
+      "quote_skew_seconds": 0.0,
+      "status": "VALID",
+      "reasons": [],
+      "warnings": []
+     },
+     "last": {
+      "minute": "2026-11-23T04:59:00+00:00",
+      "sampled_at": "2026-11-23T04:59:05+00:00",
+      "basis": "FIXED_STRIKE",
+      "expiry_family": null,
+      "trading_dte": 24,
+      "strike": 63400.0,
+      "spot": 63487.0,
+      "ce_ltp": 472.2,
+      "pe_ltp": 385.2,
+      "straddle_points": 857.4,
+      "ce_pct_spot": 0.743774316002,
+      "pe_pct_spot": 0.606738387386,
+      "straddle_pct_spot": 1.350512703388,
+      "quote_skew_seconds": 0.0,
+      "status": "VALID",
+      "reasons": [],
+      "warnings": []
+     },
+     "since_first": {
+      "straddle_points": {
+       "from_value": 840.0,
+       "to_value": 857.4,
+       "change": 17.399999999999977,
+       "change_pct": 2.0714285714285685,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "ce_ltp": {
+       "from_value": 420.0,
+       "to_value": 472.2,
+       "change": 52.19999999999999,
+       "change_pct": 12.428571428571434,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "pe_ltp": {
+       "from_value": 420.0,
+       "to_value": 385.2,
+       "change": -34.80000000000001,
+       "change_pct": -8.285714285714285,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "straddle_pct_spot": {
+       "from_value": 1.324921135647,
+       "to_value": 1.350512703388,
+       "change": 0.02559156774099991,
+       "change_pct": 1.9315540414035937,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "ce_pct_spot": {
+       "from_value": 0.662460567823,
+       "to_value": 0.743774316002,
+       "change": 0.08131374817899995,
+       "change_pct": 12.274503891788747,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      },
+      "pe_pct_spot": {
+       "from_value": 0.662460567823,
+       "to_value": 0.606738387386,
+       "change": -0.055722180436999946,
+       "change_pct": -8.411395808827693,
+       "from_minute": "2026-11-23T04:30:00+00:00",
+       "to_minute": "2026-11-23T04:59:00+00:00"
+      }
+     },
+     "lookbacks": [
+      {
+       "minutes": 5,
+       "status": "OK",
+       "changes": {
+        "straddle_points": {
+         "from_value": 854.4,
+         "to_value": 857.4,
+         "change": 3.0,
+         "change_pct": 0.3511235955056202,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_ltp": {
+         "from_value": 463.2,
+         "to_value": 472.2,
+         "change": 9.0,
+         "change_pct": 1.9430051813471572,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_ltp": {
+         "from_value": 391.2,
+         "to_value": 385.2,
+         "change": -6.0,
+         "change_pct": -1.5337423312883458,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "straddle_pct_spot": {
+         "from_value": 1.346105369297,
+         "to_value": 1.350512703388,
+         "change": 0.004407334091000026,
+         "change_pct": 0.32741375166653874,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_pct_spot": {
+         "from_value": 0.729770607512,
+         "to_value": 0.743774316002,
+         "change": 0.014003708489999989,
+         "change_pct": 1.91891922555536,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_pct_spot": {
+         "from_value": 0.616334761785,
+         "to_value": 0.606738387386,
+         "change": -0.009596374398999963,
+         "change_pct": -1.5570068401151604,
+         "from_minute": "2026-11-23T04:54:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        }
+       }
+      },
+      {
+       "minutes": 15,
+       "status": "OK",
+       "changes": {
+        "straddle_points": {
+         "from_value": 848.4,
+         "to_value": 857.4,
+         "change": 9.0,
+         "change_pct": 1.0608203677510586,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_ltp": {
+         "from_value": 445.2,
+         "to_value": 472.2,
+         "change": 27.0,
+         "change_pct": 6.064690026954178,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_ltp": {
+         "from_value": 403.2,
+         "to_value": 385.2,
+         "change": -18.0,
+         "change_pct": -4.46428571428571,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "straddle_pct_spot": {
+         "from_value": 1.337284448788,
+         "to_value": 1.350512703388,
+         "change": 0.013228254599999989,
+         "change_pct": 0.9891877986010433,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "ce_pct_spot": {
+         "from_value": 0.701743324611,
+         "to_value": 0.743774316002,
+         "change": 0.04203099139099997,
+         "change_pct": 5.989510682456323,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        },
+        "pe_pct_spot": {
+         "from_value": 0.635541124176,
+         "to_value": 0.606738387386,
+         "change": -0.028802736789999894,
+         "change_pct": -4.532002052163597,
+         "from_minute": "2026-11-23T04:44:00+00:00",
+         "to_minute": "2026-11-23T04:59:00+00:00"
+        }
+       }
+      },
+      {
+       "minutes": 30,
+       "status": "INSUFFICIENT_OBSERVATIONS",
+       "changes": {}
+      },
+      {
+       "minutes": 60,
+       "status": "INSUFFICIENT_OBSERVATIONS",
+       "changes": {}
+      }
+     ],
+     "direction": "EXPANSION",
+     "high": {
+      "value": 857.4,
+      "minute": "2026-11-23T04:59:00+00:00",
+      "strike": 63400.0
+     },
+     "low": {
+      "value": 840.0,
+      "minute": "2026-11-23T04:30:00+00:00",
+      "strike": 63400.0
+     },
+     "strike_changes": [],
+     "note": "Same CE/PE contracts all session; points changes include spot movement and time decay."
+    }
+   }
+  }
+ ],
+ "history": {
+  "status": "NOT_AVAILABLE",
+  "reason": "BANK NIFTY history has not been validated."
+ },
+ "recorder": {
+  "last_cycle_at": "2026-11-23T04:59:05+00:00",
+  "last_recorded_minute": "2026-11-23T04:59:00+00:00",
+  "recorded_today": 240,
+  "error_code": null,
+  "storage_error": null,
+  "persistence": "DATABASE"
+ },
+ "method": {
+  "premium_price": "Kite last traded price (LTP) per leg",
+  "normalization": "100 * premium / contemporaneous index LTP",
+  "validity": "Spot, CE and PE LIVE (exchange time <= 10s old) with <= 3s cross-quote skew",
+  "atm": "Nearest listed strike with both CE and PE; exact tie takes the lower strike",
+  "minute_sampling": "First valid sample in each minute; INVALID with reasons if none by second 50",
+  "fixed_strike": "Contracts of the first valid rolling-ATM observation of the session"
+ },
+ "fixture": "TEST_FIXTURE / SIMULATED market data; historical statistics from the validated Gate B archive"
+}

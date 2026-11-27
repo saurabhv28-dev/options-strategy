@@ -1,0 +1,25 @@
+api-1  |   "matched_sessions": 1238,
+api-1  |   "exceptions": 4,
+api-1  |   "pair_validation": "PASSED",
+api-1  |   "version": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+api-1  |   "reused": true
+api-1  | }
+api-1  | INFO:     Started server process [8]
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1  | INFO:     127.0.0.1:51242 - "GET /api/v1/system/status HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:51250 - "GET /api/v1/system/status HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46420 - "GET /api/v1/health/sources HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:45242 - "GET /api/v1/system/status HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46434 - "GET /api/v1/benchmarks?index=NIFTY&window=5Y&family=all_nearest&metric=straddle_pct_spot HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46432 - "GET /api/v1/health/sources HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46454 - "GET /api/v1/benchmarks?index=NIFTY&window=4W&family=all_nearest&metric=straddle_pct_spot HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46468 - "GET /api/v1/benchmarks?index=NIFTY&window=4W&family=all_nearest&metric=straddle_pct_spot&dte=3 HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46484 - "GET /api/v1/benchmarks?index=BANKNIFTY&window=4W&family=all_nearest&metric=straddle_pct_spot&dte=3 HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46498 - "GET /api/v1/health/jobs HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46514 - "GET /api/v1/sources/56134e563704b1593d36a15050d6eec0d351bacc6c5adac8f111190d4be1a793 HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46524 - "GET /api/v1/benchmarks?index=NIFTY&window=5Y&family=all_nearest&metric=straddle_pct_spot HTTP/1.1" 200 OK
+api-1  | INFO:     172.20.0.4:46526 - "GET /api/v1/health/sources HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:45256 - "GET /api/v1/system/status HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:43902 - "GET /api/v1/system/status HTTP/1.1" 200 OK

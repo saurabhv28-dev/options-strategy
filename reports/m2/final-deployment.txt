@@ -1,0 +1,64 @@
+ Image options-intelligence-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 516B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 362B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 ...
+
+#4 [auth] library/python:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 2.5s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 156B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 20.14kB 0.0s done
+#6 DONE 0.1s
+
+#7 [1/5] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#7 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.1s done
+#7 DONE 0.1s
+
+#8 [2/5] WORKDIR /workspace
+#8 CACHED
+
+#9 [3/5] COPY backend/requirements.txt backend/requirements.txt
+#9 CACHED
+
+#10 [4/5] RUN pip install --no-cache-dir -r backend/requirements.txt
+#10 CACHED
+
+#11 [5/5] COPY backend backend
+#11 DONE 0.1s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 0.2s done
+#12 exporting manifest sha256:235bcc4f0e6da2ea57dd2f4ffecac766db74e0e91a8c5d04144682fea8bfa6dd 0.1s done
+#12 exporting config sha256:76cf12d99de68fa76e2466766df988577a70f1f03dd9d840398d86f2b7b8428b 0.1s done
+#12 exporting attestation manifest sha256:ee9312898b206004de01cb523de5a213af3f0d36acfc0d1ebaa404933e01224a 0.1s done
+#12 exporting manifest list sha256:6ec66d69080123ec24648aa0703200b6005e0c62cda45ced1009737c7dbd284b
+#12 exporting manifest list sha256:6ec66d69080123ec24648aa0703200b6005e0c62cda45ced1009737c7dbd284b 0.1s done
+#12 naming to docker.io/library/options-intelligence-api:latest done
+#12 unpacking to docker.io/library/options-intelligence-api:latest 0.1s done
+#12 DONE 0.7s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image options-intelligence-api Built 
+ Container options-intelligence-db-1 Running 
+ Container options-intelligence-api-1 Recreate 
+ Container options-intelligence-api-1 Recreated 
+ Container options-intelligence-db-1 Waiting 
+ Container options-intelligence-db-1 Healthy 
+ Container options-intelligence-api-1 Starting 
+ Container options-intelligence-api-1 Started 

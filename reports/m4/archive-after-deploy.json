@@ -1,0 +1,23 @@
+{
+  "files": 15,
+  "identical_to_m2_baseline": true,
+  "changed": [],
+  "missing": [],
+  "sha256": {
+    "atm_pairs_5y.csv": "24120f53130997fdf9821eb4d1b369ec47131694938e4e25498dd1e7d95a546b",
+    "backfill_validation.md": "d36af5f6161c6c6dd2c9a548fddd9e2fff3b4834cfdbd63c9d5ee0ebeb54b897",
+    "coverage_by_date.csv": "cbc442f1b937d6dce9545c4f61b70f3714f0e689e3005ec952be0a1cfb7c28a8",
+    "download_manifest.csv": "1762ea60f8df7702f0f188699a9e0ff234245df1f31b196e5628bd83bb615a27",
+    "dte_benchmarks.csv": "8991f3970a02afbb6df9b8764b863b59cfcb61e97bd0c9d027628e2b47e4943e",
+    "dte_yearly_coverage.csv": "e2dcd62810143a0113b4d5606ad73e731813a3ffa1732a7fcc3af52d431ed840",
+    "exceptions.csv": "25ae1c751a8005fab64ea14c47d9e247b164260b7d4e121762646695f274610e",
+    "expiry_controls.csv": "66cefebe373508b427d5a68ad15e09c0aee813ec9111698e3ce966fa0f779e35",
+    "gate_b.sqlite": "649860cbef14dc05375d3a9c81f9dca06b7ff757f90d2991b2815b5ca120971f",
+    "imported_spot_history.csv": "50befab07e6a4a55f98e4b7bac9ee20065124958383f22311ce596c5251db6f1",
+    "premium_anomalies.csv": "dfbed559f28e7c5617b6a323a2af36aeae2ef53904d80c1ffa2b581e6b3faed6",
+    "source_audit.csv": "87e7911226819a5208395db5b51e321a1111c1808eb43f89d3c9ace4ac372357",
+    "spot_import.csv": "9b372724a35e42a88683f32f51a2674d5f339df850e93c515e7e24e9356fd274",
+    "spot_recovery.csv": "b043886b23474aeb824910eb84fed83c4b29422803d026b123ac85549bfef1dd",
+    "verification.md": "24f50413b94c9fced096873338b255a1484aac38b87e1deb2e651df6faac7e38"
+  }
+}

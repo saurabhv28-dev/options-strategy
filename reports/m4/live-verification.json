@@ -1,0 +1,346 @@
+{
+ "checked_at": "2026-11-23T07:56:35.422439+00:00",
+ "indices": {
+  "NIFTY": {
+   "horizons": {
+    "INTRADAY_2_4H": {
+     "direction": "SIDEWAYS",
+     "conviction": "LOW",
+     "scores": {
+      "BULLISH": 9.467678,
+      "SIDEWAYS": 46.063326,
+      "BEARISH": 44.468996
+     },
+     "volatility_level": "NORMAL",
+     "volatility_trend": "CONTRACTING",
+     "reliability": "HIGH",
+     "coverage": 1.0,
+     "assessed_at": "2026-11-23T07:55:00.461315+00:00",
+     "available": 13,
+     "unavailable": {
+      "news_feed": "NO_VERIFIED_NEWS_OR_EVENT_FEED"
+     }
+    },
+    "NEXT_SESSION": {
+     "direction": "INSUFFICIENT_EVIDENCE",
+     "conviction": null,
+     "scores": null,
+     "volatility_level": "INSUFFICIENT_EVIDENCE",
+     "volatility_trend": "INSUFFICIENT_EVIDENCE",
+     "reliability": "INSUFFICIENT",
+     "coverage": 0.0,
+     "assessed_at": "2026-11-23T07:42:10.430345+00:00",
+     "available": 1,
+     "unavailable": {
+      "trend_20": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "momentum_5": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "last_session": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "range_20": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "realized_vol": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "premium_level": "NO_FRONT_EXPIRY",
+      "implied_vs_realized": "NO_FRONT_EXPIRY",
+      "oi_flow": "NO_WINDOW_OI",
+      "pcr_change": "NO_WINDOW_OI",
+      "pcr_extreme": "NO_WINDOW_OI",
+      "price_shock": "LATEST_MOVE_UNAVAILABLE",
+      "expiry_next": "FRONT_EXPIRY_UNKNOWN",
+      "news_feed": "NO_VERIFIED_NEWS_OR_EVENT_FEED"
+     }
+    },
+    "MULTI_SESSION_3_5": {
+     "direction": "INSUFFICIENT_EVIDENCE",
+     "conviction": null,
+     "scores": null,
+     "volatility_level": "INSUFFICIENT_EVIDENCE",
+     "volatility_trend": "INSUFFICIENT_EVIDENCE",
+     "reliability": "INSUFFICIENT",
+     "coverage": 0.0,
+     "assessed_at": "2026-11-23T07:42:10.430345+00:00",
+     "available": 1,
+     "unavailable": {
+      "trend_20": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "momentum_5": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "last_session": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "range_20": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "realized_vol": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "premium_level": "NO_FRONT_EXPIRY",
+      "implied_vs_realized": "NO_FRONT_EXPIRY",
+      "oi_flow": "NO_WINDOW_OI",
+      "pcr_change": "NO_WINDOW_OI",
+      "pcr_extreme": "NO_WINDOW_OI",
+      "price_shock": "LATEST_MOVE_UNAVAILABLE",
+      "news_feed": "NO_VERIFIED_NEWS_OR_EVENT_FEED"
+     }
+    }
+   }
+  },
+  "BANKNIFTY": {
+   "horizons": {
+    "INTRADAY_2_4H": {
+     "direction": "BEARISH",
+     "conviction": "LOW",
+     "scores": {
+      "BULLISH": 11.9292,
+      "SIDEWAYS": 39.174178,
+      "BEARISH": 48.896633
+     },
+     "volatility_level": "NORMAL",
+     "volatility_trend": "STABLE",
+     "reliability": "MEDIUM",
+     "coverage": 0.782609,
+     "assessed_at": "2026-11-23T07:55:00.461315+00:00",
+     "available": 10,
+     "unavailable": {
+      "oi_flow_intraday": "WINDOW_OI_INCOMPLETE",
+      "pcr_change_intraday": "WINDOW_OI_INCOMPLETE",
+      "news_feed": "NO_VERIFIED_NEWS_OR_EVENT_FEED"
+     }
+    },
+    "NEXT_SESSION": {
+     "direction": "INSUFFICIENT_EVIDENCE",
+     "conviction": null,
+     "scores": null,
+     "volatility_level": "INSUFFICIENT_EVIDENCE",
+     "volatility_trend": "INSUFFICIENT_EVIDENCE",
+     "reliability": "INSUFFICIENT",
+     "coverage": 0.0,
+     "assessed_at": "2026-11-23T07:42:10.430345+00:00",
+     "available": 1,
+     "unavailable": {
+      "trend_20": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "momentum_5": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "last_session": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "range_20": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "realized_vol": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "premium_level": "NO_VALIDATED_BANK_NIFTY_PREMIUM_HISTORY",
+      "implied_vs_realized": "NO_VALIDATED_BANK_NIFTY_PREMIUM_HISTORY",
+      "oi_flow": "NO_WINDOW_OI",
+      "pcr_change": "NO_WINDOW_OI",
+      "pcr_extreme": "NO_WINDOW_OI",
+      "price_shock": "LATEST_MOVE_UNAVAILABLE",
+      "expiry_next": "FRONT_EXPIRY_UNKNOWN",
+      "news_feed": "NO_VERIFIED_NEWS_OR_EVENT_FEED"
+     }
+    },
+    "MULTI_SESSION_3_5": {
+     "direction": "INSUFFICIENT_EVIDENCE",
+     "conviction": null,
+     "scores": null,
+     "volatility_level": "INSUFFICIENT_EVIDENCE",
+     "volatility_trend": "INSUFFICIENT_EVIDENCE",
+     "reliability": "INSUFFICIENT",
+     "coverage": 0.0,
+     "assessed_at": "2026-11-23T07:42:10.430345+00:00",
+     "available": 1,
+     "unavailable": {
+      "trend_20": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "momentum_5": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "last_session": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "range_20": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "realized_vol": "NO_LIVE_INDEX_PRICE_DURING_SESSION",
+      "premium_level": "NO_VALIDATED_BANK_NIFTY_PREMIUM_HISTORY",
+      "implied_vs_realized": "NO_VALIDATED_BANK_NIFTY_PREMIUM_HISTORY",
+      "oi_flow": "NO_WINDOW_OI",
+      "pcr_change": "NO_WINDOW_OI",
+      "pcr_extreme": "NO_WINDOW_OI",
+      "price_shock": "LATEST_MOVE_UNAVAILABLE",
+      "news_feed": "NO_VERIFIED_NEWS_OR_EVENT_FEED"
+     }
+    }
+   }
+  }
+ },
+ "feed": {
+  "authenticated": true,
+  "stream_status": "CONNECTED",
+  "subscriptions": 130,
+  "ticks_accepted": 110443,
+  "ticks_rejected_old": 0,
+  "error_code": "COLLECTOR_READTIMEOUT"
+ },
+ "assessments": [
+  {
+   "mode": "BACKTEST",
+   "horizon": "MULTI_SESSION_3_5",
+   "index": "BANKNIFTY",
+   "n": 763
+  },
+  {
+   "mode": "BACKTEST",
+   "horizon": "MULTI_SESSION_3_5",
+   "index": "NIFTY",
+   "n": 1573
+  },
+  {
+   "mode": "BACKTEST",
+   "horizon": "NEXT_SESSION",
+   "index": "BANKNIFTY",
+   "n": 763
+  },
+  {
+   "mode": "BACKTEST",
+   "horizon": "NEXT_SESSION",
+   "index": "NIFTY",
+   "n": 1573
+  },
+  {
+   "mode": "LIVE",
+   "horizon": "INTRADAY_2_4H",
+   "index": "BANKNIFTY",
+   "n": 4
+  },
+  {
+   "mode": "LIVE",
+   "horizon": "INTRADAY_2_4H",
+   "index": "NIFTY",
+   "n": 4
+  },
+  {
+   "mode": "LIVE",
+   "horizon": "MULTI_SESSION_3_5",
+   "index": "BANKNIFTY",
+   "n": 1
+  },
+  {
+   "mode": "LIVE",
+   "horizon": "MULTI_SESSION_3_5",
+   "index": "NIFTY",
+   "n": 1
+  },
+  {
+   "mode": "LIVE",
+   "horizon": "NEXT_SESSION",
+   "index": "BANKNIFTY",
+   "n": 1
+  },
+  {
+   "mode": "LIVE",
+   "horizon": "NEXT_SESSION",
+   "index": "NIFTY",
+   "n": 1
+  }
+ ],
+ "outcomes": [
+  {
+   "mode": "BACKTEST",
+   "status": "RESOLVED",
+   "n": 4654
+  },
+  {
+   "mode": "BACKTEST",
+   "status": "UNAVAILABLE",
+   "n": 18
+  }
+ ],
+ "session_bars": [
+  {
+   "index_symbol": "BANKNIFTY",
+   "session_date": "2026-11-20",
+   "open": null,
+   "high": null,
+   "low": null,
+   "close": "64635.2000",
+   "close_status": "OFFICIAL",
+   "price_source": "KITE_PREVIOUS_CLOSE",
+   "front_expiry": null,
+   "window_strikes": null,
+   "window_ce_oi": null,
+   "window_pe_oi": null,
+   "oi_observed_at": null,
+   "updated_at": "2026-11-23 07:42:39.803481+00:00",
+   "details": {
+    "previous_close_observed_at": "2026-11-23T07:42:39.781883+00:00",
+    "previous_close_value": 64635.2
+   }
+  },
+  {
+   "index_symbol": "BANKNIFTY",
+   "session_date": "2026-11-23",
+   "open": "65012.0500",
+   "high": "65193.4000",
+   "low": "63063.3500",
+   "close": "63075.2000",
+   "close_status": "PROVISIONAL",
+   "price_source": "KITE_SESSION_LAST",
+   "front_expiry": null,
+   "window_strikes": null,
+   "window_ce_oi": null,
+   "window_pe_oi": null,
+   "oi_observed_at": null,
+   "updated_at": "2026-11-23 07:55:00.523960+00:00",
+   "details": {
+    "last_price_exchange_ts": "2026-11-23T07:54:57+00:00",
+    "last_price_status": "LIVE",
+    "ohlc_source": "KITE_DAY_OHLC"
+   }
+  },
+  {
+   "index_symbol": "NIFTY",
+   "session_date": "2026-11-20",
+   "open": null,
+   "high": null,
+   "low": null,
+   "close": "25800.6000",
+   "close_status": "OFFICIAL",
+   "price_source": "KITE_PREVIOUS_CLOSE",
+   "front_expiry": null,
+   "window_strikes": null,
+   "window_ce_oi": null,
+   "window_pe_oi": null,
+   "oi_observed_at": null,
+   "updated_at": "2026-11-23 07:42:39.782724+00:00",
+   "details": {
+    "previous_close_observed_at": "2026-11-23T07:42:39.781883+00:00",
+    "previous_close_value": 25800.6
+   }
+  },
+  {
+   "index_symbol": "NIFTY",
+   "session_date": "2026-11-23",
+   "open": "25929.1500",
+   "high": "25992.6000",
+   "low": "25440.9000",
+   "close": "25446.9500",
+   "close_status": "PROVISIONAL",
+   "price_source": "KITE_SESSION_LAST",
+   "front_expiry": "2026-12-01",
+   "window_strikes": "21",
+   "window_ce_oi": "22232080.0000000000",
+   "window_pe_oi": "21142485.0000000000",
+   "oi_observed_at": "2026-11-23 07:54:57+00:00",
+   "updated_at": "2026-11-23 07:55:00.462066+00:00",
+   "details": {
+    "last_price_exchange_ts": "2026-11-23T07:54:57+00:00",
+    "last_price_status": "LIVE",
+    "ohlc_source": "KITE_DAY_OHLC"
+   }
+  }
+ ],
+ "validation_runs": [
+  {
+   "run_id": "63f0f06f2ce48ace347ac07aecde98d9",
+   "status": "COMPLETE",
+   "rule_version": "m4-rules-1.0",
+   "created_at": "2026-11-23 07:42:16.132575+00:00"
+  }
+ ],
+ "checks": {
+  "single ticker connected": 1,
+  "overview has three horizons": 2,
+  "history artifact verified": 2,
+  "probability disclaimer stored": 6,
+  "scores sum to 100": 2,
+  "label is top score": 2,
+  "available evidence has reliability": 27,
+  "unavailable evidence has a reason and casts no vote": 54,
+  "intraday session move recomputes from stored inputs": 2,
+  "intraday threshold = 0.5 sigma sqrt(240/375)": 2,
+  "insufficient has reasons": 4,
+  "one complete validation run for the rule version": 1,
+  "live assessments are distinct records": 1,
+  "Kite previous close equals verified history": 1,
+  "regime API is GET only": 1,
+  "no order/trade/strategy routes": 1
+ },
+ "failures": []
+}

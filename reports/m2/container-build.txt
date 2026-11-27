@@ -1,0 +1,219 @@
+ Image options-intelligence-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 516B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 362B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 1.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 156B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 11.65kB 0.0s done
+#5 DONE 0.1s
+
+#6 [1/5] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#6 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#6 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.1s done
+#6 DONE 0.1s
+
+#7 [2/5] WORKDIR /workspace
+#7 CACHED
+
+#8 [3/5] COPY backend/requirements.txt backend/requirements.txt
+#8 DONE 0.1s
+
+#9 [4/5] RUN pip install --no-cache-dir -r backend/requirements.txt
+#9 2.656 Collecting fastapi==0.165.0 (from -r backend/requirements.txt (line 1))
+#9 2.812   Downloading fastapi-0.165.0-py3-none-any.whl.metadata (27 kB)
+#9 2.903 Collecting uvicorn==0.54.0 (from -r backend/requirements.txt (line 2))
+#9 2.935   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#9 3.428 Collecting SQLAlchemy==2.1.9 (from -r backend/requirements.txt (line 3))
+#9 3.444   Downloading sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+#9 3.506 Collecting alembic==1.20.1 (from -r backend/requirements.txt (line 4))
+#9 3.526   Downloading alembic-1.20.1-py3-none-any.whl.metadata (7.3 kB)
+#9 3.560 Collecting psycopg==3.3.9 (from psycopg[binary]==3.3.9->-r backend/requirements.txt (line 5))
+#9 3.574   Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
+#9 3.688 Collecting httpx==0.28.1 (from -r backend/requirements.txt (line 6))
+#9 3.712   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#9 3.770 Collecting pytest==9.2.0 (from -r backend/requirements.txt (line 7))
+#9 3.781   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+#9 3.808 Collecting kiteconnect==5.0.1 (from -r backend/requirements.txt (line 9))
+#9 3.821   Downloading kiteconnect-5.0.1-py3-none-any.whl.metadata (8.0 kB)
+#9 3.866 Collecting python-dotenv==1.2.1 (from -r backend/requirements.txt (line 10))
+#9 3.880   Downloading python_dotenv-1.2.1-py3-none-any.whl.metadata (25 kB)
+#9 3.917 Collecting tzdata>=2025.2 (from -r backend/requirements.txt (line 11))
+#9 3.974   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+#9 4.147 Collecting websockets==15.0.1 (from -r backend/requirements.txt (line 12))
+#9 4.174   Downloading websockets-15.0.1-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.8 kB)
+#9 4.229 Collecting starlette>=1.6.0 (from fastapi==0.165.0->-r backend/requirements.txt (line 1))
+#9 4.253   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#9 4.292 Collecting anyio>=4.1.0 (from fastapi==0.165.0->-r backend/requirements.txt (line 1))
+#9 4.314   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#9 4.479 Collecting pydantic>=2.9.0 (from fastapi==0.165.0->-r backend/requirements.txt (line 1))
+#9 4.491   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#9 4.547 Collecting typing-extensions>=4.8.0 (from fastapi==0.165.0->-r backend/requirements.txt (line 1))
+#9 4.558   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#9 4.579 Collecting typing-inspection>=0.4.2 (from fastapi==0.165.0->-r backend/requirements.txt (line 1))
+#9 4.591   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#9 4.617 Collecting annotated-doc>=0.0.2 (from fastapi==0.165.0->-r backend/requirements.txt (line 1))
+#9 4.630   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#9 4.674 Collecting opentelemetry-api>=1.44.0 (from fastapi==0.165.0->-r backend/requirements.txt (line 1))
+#9 4.704   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+#9 4.752 Collecting click>=7.0 (from uvicorn==0.54.0->-r backend/requirements.txt (line 2))
+#9 4.775   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#9 4.811 Collecting h11>=0.8 (from uvicorn==0.54.0->-r backend/requirements.txt (line 2))
+#9 4.833   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#9 4.884 Collecting Mako (from alembic==1.20.1->-r backend/requirements.txt (line 4))
+#9 4.902   Downloading mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+#9 4.949 Collecting certifi (from httpx==0.28.1->-r backend/requirements.txt (line 6))
+#9 4.968   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#9 4.999 Collecting httpcore==1.* (from httpx==0.28.1->-r backend/requirements.txt (line 6))
+#9 5.012   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#9 5.040 Collecting idna (from httpx==0.28.1->-r backend/requirements.txt (line 6))
+#9 5.097   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#9 5.120 Collecting iniconfig>=2 (from pytest==9.2.0->-r backend/requirements.txt (line 7))
+#9 5.132   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+#9 5.195 Collecting packaging>=24 (from pytest==9.2.0->-r backend/requirements.txt (line 7))
+#9 5.208   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+#9 5.232 Collecting pluggy<2,>=1.6 (from pytest==9.2.0->-r backend/requirements.txt (line 7))
+#9 5.246   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+#9 5.277 Collecting pygments>=2.15 (from pytest==9.2.0->-r backend/requirements.txt (line 7))
+#9 5.300   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#9 5.331 Collecting service-identity>=18.1.0 (from kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 5.343   Downloading service_identity-26.1.0-py3-none-any.whl.metadata (4.8 kB)
+#9 5.387 Collecting requests>=2.18.4 (from kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 5.417   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#9 5.443 Collecting six>=1.11.0 (from kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 5.456   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+#9 5.486 Collecting pyOpenSSL>=17.5.0 (from kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 5.500   Downloading pyopenssl-26.4.0-py3-none-any.whl.metadata (22 kB)
+#9 5.545 Collecting python-dateutil>=2.6.1 (from kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 5.558   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+#9 5.613 Collecting autobahn==19.11.2 (from autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 5.627   Downloading autobahn-19.11.2-py2.py3-none-any.whl.metadata (16 kB)
+#9 5.864 Collecting psycopg-binary==3.3.9 (from psycopg[binary]==3.3.9->-r backend/requirements.txt (line 5))
+#9 5.888   Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#9 5.915 Collecting txaio>=18.8.1 (from autobahn==19.11.2->autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 5.927   Downloading txaio-26.6.1-py3-none-any.whl.metadata (7.1 kB)
+#9 6.187 Collecting cryptography>=2.7 (from autobahn==19.11.2->autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 6.210   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+#9 6.363 Collecting zope.interface>=3.6.0 (from autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 6.426   Downloading zope_interface-8.7-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl.metadata (48 kB)
+#9 6.559 Collecting Twisted>=12.1.0 (from autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 6.589   Downloading twisted-26.10.0-py3-none-any.whl.metadata (15 kB)
+#9 6.684 Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi==0.165.0->-r backend/requirements.txt (line 1))
+#9 6.697   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#9 7.723 Collecting pydantic-core==2.50.5 (from pydantic>=2.9.0->fastapi==0.165.0->-r backend/requirements.txt (line 1))
+#9 7.757   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#9 8.024 Collecting charset_normalizer<4,>=2 (from requests>=2.18.4->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 8.037   Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)
+#9 8.102 Collecting urllib3<3,>=1.26 (from requests>=2.18.4->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 8.122   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#9 8.169 Collecting attrs>=19.1.0 (from service-identity>=18.1.0->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 8.184   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#9 8.888 Collecting MarkupSafe>=2.0 (from Mako->alembic==1.20.1->-r backend/requirements.txt (line 4))
+#9 8.915   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#9 9.112 Collecting cffi>=2.0.0 (from cryptography>=2.7->autobahn==19.11.2->autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 9.133   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+#9 9.183 Collecting automat>=24.8.1 (from Twisted>=12.1.0->autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 9.209   Downloading automat-25.4.16-py3-none-any.whl.metadata (8.4 kB)
+#9 9.230 Collecting constantly>=15.1 (from Twisted>=12.1.0->autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 9.242   Downloading constantly-23.10.4-py3-none-any.whl.metadata (1.8 kB)
+#9 9.263 Collecting hyperlink>=18.0.0 (from Twisted>=12.1.0->autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 9.277   Downloading hyperlink-21.0.0-py2.py3-none-any.whl.metadata (1.5 kB)
+#9 9.298 Collecting incremental>=24.7.0 (from Twisted>=12.1.0->autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 9.317   Downloading incremental-24.11.0-py3-none-any.whl.metadata (9.5 kB)
+#9 9.367 Collecting pycparser (from cffi>=2.0.0->cryptography>=2.7->autobahn==19.11.2->autobahn[twisted]==19.11.2->kiteconnect==5.0.1->-r backend/requirements.txt (line 9))
+#9 9.396   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#9 9.437 Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+#9 9.476 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#9 9.496 Downloading sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.7 MB)
+#9 9.796    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 18.3 MB/s eta 0:00:00
+#9 9.811 Downloading alembic-1.20.1-py3-none-any.whl (270 kB)
+#9 9.840 Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
+#9 9.866 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#9 9.881 Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+#9 9.915 Downloading kiteconnect-5.0.1-py3-none-any.whl (24 kB)
+#9 9.934 Downloading python_dotenv-1.2.1-py3-none-any.whl (21 kB)
+#9 9.949 Downloading websockets-15.0.1-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl (182 kB)
+#9 9.972 Downloading autobahn-19.11.2-py2.py3-none-any.whl (771 kB)
+#9 10.13    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 771.5/771.5 kB 3.8 MB/s eta 0:00:00
+#9 10.14 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#9 10.16 Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+#9 10.47    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 13.5 MB/s eta 0:00:00
+#9 10.50 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+#9 10.55 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#9 10.56 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#9 10.59 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#9 10.62 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#9 10.65 Downloading idna-3.20-py3-none-any.whl (69 kB)
+#9 10.68 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#9 10.70 Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+#9 10.73 Downloading packaging-26.3-py3-none-any.whl (129 kB)
+#9 10.76 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+#9 10.79 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#9 10.85 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#9 11.00    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 16.4 MB/s eta 0:00:00
+#9 11.02 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#9 11.10    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 16.3 MB/s eta 0:00:00
+#9 11.12 Downloading pyopenssl-26.4.0-py3-none-any.whl (56 kB)
+#9 11.14 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+#9 11.17 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#9 11.19 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#9 11.21 Downloading service_identity-26.1.0-py3-none-any.whl (11 kB)
+#9 11.23 Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+#9 11.26 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#9 11.28 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#9 11.29 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#9 11.31 Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+#9 11.34 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#9 11.36 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#9 11.39 Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (257 kB)
+#9 11.42 Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#9 11.70    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 17.5 MB/s eta 0:00:00
+#9 11.73 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#9 11.76 Downloading twisted-26.10.0-py3-none-any.whl (3.3 MB)
+#9 12.02    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 12.0 MB/s eta 0:00:00
+#9 12.04 Downloading txaio-26.6.1-py3-none-any.whl (31 kB)
+#9 12.06 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#9 12.08 Downloading zope_interface-8.7-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl (284 kB)
+#9 12.12 Downloading automat-25.4.16-py3-none-any.whl (42 kB)
+#9 12.13 Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#9 12.16 Downloading constantly-23.10.4-py3-none-any.whl (13 kB)
+#9 12.18 Downloading hyperlink-21.0.0-py2.py3-none-any.whl (74 kB)
+#9 12.20 Downloading incremental-24.11.0-py3-none-any.whl (21 kB)
+#9 12.23 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#9 12.48 Installing collected packages: zope.interface, websockets, urllib3, tzdata, typing-extensions, txaio, six, python-dotenv, pygments, pycparser, psycopg-binary, pluggy, packaging, MarkupSafe, iniconfig, idna, h11, constantly, click, charset_normalizer, certifi, automat, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, SQLAlchemy, requests, python-dateutil, pytest, pydantic-core, psycopg, opentelemetry-api, Mako, incremental, hyperlink, httpcore, cffi, anyio, Twisted, starlette, pydantic, httpx, cryptography, alembic, service-identity, pyOpenSSL, fastapi, autobahn, kiteconnect
+#9 24.47 Successfully installed Mako-1.4.3 MarkupSafe-3.0.4 SQLAlchemy-2.1.9 Twisted-26.10.0 alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 autobahn-19.11.2 automat-25.4.16 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.2 click-8.5.1 constantly-23.10.4 cryptography-50.0.2 fastapi-0.165.0 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 hyperlink-21.0.0 idna-3.20 incremental-24.11.0 iniconfig-2.3.1 kiteconnect-5.0.1 opentelemetry-api-1.45.2 packaging-26.3 pluggy-1.7.0 psycopg-3.3.9 psycopg-binary-3.3.9 pyOpenSSL-26.4.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 python-dotenv-1.2.1 requests-2.34.2 service-identity-26.1.0 six-1.17.0 starlette-1.10.0 txaio-26.6.1 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.0 uvicorn-0.54.0 websockets-15.0.1 zope.interface-8.7
+#9 24.47 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#9 24.57 
+#9 24.57 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#9 24.57 [notice] To update, run: pip install --upgrade pip
+#9 DONE 25.3s
+
+#10 [5/5] COPY backend backend
+#10 DONE 0.2s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 6.2s done
+#11 exporting manifest sha256:0516d4dc7da191b7972abdedb946e99c609801f73d1e5c3edb9f169baaa5321f 0.0s done
+#11 exporting config sha256:9de6e3b5af5c5c08a0bc1b693d488322a777f881ca1aea53717c40c532697906 0.0s done
+#11 exporting attestation manifest sha256:31135d8d5a749b9a4257e72f9ff39e7e74dfb686e5e4548ad55f2dfa14c131ae
+#11 exporting attestation manifest sha256:31135d8d5a749b9a4257e72f9ff39e7e74dfb686e5e4548ad55f2dfa14c131ae 0.0s done
+#11 exporting manifest list sha256:ceee035deac8a0a940d834ba04d4e010613b99a76e580613c938d502caa02116 0.1s done
+#11 naming to docker.io/library/options-intelligence-api:latest done
+#11 unpacking to docker.io/library/options-intelligence-api:latest
+#11 unpacking to docker.io/library/options-intelligence-api:latest 2.9s done
+#11 DONE 9.4s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image options-intelligence-api Built 

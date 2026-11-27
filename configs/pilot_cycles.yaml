@@ -1,0 +1,17 @@
+{
+  "minimum_leg_contracts": 1,
+  "cycles": [
+    {"expiry": "2024-06-13", "format": "legacy", "monthly": false,
+     "reason": "Legacy weekly contract in the pre-UDiFF archive.",
+     "calendar": "https://nsearchives.nseindia.com/content/circulars/FAOP59723.pdf",
+     "sessions": ["2024-06-06", "2024-06-07", "2024-06-10", "2024-06-11", "2024-06-12", "2024-06-13"]},
+    {"expiry": "2024-08-29", "format": "udiff", "monthly": true,
+     "reason": "UDiFF monthly contract under the Thursday expiry schedule.",
+     "calendar": "https://nsearchives.nseindia.com/content/circulars/FAOP59723.pdf",
+     "sessions": ["2024-08-22", "2024-08-23", "2024-08-26", "2024-08-27", "2024-08-28", "2024-08-29"]},
+    {"expiry": "2025-09-09", "format": "udiff", "monthly": false,
+     "reason": "Weekly contract after the move to Tuesday expiry.",
+     "calendar": "https://nsearchives.nseindia.com/content/circulars/FAOP65588.pdf",
+     "sessions": ["2025-09-02", "2025-09-03", "2025-09-04", "2025-09-05", "2025-09-08", "2025-09-09"]}
+  ]
+}

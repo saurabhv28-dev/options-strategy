@@ -1,0 +1,956 @@
+{
+ "schema_version": "1.0",
+ "index": "NIFTY",
+ "status": "HISTORICAL",
+ "reason": null,
+ "window": "5Y",
+ "trading_dte": 5,
+ "family": "weekly",
+ "metric": "straddle_pct_spot",
+ "unit": "pct_spot",
+ "benchmark_version": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+ "as_of": "2026-11-20",
+ "stats": {
+  "n_valid": 153,
+  "unique_cycles": 153,
+  "earliest": "2021-11-25",
+  "latest": "2026-11-09",
+  "quality": "OK",
+  "coverage_quality": "QUALIFIED",
+  "algorithm_version": "gate-b-1/pilot-1.0",
+  "mean": 1.5109764911183006,
+  "median": 1.4131924577,
+  "stddev": 0.48178976203881335,
+  "minimum": 0.8424788091,
+  "maximum": 3.8372690224,
+  "p10": 1.0401737746000002,
+  "p25": 1.1537717099,
+  "p50": 1.4131924577,
+  "p75": 1.7059528127,
+  "p90": 2.1087285074800004,
+  "p95": 2.30455455394
+ },
+ "reconciled": true,
+ "mismatches": [],
+ "observations": [
+  {
+   "trade_date": "2026-01-06",
+   "expiry_date": "2026-01-13",
+   "family": "weekly",
+   "value": 0.8424788091
+  },
+  {
+   "trade_date": "2025-12-30",
+   "expiry_date": "2026-01-06",
+   "family": "weekly",
+   "value": 0.8641477938
+  },
+  {
+   "trade_date": "2025-10-07",
+   "expiry_date": "2025-10-14",
+   "family": "weekly",
+   "value": 0.9172265745
+  },
+  {
+   "trade_date": "2023-09-07",
+   "expiry_date": "2023-09-14",
+   "family": "weekly",
+   "value": 0.9261394887
+  },
+  {
+   "trade_date": "2026-08-25",
+   "expiry_date": "2026-09-01",
+   "family": "weekly",
+   "value": 0.944541814
+  },
+  {
+   "trade_date": "2023-05-04",
+   "expiry_date": "2023-05-11",
+   "family": "weekly",
+   "value": 0.9753064779
+  },
+  {
+   "trade_date": "2023-07-13",
+   "expiry_date": "2023-07-20",
+   "family": "weekly",
+   "value": 0.9830661258
+  },
+  {
+   "trade_date": "2023-06-15",
+   "expiry_date": "2023-06-22",
+   "family": "weekly",
+   "value": 0.9899347713
+  },
+  {
+   "trade_date": "2025-09-16",
+   "expiry_date": "2025-09-23",
+   "family": "weekly",
+   "value": 0.9976583951
+  },
+  {
+   "trade_date": "2023-06-08",
+   "expiry_date": "2023-06-15",
+   "family": "weekly",
+   "value": 1.0096836253
+  },
+  {
+   "trade_date": "2023-11-16",
+   "expiry_date": "2023-11-23",
+   "family": "weekly",
+   "value": 1.0111205553
+  },
+  {
+   "trade_date": "2025-12-16",
+   "expiry_date": "2025-12-23",
+   "family": "weekly",
+   "value": 1.0152706293
+  },
+  {
+   "trade_date": "2023-10-05",
+   "expiry_date": "2023-10-12",
+   "family": "weekly",
+   "value": 1.0247752069
+  },
+  {
+   "trade_date": "2025-09-09",
+   "expiry_date": "2025-09-16",
+   "family": "weekly",
+   "value": 1.026193674
+  },
+  {
+   "trade_date": "2023-11-09",
+   "expiry_date": "2023-11-16",
+   "family": "weekly",
+   "value": 1.0316932453
+  },
+  {
+   "trade_date": "2023-08-17",
+   "expiry_date": "2023-08-24",
+   "family": "weekly",
+   "value": 1.0392326461
+  },
+  {
+   "trade_date": "2025-12-09",
+   "expiry_date": "2025-12-16",
+   "family": "weekly",
+   "value": 1.0439382886
+  },
+  {
+   "trade_date": "2026-02-10",
+   "expiry_date": "2026-02-17",
+   "family": "weekly",
+   "value": 1.0601442444
+  },
+  {
+   "trade_date": "2023-06-28",
+   "expiry_date": "2023-07-06",
+   "family": "weekly",
+   "value": 1.0607681806
+  },
+  {
+   "trade_date": "2025-07-17",
+   "expiry_date": "2025-07-24",
+   "family": "weekly",
+   "value": 1.0714235936
+  },
+  {
+   "trade_date": "2026-07-07",
+   "expiry_date": "2026-07-14",
+   "family": "weekly",
+   "value": 1.0826396488
+  },
+  {
+   "trade_date": "2025-09-02",
+   "expiry_date": "2025-09-09",
+   "family": "weekly",
+   "value": 1.0848427151
+  },
+  {
+   "trade_date": "2025-12-02",
+   "expiry_date": "2025-12-09",
+   "family": "weekly",
+   "value": 1.0907645147
+  },
+  {
+   "trade_date": "2023-07-06",
+   "expiry_date": "2023-07-13",
+   "family": "weekly",
+   "value": 1.0929718474
+  },
+  {
+   "trade_date": "2025-08-07",
+   "expiry_date": "2025-08-14",
+   "family": "weekly",
+   "value": 1.0983426268
+  },
+  {
+   "trade_date": "2023-10-12",
+   "expiry_date": "2023-10-19",
+   "family": "weekly",
+   "value": 1.1015964434
+  },
+  {
+   "trade_date": "2026-09-01",
+   "expiry_date": "2026-09-08",
+   "family": "weekly",
+   "value": 1.1024368344
+  },
+  {
+   "trade_date": "2022-11-24",
+   "expiry_date": "2022-12-01",
+   "family": "weekly",
+   "value": 1.1068972793
+  },
+  {
+   "trade_date": "2023-05-25",
+   "expiry_date": "2023-06-01",
+   "family": "weekly",
+   "value": 1.1069174151
+  },
+  {
+   "trade_date": "2025-07-10",
+   "expiry_date": "2025-07-17",
+   "family": "weekly",
+   "value": 1.1110125122
+  },
+  {
+   "trade_date": "2023-05-11",
+   "expiry_date": "2023-05-18",
+   "family": "weekly",
+   "value": 1.1146636061
+  },
+  {
+   "trade_date": "2024-08-29",
+   "expiry_date": "2024-09-05",
+   "family": "weekly",
+   "value": 1.1152216826
+  },
+  {
+   "trade_date": "2025-11-25",
+   "expiry_date": "2025-12-02",
+   "family": "weekly",
+   "value": 1.1209281123
+  },
+  {
+   "trade_date": "2023-06-01",
+   "expiry_date": "2023-06-08",
+   "family": "weekly",
+   "value": 1.1250693026
+  },
+  {
+   "trade_date": "2024-07-04",
+   "expiry_date": "2024-07-11",
+   "family": "weekly",
+   "value": 1.1270607745
+  },
+  {
+   "trade_date": "2023-08-03",
+   "expiry_date": "2023-08-10",
+   "family": "weekly",
+   "value": 1.128902854
+  },
+  {
+   "trade_date": "2023-11-02",
+   "expiry_date": "2023-11-09",
+   "family": "weekly",
+   "value": 1.1378098337
+  },
+  {
+   "trade_date": "2024-09-05",
+   "expiry_date": "2024-09-12",
+   "family": "weekly",
+   "value": 1.1457500666
+  },
+  {
+   "trade_date": "2023-12-14",
+   "expiry_date": "2023-12-21",
+   "family": "weekly",
+   "value": 1.1537717099
+  },
+  {
+   "trade_date": "2026-08-11",
+   "expiry_date": "2026-08-18",
+   "family": "weekly",
+   "value": 1.1654278207
+  },
+  {
+   "trade_date": "2023-12-07",
+   "expiry_date": "2023-12-14",
+   "family": "weekly",
+   "value": 1.1855806977
+  },
+  {
+   "trade_date": "2022-12-08",
+   "expiry_date": "2022-12-15",
+   "family": "weekly",
+   "value": 1.1856942881
+  },
+  {
+   "trade_date": "2024-01-04",
+   "expiry_date": "2024-01-11",
+   "family": "weekly",
+   "value": 1.1900584525
+  },
+  {
+   "trade_date": "2024-09-12",
+   "expiry_date": "2024-09-19",
+   "family": "weekly",
+   "value": 1.196782846
+  },
+  {
+   "trade_date": "2025-11-11",
+   "expiry_date": "2025-11-18",
+   "family": "weekly",
+   "value": 1.2015979794
+  },
+  {
+   "trade_date": "2024-08-01",
+   "expiry_date": "2024-08-08",
+   "family": "weekly",
+   "value": 1.2066738902
+  },
+  {
+   "trade_date": "2023-08-31",
+   "expiry_date": "2023-09-07",
+   "family": "weekly",
+   "value": 1.2067747665
+  },
+  {
+   "trade_date": "2023-07-27",
+   "expiry_date": "2023-08-03",
+   "family": "weekly",
+   "value": 1.2197417077
+  },
+  {
+   "trade_date": "2023-03-09",
+   "expiry_date": "2023-03-16",
+   "family": "weekly",
+   "value": 1.2211761495
+  },
+  {
+   "trade_date": "2026-07-28",
+   "expiry_date": "2026-08-04",
+   "family": "weekly",
+   "value": 1.2299174288
+  },
+  {
+   "trade_date": "2026-08-04",
+   "expiry_date": "2026-08-11",
+   "family": "weekly",
+   "value": 1.2352274435
+  },
+  {
+   "trade_date": "2022-12-15",
+   "expiry_date": "2022-12-22",
+   "family": "weekly",
+   "value": 1.2389423782
+  },
+  {
+   "trade_date": "2023-02-09",
+   "expiry_date": "2023-02-16",
+   "family": "weekly",
+   "value": 1.2431923413
+  },
+  {
+   "trade_date": "2025-07-03",
+   "expiry_date": "2025-07-10",
+   "family": "weekly",
+   "value": 1.2434413292
+  },
+  {
+   "trade_date": "2025-07-31",
+   "expiry_date": "2025-08-07",
+   "family": "weekly",
+   "value": 1.2501842069
+  },
+  {
+   "trade_date": "2022-12-01",
+   "expiry_date": "2022-12-08",
+   "family": "weekly",
+   "value": 1.2528903654
+  },
+  {
+   "trade_date": "2025-10-28",
+   "expiry_date": "2025-11-04",
+   "family": "weekly",
+   "value": 1.2623283287
+  },
+  {
+   "trade_date": "2024-01-11",
+   "expiry_date": "2024-01-18",
+   "family": "weekly",
+   "value": 1.2643667541
+  },
+  {
+   "trade_date": "2024-05-02",
+   "expiry_date": "2024-05-09",
+   "family": "weekly",
+   "value": 1.2775849736
+  },
+  {
+   "trade_date": "2024-07-25",
+   "expiry_date": "2024-08-01",
+   "family": "weekly",
+   "value": 1.2793932664
+  },
+  {
+   "trade_date": "2025-02-27",
+   "expiry_date": "2025-03-06",
+   "family": "weekly",
+   "value": 1.2887529635
+  },
+  {
+   "trade_date": "2022-12-29",
+   "expiry_date": "2023-01-05",
+   "family": "weekly",
+   "value": 1.2967951185
+  },
+  {
+   "trade_date": "2025-06-26",
+   "expiry_date": "2025-07-03",
+   "family": "weekly",
+   "value": 1.3243179772
+  },
+  {
+   "trade_date": "2023-11-30",
+   "expiry_date": "2023-12-07",
+   "family": "weekly",
+   "value": 1.3289028294
+  },
+  {
+   "trade_date": "2024-10-17",
+   "expiry_date": "2024-10-24",
+   "family": "weekly",
+   "value": 1.3297050285
+  },
+  {
+   "trade_date": "2026-10-06",
+   "expiry_date": "2026-10-13",
+   "family": "weekly",
+   "value": 1.3380253863
+  },
+  {
+   "trade_date": "2024-05-16",
+   "expiry_date": "2024-05-23",
+   "family": "weekly",
+   "value": 1.3497680086
+  },
+  {
+   "trade_date": "2024-06-27",
+   "expiry_date": "2024-07-04",
+   "family": "weekly",
+   "value": 1.3522843062
+  },
+  {
+   "trade_date": "2026-06-16",
+   "expiry_date": "2026-06-23",
+   "family": "weekly",
+   "value": 1.3579055531
+  },
+  {
+   "trade_date": "2021-11-25",
+   "expiry_date": "2021-12-02",
+   "family": "weekly",
+   "value": 1.3651721434
+  },
+  {
+   "trade_date": "2023-01-05",
+   "expiry_date": "2023-01-12",
+   "family": "weekly",
+   "value": 1.3717093288
+  },
+  {
+   "trade_date": "2024-10-10",
+   "expiry_date": "2024-10-17",
+   "family": "weekly",
+   "value": 1.3762853297
+  },
+  {
+   "trade_date": "2024-12-12",
+   "expiry_date": "2024-12-19",
+   "family": "weekly",
+   "value": 1.3850020571
+  },
+  {
+   "trade_date": "2023-02-23",
+   "expiry_date": "2023-03-02",
+   "family": "weekly",
+   "value": 1.4019558855
+  },
+  {
+   "trade_date": "2026-06-30",
+   "expiry_date": "2026-07-07",
+   "family": "weekly",
+   "value": 1.4020091554
+  },
+  {
+   "trade_date": "2024-03-01",
+   "expiry_date": "2024-03-07",
+   "family": "weekly",
+   "value": 1.4089866264
+  },
+  {
+   "trade_date": "2025-03-06",
+   "expiry_date": "2025-03-13",
+   "family": "weekly",
+   "value": 1.4131924577
+  },
+  {
+   "trade_date": "2024-03-14",
+   "expiry_date": "2024-03-21",
+   "family": "weekly",
+   "value": 1.4212081737
+  },
+  {
+   "trade_date": "2025-06-12",
+   "expiry_date": "2025-06-19",
+   "family": "weekly",
+   "value": 1.4243697817
+  },
+  {
+   "trade_date": "2026-07-14",
+   "expiry_date": "2026-07-21",
+   "family": "weekly",
+   "value": 1.4479015302
+  },
+  {
+   "trade_date": "2022-11-10",
+   "expiry_date": "2022-11-17",
+   "family": "weekly",
+   "value": 1.4577162446
+  },
+  {
+   "trade_date": "2024-11-07",
+   "expiry_date": "2024-11-14",
+   "family": "weekly",
+   "value": 1.4733866819
+  },
+  {
+   "trade_date": "2024-08-14",
+   "expiry_date": "2024-08-22",
+   "family": "weekly",
+   "value": 1.4753300544
+  },
+  {
+   "trade_date": "2026-02-03",
+   "expiry_date": "2026-02-10",
+   "family": "weekly",
+   "value": 1.4756554744
+  },
+  {
+   "trade_date": "2023-10-26",
+   "expiry_date": "2023-11-02",
+   "family": "weekly",
+   "value": 1.4784764481
+  },
+  {
+   "trade_date": "2023-12-28",
+   "expiry_date": "2024-01-04",
+   "family": "weekly",
+   "value": 1.4803454752
+  },
+  {
+   "trade_date": "2024-02-15",
+   "expiry_date": "2024-02-22",
+   "family": "weekly",
+   "value": 1.4844311582
+  },
+  {
+   "trade_date": "2024-10-03",
+   "expiry_date": "2024-10-10",
+   "family": "weekly",
+   "value": 1.4900931085
+  },
+  {
+   "trade_date": "2025-06-05",
+   "expiry_date": "2025-06-12",
+   "family": "weekly",
+   "value": 1.5124702536
+  },
+  {
+   "trade_date": "2024-02-01",
+   "expiry_date": "2024-02-08",
+   "family": "weekly",
+   "value": 1.5273684235
+  },
+  {
+   "trade_date": "2025-01-02",
+   "expiry_date": "2025-01-09",
+   "family": "weekly",
+   "value": 1.5327436628
+  },
+  {
+   "trade_date": "2022-01-13",
+   "expiry_date": "2022-01-20",
+   "family": "weekly",
+   "value": 1.5423545005
+  },
+  {
+   "trade_date": "2025-01-09",
+   "expiry_date": "2025-01-16",
+   "family": "weekly",
+   "value": 1.5476165175
+  },
+  {
+   "trade_date": "2026-09-15",
+   "expiry_date": "2026-09-22",
+   "family": "weekly",
+   "value": 1.5532947497
+  },
+  {
+   "trade_date": "2023-01-12",
+   "expiry_date": "2023-01-19",
+   "family": "weekly",
+   "value": 1.5609075943
+  },
+  {
+   "trade_date": "2026-06-02",
+   "expiry_date": "2026-06-09",
+   "family": "weekly",
+   "value": 1.5657768949
+  },
+  {
+   "trade_date": "2024-12-26",
+   "expiry_date": "2025-01-02",
+   "family": "weekly",
+   "value": 1.5673552223
+  },
+  {
+   "trade_date": "2025-05-15",
+   "expiry_date": "2025-05-22",
+   "family": "weekly",
+   "value": 1.572892934
+  },
+  {
+   "trade_date": "2025-02-13",
+   "expiry_date": "2025-02-20",
+   "family": "weekly",
+   "value": 1.573286904
+  },
+  {
+   "trade_date": "2026-11-03",
+   "expiry_date": "2026-11-09",
+   "family": "weekly",
+   "value": 1.5734423593
+  },
+  {
+   "trade_date": "2021-12-09",
+   "expiry_date": "2021-12-16",
+   "family": "weekly",
+   "value": 1.5773383913
+  },
+  {
+   "trade_date": "2026-06-09",
+   "expiry_date": "2026-06-16",
+   "family": "weekly",
+   "value": 1.5865605948
+  },
+  {
+   "trade_date": "2024-05-09",
+   "expiry_date": "2024-05-16",
+   "family": "weekly",
+   "value": 1.5914835478
+  },
+  {
+   "trade_date": "2022-10-27",
+   "expiry_date": "2022-11-03",
+   "family": "weekly",
+   "value": 1.5952573582
+  },
+  {
+   "trade_date": "2024-11-28",
+   "expiry_date": "2024-12-05",
+   "family": "weekly",
+   "value": 1.6017713362
+  },
+  {
+   "trade_date": "2025-01-16",
+   "expiry_date": "2025-01-23",
+   "family": "weekly",
+   "value": 1.6024073645
+  },
+  {
+   "trade_date": "2025-02-06",
+   "expiry_date": "2025-02-13",
+   "family": "weekly",
+   "value": 1.6093054588
+  },
+  {
+   "trade_date": "2022-02-10",
+   "expiry_date": "2022-02-17",
+   "family": "weekly",
+   "value": 1.6105442225
+  },
+  {
+   "trade_date": "2025-05-29",
+   "expiry_date": "2025-06-05",
+   "family": "weekly",
+   "value": 1.6360898138
+  },
+  {
+   "trade_date": "2026-01-28",
+   "expiry_date": "2026-02-03",
+   "family": "weekly",
+   "value": 1.6580678892
+  },
+  {
+   "trade_date": "2022-07-28",
+   "expiry_date": "2022-08-04",
+   "family": "weekly",
+   "value": 1.6639495322
+  },
+  {
+   "trade_date": "2021-12-16",
+   "expiry_date": "2021-12-23",
+   "family": "weekly",
+   "value": 1.6682706802
+  },
+  {
+   "trade_date": "2024-02-08",
+   "expiry_date": "2024-02-15",
+   "family": "weekly",
+   "value": 1.6810978937
+  },
+  {
+   "trade_date": "2021-12-30",
+   "expiry_date": "2022-01-06",
+   "family": "weekly",
+   "value": 1.6874031836
+  },
+  {
+   "trade_date": "2026-10-27",
+   "expiry_date": "2026-11-03",
+   "family": "weekly",
+   "value": 1.7059528127
+  },
+  {
+   "trade_date": "2021-12-02",
+   "expiry_date": "2021-12-09",
+   "family": "weekly",
+   "value": 1.7150672494
+  },
+  {
+   "trade_date": "2022-09-08",
+   "expiry_date": "2022-09-15",
+   "family": "weekly",
+   "value": 1.7203455299
+  },
+  {
+   "trade_date": "2026-05-05",
+   "expiry_date": "2026-05-12",
+   "family": "weekly",
+   "value": 1.7392896375
+  },
+  {
+   "trade_date": "2022-10-06",
+   "expiry_date": "2022-10-13",
+   "family": "weekly",
+   "value": 1.7629444143
+  },
+  {
+   "trade_date": "2024-12-05",
+   "expiry_date": "2024-12-12",
+   "family": "weekly",
+   "value": 1.7635702838
+  },
+  {
+   "trade_date": "2023-01-25",
+   "expiry_date": "2023-02-02",
+   "family": "weekly",
+   "value": 1.7711876011
+  },
+  {
+   "trade_date": "2022-01-06",
+   "expiry_date": "2022-01-13",
+   "family": "weekly",
+   "value": 1.7826652917
+  },
+  {
+   "trade_date": "2023-02-02",
+   "expiry_date": "2023-02-09",
+   "family": "weekly",
+   "value": 1.7924067596
+  },
+  {
+   "trade_date": "2022-09-15",
+   "expiry_date": "2022-09-22",
+   "family": "weekly",
+   "value": 1.8117847114
+  },
+  {
+   "trade_date": "2024-10-31",
+   "expiry_date": "2024-11-07",
+   "family": "weekly",
+   "value": 1.825422892
+  },
+  {
+   "trade_date": "2022-07-14",
+   "expiry_date": "2022-07-21",
+   "family": "weekly",
+   "value": 1.8417494581
+  },
+  {
+   "trade_date": "2023-03-16",
+   "expiry_date": "2023-03-23",
+   "family": "weekly",
+   "value": 1.8512740203
+  },
+  {
+   "trade_date": "2022-06-09",
+   "expiry_date": "2022-06-16",
+   "family": "weekly",
+   "value": 1.8664166378
+  },
+  {
+   "trade_date": "2022-07-07",
+   "expiry_date": "2022-07-14",
+   "family": "weekly",
+   "value": 1.9261881001
+  },
+  {
+   "trade_date": "2025-04-30",
+   "expiry_date": "2025-05-08",
+   "family": "weekly",
+   "value": 1.9285614485
+  },
+  {
+   "trade_date": "2024-06-06",
+   "expiry_date": "2024-06-13",
+   "family": "weekly",
+   "value": 1.9882654
+  },
+  {
+   "trade_date": "2026-11-09",
+   "expiry_date": "2026-11-17",
+   "family": "weekly",
+   "value": 1.9894468479
+  },
+  {
+   "trade_date": "2022-02-03",
+   "expiry_date": "2022-02-10",
+   "family": "weekly",
+   "value": 2.0025398344
+  },
+  {
+   "trade_date": "2022-03-31",
+   "expiry_date": "2022-04-07",
+   "family": "weekly",
+   "value": 2.0292303068
+  },
+  {
+   "trade_date": "2026-05-12",
+   "expiry_date": "2026-05-19",
+   "family": "weekly",
+   "value": 2.0462327119
+  },
+  {
+   "trade_date": "2022-09-01",
+   "expiry_date": "2022-09-08",
+   "family": "weekly",
+   "value": 2.0763504116
+  },
+  {
+   "trade_date": "2022-06-02",
+   "expiry_date": "2022-06-09",
+   "family": "weekly",
+   "value": 2.086240077
+  },
+  {
+   "trade_date": "2025-01-31",
+   "expiry_date": "2025-02-06",
+   "family": "weekly",
+   "value": 2.1143506151
+  },
+  {
+   "trade_date": "2022-05-05",
+   "expiry_date": "2022-05-12",
+   "family": "weekly",
+   "value": 2.1333541134
+  },
+  {
+   "trade_date": "2026-03-17",
+   "expiry_date": "2026-03-24",
+   "family": "weekly",
+   "value": 2.1618962604
+  },
+  {
+   "trade_date": "2022-10-13",
+   "expiry_date": "2022-10-20",
+   "family": "weekly",
+   "value": 2.1802184627
+  },
+  {
+   "trade_date": "2026-03-02",
+   "expiry_date": "2026-03-10",
+   "family": "weekly",
+   "value": 2.1841331634
+  },
+  {
+   "trade_date": "2025-05-08",
+   "expiry_date": "2025-05-15",
+   "family": "weekly",
+   "value": 2.1961950745
+  },
+  {
+   "trade_date": "2026-03-10",
+   "expiry_date": "2026-03-17",
+   "family": "weekly",
+   "value": 2.2721090118
+  },
+  {
+   "trade_date": "2022-06-30",
+   "expiry_date": "2022-07-07",
+   "family": "weekly",
+   "value": 2.2911550831
+  },
+  {
+   "trade_date": "2022-05-26",
+   "expiry_date": "2022-06-02",
+   "family": "weekly",
+   "value": 2.3246537602
+  },
+  {
+   "trade_date": "2026-04-13",
+   "expiry_date": "2026-04-21",
+   "family": "weekly",
+   "value": 2.4741377322
+  },
+  {
+   "trade_date": "2022-05-12",
+   "expiry_date": "2022-05-19",
+   "family": "weekly",
+   "value": 2.6059590081
+  },
+  {
+   "trade_date": "2022-06-16",
+   "expiry_date": "2022-06-23",
+   "family": "weekly",
+   "value": 2.716039738
+  },
+  {
+   "trade_date": "2022-03-10",
+   "expiry_date": "2022-03-17",
+   "family": "weekly",
+   "value": 3.0162881367
+  },
+  {
+   "trade_date": "2022-01-27",
+   "expiry_date": "2022-02-03",
+   "family": "weekly",
+   "value": 3.0467295728
+  },
+  {
+   "trade_date": "2022-03-03",
+   "expiry_date": "2022-03-10",
+   "family": "weekly",
+   "value": 3.2637190456
+  },
+  {
+   "trade_date": "2024-05-30",
+   "expiry_date": "2024-06-06",
+   "family": "weekly",
+   "value": 3.8372690224
+  }
+ ],
+ "fixture": "TEST_FIXTURE / SIMULATED market data; historical statistics from the validated Gate B archive"
+}

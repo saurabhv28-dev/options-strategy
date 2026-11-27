@@ -1,0 +1,11 @@
+
+> options-intelligence@1.0.0 test
+> playwright test
+
+
+Running 2 tests using 1 worker
+
+  ok 1 e2e\foundation.spec.ts:2:1 › real archive, filtering, unavailable bank and lineage (1.3s)
+  ok 2 e2e\foundation.spec.ts:21:1 › mobile layout and future feature shell (661ms)
+
+  2 passed (3.5s)

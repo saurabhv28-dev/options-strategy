@@ -1,0 +1,109 @@
+{
+  "source": "REAL_MASTER_AND_LIVE_QUOTES_REPLAYED_OFFLINE",
+  "server_time": "2026-11-23T05:34:07.689788+00:00",
+  "contracts": 4974,
+  "indices": {
+    "NIFTY": {
+      "m3": [
+        {
+          "expiry": "2026-11-23",
+          "dte": 0,
+          "family": "monthly",
+          "roles": [
+            "NEAREST_LISTED",
+            "SELECTED"
+          ],
+          "comparability": "ZERO_DTE_NO_BENCHMARK",
+          "rolling_status": "VALID",
+          "reasons": [],
+          "strike": 25550.0,
+          "ce": 59.05,
+          "pe": 86.05,
+          "straddle": 145.1,
+          "straddle_pct": 0.56837767541,
+          "comparison": "NOT_COMPARABLE"
+        },
+        {
+          "expiry": "2026-12-01",
+          "dte": 5,
+          "family": "weekly",
+          "roles": [
+            "NEAREST_AFTER_TODAY"
+          ],
+          "comparability": "COMPARABLE",
+          "rolling_status": "INVALID",
+          "reasons": [
+            "CE_QUOTE_UNAVAILABLE",
+            "PE_QUOTE_UNAVAILABLE"
+          ],
+          "strike": 25550.0,
+          "ce": null,
+          "pe": null,
+          "straddle": null,
+          "straddle_pct": null,
+          "comparison": "UNAVAILABLE"
+        }
+      ],
+      "m2_snapshot": {
+        "selected_expiry": "2026-11-23",
+        "atm_strike": 25550.0,
+        "ce": 59.05,
+        "pe": 86.05,
+        "straddle_pct": 0.5683776754097334,
+        "status": "LIVE"
+      },
+      "m3_matches_m2_on_selected_expiry": true
+    },
+    "BANKNIFTY": {
+      "m3": [
+        {
+          "expiry": "2026-11-23",
+          "dte": 0,
+          "family": "monthly",
+          "roles": [
+            "NEAREST_LISTED",
+            "SELECTED"
+          ],
+          "comparability": "NO_VALIDATED_HISTORY",
+          "rolling_status": "VALID",
+          "reasons": [],
+          "strike": 63300.0,
+          "ce": 213.25,
+          "pe": 299.95,
+          "straddle": 513.2,
+          "straddle_pct": 0.811309002495,
+          "comparison": "NOT_COMPARABLE"
+        },
+        {
+          "expiry": "2026-12-29",
+          "dte": 24,
+          "family": "monthly",
+          "roles": [
+            "NEAREST_AFTER_TODAY"
+          ],
+          "comparability": "NO_VALIDATED_HISTORY",
+          "rolling_status": "INVALID",
+          "reasons": [
+            "CE_QUOTE_UNAVAILABLE",
+            "PE_QUOTE_UNAVAILABLE"
+          ],
+          "strike": 63300.0,
+          "ce": null,
+          "pe": null,
+          "straddle": null,
+          "straddle_pct": null,
+          "comparison": "NOT_COMPARABLE"
+        }
+      ],
+      "m2_snapshot": {
+        "selected_expiry": "2026-11-23",
+        "atm_strike": 63300.0,
+        "ce": 213.25,
+        "pe": 299.95,
+        "straddle_pct": 0.811309002494633,
+        "status": "LIVE"
+      },
+      "m3_matches_m2_on_selected_expiry": true
+    }
+  }
+}

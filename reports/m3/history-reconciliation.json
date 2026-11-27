@@ -1,0 +1,23 @@
+{
+  "source": "reports/backfill_5y (validated Gate B archive, read-only)",
+  "validated_pairs": 1231,
+  "benchmark_rows": 180,
+  "benchmark_rows_reconciled": 180,
+  "benchmark_rows_bit_identical": 180,
+  "mismatched": [],
+  "anomaly_rows_checked": 120,
+  "percentile_ranks_reproduced": 57,
+  "deviations_reproduced": 87,
+  "max_abs_rank_difference": 0.0,
+  "max_abs_deviation_difference": 0.0,
+  "anomaly_failures": [],
+  "deployed_api": {
+    "status": "MATCHED",
+    "benchmark_version": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+    "as_of": "2026-11-20",
+    "keys": 180,
+    "matched": 180,
+    "validated_pairs": 1231,
+    "failed": []
+  }
+}

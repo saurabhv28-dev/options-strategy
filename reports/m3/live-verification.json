@@ -1,0 +1,667 @@
+{
+  "source": "REAL_KITE_FEED_DEPLOYED_API",
+  "generated_at": "2026-11-23T11:29:11.129603+05:30",
+  "sampled_minutes": 1.0,
+  "samples": 6,
+  "checks": {
+    "bank_nifty_never_uses_history:pass": 12,
+    "cells_match_expiry_dte:pass": 6,
+    "comparison_labeled_indicative:pass": 6,
+    "fixed_strike_constant:pass": 4,
+    "normalized_equals_100x_over_spot:pass": 48,
+    "one_row_per_minute:pass": 8,
+    "rolling_atm_strike_matches_m2_snapshot:pass": 12,
+    "spot_exchange_time_advances_BANKNIFTY:pass": 1,
+    "spot_exchange_time_advances_NIFTY:pass": 1,
+    "stored_pct_recomputes_exactly:pass": 72,
+    "stored_straddle_equals_legs:pass": 72,
+    "straddle_equals_ce_plus_pe:pass": 48,
+    "valid_quotes_fresh_and_within_skew:pass": 48,
+    "zero_dte_never_compared:pass": 12
+  },
+  "failures": [],
+  "stored_series": {
+    "BANKNIFTY 2026-11-23 FIXED_STRIKE": {
+      "rows": 9,
+      "valid": 9,
+      "invalid": 0,
+      "span_minutes": 9,
+      "missing_minutes": 0,
+      "first_minute": "2026-11-23T05:51:00+00:00",
+      "last_minute": "2026-11-23T05:59:00+00:00",
+      "strike_changes": 0,
+      "distinct_strikes": [
+        63400.0
+      ],
+      "invalid_reasons": {},
+      "trading_dte": [
+        0
+      ],
+      "expiry_family": [
+        "monthly"
+      ],
+      "max_sample_lag_seconds": 40.141
+    },
+    "BANKNIFTY 2026-11-23 ROLLING_ATM": {
+      "rows": 9,
+      "valid": 9,
+      "invalid": 0,
+      "span_minutes": 9,
+      "missing_minutes": 0,
+      "first_minute": "2026-11-23T05:51:00+00:00",
+      "last_minute": "2026-11-23T05:59:00+00:00",
+      "strike_changes": 3,
+      "distinct_strikes": [
+        63400.0,
+        63500.0,
+        63600.0
+      ],
+      "invalid_reasons": {},
+      "trading_dte": [
+        0
+      ],
+      "expiry_family": [
+        "monthly"
+      ],
+      "max_sample_lag_seconds": 40.141
+    },
+    "BANKNIFTY 2026-12-29 FIXED_STRIKE": {
+      "rows": 9,
+      "valid": 9,
+      "invalid": 0,
+      "span_minutes": 9,
+      "missing_minutes": 0,
+      "first_minute": "2026-11-23T05:51:00+00:00",
+      "last_minute": "2026-11-23T05:59:00+00:00",
+      "strike_changes": 0,
+      "distinct_strikes": [
+        63400.0
+      ],
+      "invalid_reasons": {},
+      "trading_dte": [
+        24
+      ],
+      "expiry_family": [
+        "monthly"
+      ],
+      "max_sample_lag_seconds": 40.141
+    },
+    "BANKNIFTY 2026-12-29 ROLLING_ATM": {
+      "rows": 9,
+      "valid": 9,
+      "invalid": 0,
+      "span_minutes": 9,
+      "missing_minutes": 0,
+      "first_minute": "2026-11-23T05:51:00+00:00",
+      "last_minute": "2026-11-23T05:59:00+00:00",
+      "strike_changes": 3,
+      "distinct_strikes": [
+        63400.0,
+        63500.0,
+        63600.0
+      ],
+      "invalid_reasons": {},
+      "trading_dte": [
+        24
+      ],
+      "expiry_family": [
+        "monthly"
+      ],
+      "max_sample_lag_seconds": 40.141
+    },
+    "NIFTY 2026-11-23 FIXED_STRIKE": {
+      "rows": 9,
+      "valid": 9,
+      "invalid": 0,
+      "span_minutes": 9,
+      "missing_minutes": 0,
+      "first_minute": "2026-11-23T05:51:00+00:00",
+      "last_minute": "2026-11-23T05:59:00+00:00",
+      "strike_changes": 0,
+      "distinct_strikes": [
+        25600.0
+      ],
+      "invalid_reasons": {},
+      "trading_dte": [
+        0
+      ],
+      "expiry_family": [
+        "monthly"
+      ],
+      "max_sample_lag_seconds": 40.141
+    },
+    "NIFTY 2026-11-23 ROLLING_ATM": {
+      "rows": 9,
+      "valid": 9,
+      "invalid": 0,
+      "span_minutes": 9,
+      "missing_minutes": 0,
+      "first_minute": "2026-11-23T05:51:00+00:00",
+      "last_minute": "2026-11-23T05:59:00+00:00",
+      "strike_changes": 2,
+      "distinct_strikes": [
+        25600.0,
+        25650.0
+      ],
+      "invalid_reasons": {},
+      "trading_dte": [
+        0
+      ],
+      "expiry_family": [
+        "monthly"
+      ],
+      "max_sample_lag_seconds": 40.141
+    },
+    "NIFTY 2026-12-01 FIXED_STRIKE": {
+      "rows": 9,
+      "valid": 9,
+      "invalid": 0,
+      "span_minutes": 9,
+      "missing_minutes": 0,
+      "first_minute": "2026-11-23T05:51:00+00:00",
+      "last_minute": "2026-11-23T05:59:00+00:00",
+      "strike_changes": 0,
+      "distinct_strikes": [
+        25600.0
+      ],
+      "invalid_reasons": {},
+      "trading_dte": [
+        5
+      ],
+      "expiry_family": [
+        "weekly"
+      ],
+      "max_sample_lag_seconds": 40.141
+    },
+    "NIFTY 2026-12-01 ROLLING_ATM": {
+      "rows": 9,
+      "valid": 9,
+      "invalid": 0,
+      "span_minutes": 9,
+      "missing_minutes": 0,
+      "first_minute": "2026-11-23T05:51:00+00:00",
+      "last_minute": "2026-11-23T05:59:00+00:00",
+      "strike_changes": 2,
+      "distinct_strikes": [
+        25600.0,
+        25650.0
+      ],
+      "invalid_reasons": {},
+      "trading_dte": [
+        5
+      ],
+      "expiry_family": [
+        "weekly"
+      ],
+      "max_sample_lag_seconds": 40.141
+    }
+  },
+  "first_sample": {
+    "server_time": "2026-11-23T05:58:10.615857+00:00",
+    "indices": {
+      "NIFTY": {
+        "spot": 25634.1,
+        "spot_status": "LIVE",
+        "spot_exchange_ts": "2026-11-23T05:58:07+00:00",
+        "spot_age_seconds": 3.647471,
+        "recorder": {
+          "last_cycle_at": "2026-11-23T05:58:09.708161+00:00",
+          "last_recorded_minute": "2026-11-23T05:58:00+00:00",
+          "recorded_today": 64,
+          "error_code": null,
+          "storage_error": null,
+          "persistence": "DATABASE"
+        },
+        "expiries": [
+          {
+            "expiry": "2026-11-23",
+            "dte": 0,
+            "family": "monthly",
+            "roles": [
+              "NEAREST_LISTED",
+              "SELECTED"
+            ],
+            "comparability": "ZERO_DTE_NO_BENCHMARK",
+            "rolling": {
+              "status": "VALID",
+              "reasons": [],
+              "strike": 25650.0,
+              "ce": 71.65,
+              "pe": 85.05,
+              "straddle": 156.7,
+              "pct": 0.611295110809,
+              "skew": 0.0,
+              "warnings": []
+            },
+            "fixed": {
+              "status": "VALID",
+              "strike": 25600.0,
+              "straddle": 155.3,
+              "pct": 0.605833635665
+            },
+            "comparison": {
+              "status": "NOT_COMPARABLE",
+              "source": "LIVE",
+              "cells": []
+            }
+          },
+          {
+            "expiry": "2026-12-01",
+            "dte": 5,
+            "family": "weekly",
+            "roles": [
+              "NEAREST_AFTER_TODAY"
+            ],
+            "comparability": "COMPARABLE",
+            "rolling": {
+              "status": "VALID",
+              "reasons": [],
+              "strike": 25650.0,
+              "ce": 259.0,
+              "pe": 275.0,
+              "straddle": 534.0,
+              "pct": 2.083162662235,
+              "skew": 0.0,
+              "warnings": [
+                "PE_LTP_OUTSIDE_BID_ASK"
+              ]
+            },
+            "fixed": {
+              "status": "VALID",
+              "strike": 25600.0,
+              "straddle": 532.1,
+              "pct": 2.075750660253
+            },
+            "comparison": {
+              "status": "INDICATIVE_INTRADAY_VS_EOD",
+              "source": "LIVE",
+              "cells": [
+                {
+                  "family": "weekly",
+                  "window": "5Y",
+                  "n": 153,
+                  "rank": 88.88888888888889,
+                  "deviation": 37.868634917887725,
+                  "status": "AVAILABLE"
+                },
+                {
+                  "family": "weekly",
+                  "window": "1Y",
+                  "n": 31,
+                  "rank": 87.09677419354838,
+                  "deviation": 42.46297878548128,
+                  "status": "AVAILABLE"
+                },
+                {
+                  "family": "weekly",
+                  "window": "3M",
+                  "n": 7,
+                  "rank": null,
+                  "deviation": 42.86212873150461,
+                  "status": "DEVIATION_ONLY"
+                },
+                {
+                  "family": "weekly",
+                  "window": "4W",
+                  "n": 3,
+                  "rank": null,
+                  "deviation": null,
+                  "status": "SUPPRESSED"
+                },
+                {
+                  "family": "all_nearest",
+                  "window": "5Y",
+                  "n": 195,
+                  "rank": 89.23076923076923,
+                  "deviation": 38.291885001695356,
+                  "status": "AVAILABLE"
+                },
+                {
+                  "family": "all_nearest",
+                  "window": "1Y",
+                  "n": 38,
+                  "rank": 89.47368421052632,
+                  "deviation": 42.92325029545503,
+                  "status": "AVAILABLE"
+                },
+                {
+                  "family": "all_nearest",
+                  "window": "3M",
+                  "n": 9,
+                  "rank": null,
+                  "deviation": 46.34883879349068,
+                  "status": "DEVIATION_ONLY"
+                },
+                {
+                  "family": "all_nearest",
+                  "window": "4W",
+                  "n": 3,
+                  "rank": null,
+                  "deviation": null,
+                  "status": "SUPPRESSED"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "BANKNIFTY": {
+        "spot": 63590.15,
+        "spot_status": "LIVE",
+        "spot_exchange_ts": "2026-11-23T05:58:07+00:00",
+        "spot_age_seconds": 3.65321,
+        "recorder": {
+          "last_cycle_at": "2026-11-23T05:58:09.708161+00:00",
+          "last_recorded_minute": "2026-11-23T05:58:00+00:00",
+          "recorded_today": 64,
+          "error_code": null,
+          "storage_error": null,
+          "persistence": "DATABASE"
+        },
+        "expiries": [
+          {
+            "expiry": "2026-11-23",
+            "dte": 0,
+            "family": "monthly",
+            "roles": [
+              "NEAREST_LISTED",
+              "SELECTED"
+            ],
+            "comparability": "NO_VALIDATED_HISTORY",
+            "rolling": {
+              "status": "VALID",
+              "reasons": [],
+              "strike": 63600.0,
+              "ce": 261.9,
+              "pe": 235.6,
+              "straddle": 497.5,
+              "pct": 0.782353870843,
+              "skew": 0.0,
+              "warnings": [
+                "CE_LTP_OUTSIDE_BID_ASK",
+                "PE_LTP_OUTSIDE_BID_ASK"
+              ]
+            },
+            "fixed": {
+              "status": "VALID",
+              "strike": 63400.0,
+              "straddle": 521.5,
+              "pct": 0.820095565115
+            },
+            "comparison": {
+              "status": "NOT_COMPARABLE",
+              "source": "LIVE",
+              "cells": []
+            }
+          },
+          {
+            "expiry": "2026-12-29",
+            "dte": 24,
+            "family": "monthly",
+            "roles": [
+              "NEAREST_AFTER_TODAY"
+            ],
+            "comparability": "NO_VALIDATED_HISTORY",
+            "rolling": {
+              "status": "VALID",
+              "reasons": [],
+              "strike": 63600.0,
+              "ce": 1556.75,
+              "pe": 1270.0,
+              "straddle": 2826.75,
+              "pct": 4.445263928454,
+              "skew": 1.0,
+              "warnings": [
+                "CE_LTP_OUTSIDE_BID_ASK"
+              ]
+            },
+            "fixed": {
+              "status": "VALID",
+              "strike": 63400.0,
+              "straddle": 2888.65,
+              "pct": 4.542606048264
+            },
+            "comparison": {
+              "status": "NOT_COMPARABLE",
+              "source": "LIVE",
+              "cells": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  "last_sample": {
+    "server_time": "2026-11-23T05:59:00.897155+00:00",
+    "indices": {
+      "NIFTY": {
+        "spot": 25618.85,
+        "spot_status": "LIVE",
+        "spot_exchange_ts": "2026-11-23T05:58:58+00:00",
+        "spot_age_seconds": 2.925322,
+        "recorder": {
+          "last_cycle_at": "2026-11-23T05:58:59.955993+00:00",
+          "last_recorded_minute": "2026-11-23T05:58:00+00:00",
+          "recorded_today": 64,
+          "error_code": null,
+          "storage_error": null,
+          "persistence": "DATABASE"
+        },
+        "expiries": [
+          {
+            "expiry": "2026-11-23",
+            "dte": 0,
+            "family": "monthly",
+            "roles": [
+              "NEAREST_LISTED",
+              "SELECTED"
+            ],
+            "comparability": "ZERO_DTE_NO_BENCHMARK",
+            "rolling": {
+              "status": "VALID",
+              "reasons": [],
+              "strike": 25600.0,
+              "ce": 81.55,
+              "pe": 66.95,
+              "straddle": 148.5,
+              "pct": 0.579651311437,
+              "skew": 1.0,
+              "warnings": [
+                "CE_LTP_OUTSIDE_BID_ASK",
+                "PE_LTP_OUTSIDE_BID_ASK"
+              ]
+            },
+            "fixed": {
+              "status": "VALID",
+              "strike": 25600.0,
+              "straddle": 148.5,
+              "pct": 0.579651311437
+            },
+            "comparison": {
+              "status": "NOT_COMPARABLE",
+              "source": "LIVE",
+              "cells": []
+            }
+          },
+          {
+            "expiry": "2026-12-01",
+            "dte": 5,
+            "family": "weekly",
+            "roles": [
+              "NEAREST_AFTER_TODAY"
+            ],
+            "comparability": "COMPARABLE",
+            "rolling": {
+              "status": "VALID",
+              "reasons": [],
+              "strike": 25600.0,
+              "ce": 272.8,
+              "pe": 258.85,
+              "straddle": 531.65,
+              "pct": 2.07522976246,
+              "skew": 1.0,
+              "warnings": []
+            },
+            "fixed": {
+              "status": "VALID",
+              "strike": 25600.0,
+              "straddle": 531.65,
+              "pct": 2.07522976246
+            },
+            "comparison": {
+              "status": "INDICATIVE_INTRADAY_VS_EOD",
+              "source": "LIVE",
+              "cells": [
+                {
+                  "family": "weekly",
+                  "window": "5Y",
+                  "n": 153,
+                  "rank": 88.23529411764706,
+                  "deviation": 37.34361683708827,
+                  "status": "AVAILABLE"
+                },
+                {
+                  "family": "weekly",
+                  "window": "1Y",
+                  "n": 31,
+                  "rank": 87.09677419354838,
+                  "deviation": 41.92046496606565,
+                  "status": "AVAILABLE"
+                },
+                {
+                  "family": "weekly",
+                  "window": "3M",
+                  "n": 7,
+                  "rank": null,
+                  "deviation": 42.31809490763878,
+                  "status": "DEVIATION_ONLY"
+                },
+                {
+                  "family": "weekly",
+                  "window": "4W",
+                  "n": 3,
+                  "rank": null,
+                  "deviation": null,
+                  "status": "SUPPRESSED"
+                },
+                {
+                  "family": "all_nearest",
+                  "window": "5Y",
+                  "n": 195,
+                  "rank": 88.71794871794872,
+                  "deviation": 37.76525514061804,
+                  "status": "AVAILABLE"
+                },
+                {
+                  "family": "all_nearest",
+                  "window": "1Y",
+                  "n": 38,
+                  "rank": 89.47368421052632,
+                  "deviation": 42.37898371432563,
+                  "status": "AVAILABLE"
+                },
+                {
+                  "family": "all_nearest",
+                  "window": "3M",
+                  "n": 9,
+                  "rank": null,
+                  "deviation": 45.79152721557922,
+                  "status": "DEVIATION_ONLY"
+                },
+                {
+                  "family": "all_nearest",
+                  "window": "4W",
+                  "n": 3,
+                  "rank": null,
+                  "deviation": null,
+                  "status": "SUPPRESSED"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "BANKNIFTY": {
+        "spot": 63526.05,
+        "spot_status": "LIVE",
+        "spot_exchange_ts": "2026-11-23T05:58:58+00:00",
+        "spot_age_seconds": 2.930559,
+        "recorder": {
+          "last_cycle_at": "2026-11-23T05:58:59.955993+00:00",
+          "last_recorded_minute": "2026-11-23T05:58:00+00:00",
+          "recorded_today": 64,
+          "error_code": null,
+          "storage_error": null,
+          "persistence": "DATABASE"
+        },
+        "expiries": [
+          {
+            "expiry": "2026-11-23",
+            "dte": 0,
+            "family": "monthly",
+            "roles": [
+              "NEAREST_LISTED",
+              "SELECTED"
+            ],
+            "comparability": "NO_VALIDATED_HISTORY",
+            "rolling": {
+              "status": "VALID",
+              "reasons": [],
+              "strike": 63500.0,
+              "ce": 255.0,
+              "pe": 232.85,
+              "straddle": 487.85,
+              "pct": 0.767952674533,
+              "skew": 1.0,
+              "warnings": [
+                "PE_LTP_OUTSIDE_BID_ASK"
+              ]
+            },
+            "fixed": {
+              "status": "VALID",
+              "strike": 63400.0,
+              "straddle": 494.15,
+              "pct": 0.777869865984
+            },
+            "comparison": {
+              "status": "NOT_COMPARABLE",
+              "source": "LIVE",
+              "cells": []
+            }
+          },
+          {
+            "expiry": "2026-12-29",
+            "dte": 24,
+            "family": "monthly",
+            "roles": [
+              "NEAREST_AFTER_TODAY"
+            ],
+            "comparability": "NO_VALIDATED_HISTORY",
+            "rolling": {
+              "status": "VALID",
+              "reasons": [],
+              "strike": 63500.0,
+              "ce": 1599.35,
+              "pe": 1255.0,
+              "straddle": 2854.35,
+              "pct": 4.493196098294,
+              "skew": 1.0,
+              "warnings": []
+            },
+            "fixed": {
+              "status": "VALID",
+              "strike": 63400.0,
+              "straddle": 2866.7,
+              "pct": 4.512636941853
+            },
+            "comparison": {
+              "status": "NOT_COMPARABLE",
+              "source": "LIVE",
+              "cells": []
+            }
+          }
+        ]
+      }
+    }
+  }
+}

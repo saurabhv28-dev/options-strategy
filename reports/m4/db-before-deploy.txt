@@ -1,0 +1,8 @@
+﻿alembic|0003_premium_intelligence
+benchmark_rows|180
+evidence_rows|8668
+versions|1
+live_snapshots|292
+master_versions|7
+premium_observations|888
+connection_events|45

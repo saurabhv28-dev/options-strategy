@@ -1,0 +1,257 @@
+{
+  "kite": {
+    "configured": true,
+    "authenticated": false,
+    "stream_status": "DISCONNECTED",
+    "session_status": "LOGIN_REQUIRED",
+    "last_success_at": null,
+    "error_code": null,
+    "callback_url": "http://127.0.0.1:8765/kite/callback",
+    "is_market_open": false,
+    "session_type": "HOLIDAY",
+    "last_connect": null,
+    "last_disconnect": null,
+    "instrument_master_at": null,
+    "subscriptions": [],
+    "worker_alive": true,
+    "quote_ages_seconds": {},
+    "events": []
+  },
+  "market": {
+    "schema_version": "1.0",
+    "epoch": "8a3daf2e-6db3-4c0d-b72e-47226a54e258",
+    "sequence": 295,
+    "server_time": "2026-11-22T15:47:57.258966+00:00",
+    "indices": [
+      {
+        "schema_version": "1.0",
+        "index": "NIFTY",
+        "source": "KITE",
+        "data_status": "DISCONNECTED",
+        "spot": null,
+        "spot_change_points": null,
+        "spot_change_pct": null,
+        "exchange_ts": null,
+        "received_at": null,
+        "selected_expiry": null,
+        "trading_dte": null,
+        "expiry_family": null,
+        "atm_strike": null,
+        "atm_call": null,
+        "atm_put": null,
+        "straddle_ltp": null,
+        "ce_pct_spot": null,
+        "pe_pct_spot": null,
+        "straddle_pct_spot": null,
+        "benchmark_comparison_status": "UNAVAILABLE",
+        "error_reasons": [
+          "INVALID_QUOTE",
+          "CALENDAR_UNVERIFIED"
+        ],
+        "session_type": "HOLIDAY",
+        "is_market_open": false,
+        "roll_context": null
+      },
+      {
+        "schema_version": "1.0",
+        "index": "BANKNIFTY",
+        "source": "KITE",
+        "data_status": "DISCONNECTED",
+        "spot": null,
+        "spot_change_points": null,
+        "spot_change_pct": null,
+        "exchange_ts": null,
+        "received_at": null,
+        "selected_expiry": null,
+        "trading_dte": null,
+        "expiry_family": null,
+        "atm_strike": null,
+        "atm_call": null,
+        "atm_put": null,
+        "straddle_ltp": null,
+        "ce_pct_spot": null,
+        "pe_pct_spot": null,
+        "straddle_pct_spot": null,
+        "benchmark_comparison_status": "NOT_AVAILABLE",
+        "error_reasons": [
+          "INVALID_QUOTE",
+          "CALENDAR_UNVERIFIED"
+        ],
+        "session_type": "HOLIDAY",
+        "is_market_open": false,
+        "roll_context": null
+      }
+    ],
+    "status": {
+      "configured": true,
+      "authenticated": false,
+      "stream_status": "DISCONNECTED",
+      "session_status": "LOGIN_REQUIRED",
+      "last_success_at": null,
+      "error_code": null,
+      "callback_url": "http://127.0.0.1:8765/kite/callback",
+      "is_market_open": false,
+      "session_type": "HOLIDAY",
+      "last_connect": null,
+      "last_disconnect": null,
+      "instrument_master_at": null,
+      "subscriptions": [],
+      "worker_alive": true,
+      "quote_ages_seconds": {},
+      "events": []
+    }
+  },
+  "history": {
+    "schema_version": "1.0",
+    "index": "NIFTY",
+    "as_of": "2026-11-20",
+    "source": "NSE_EOD_GATE_B",
+    "data_status": "HISTORICAL",
+    "reason": null,
+    "benchmark_version": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+    "family": "all_nearest",
+    "window": "5Y",
+    "metric": "straddle_pct_spot",
+    "unit": "pct_spot",
+    "reference_spot": null,
+    "rows": [
+      {
+        "trading_dte": 3,
+        "n_valid": 260,
+        "unique_cycles": 260,
+        "earliest": "2021-11-22",
+        "latest": "2026-11-12",
+        "mean": 1.1979014481296153,
+        "median": 1.0975450576,
+        "stddev": 0.42219315909545696,
+        "minimum": 0.6119354179,
+        "maximum": 2.9395170568,
+        "p10": 0.78806347127,
+        "p25": 0.9029023921249999,
+        "p50": 1.0975450576,
+        "p75": 1.372818538625,
+        "p90": 1.7176907391099998,
+        "p95": 1.8882994603850003,
+        "quality": "OK",
+        "coverage_quality": "QUALIFIED",
+        "algorithm_version": "gate-b-1/pilot-1.0",
+        "equivalent_mean_points": null
+      }
+    ]
+  },
+  "health": {
+    "data_status": "HISTORICAL",
+    "as_of": "2026-11-20",
+    "version": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+    "summary": {
+      "benchmark_rows": 180,
+      "validated_pairs": 1231,
+      "scheduled_sessions": 1242,
+      "outcomes": {
+        "MISSING_INPUT": 4,
+        "NO_ELIGIBLE_EXPIRY": 7,
+        "VALID": 1231
+      },
+      "matched_sessions": 1238,
+      "exceptions": 4,
+      "pair_validation": "PASSED"
+    },
+    "sources": [
+      {
+        "id": "56134e563704b1593d36a15050d6eec0d351bacc6c5adac8f111190d4be1a793",
+        "version_id": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+        "filename": "dte_benchmarks.csv",
+        "sha256": "8991f3970a02afbb6df9b8764b863b59cfcb61e97bd0c9d027628e2b47e4943e",
+        "record_count": 180
+      },
+      {
+        "id": "a9e17f146936ea624f24e1f3f32c3defc547e73bbe51c37ad2138d5bd5c45b13",
+        "version_id": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+        "filename": "atm_pairs_5y.csv",
+        "sha256": "24120f53130997fdf9821eb4d1b369ec47131694938e4e25498dd1e7d95a546b",
+        "record_count": 1231
+      },
+      {
+        "id": "64bd5e22d2a2c4eeb9620ae5e5ac83bf46389d0e1c6de6b1a3be9e608dd4a467",
+        "version_id": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+        "filename": "coverage_by_date.csv",
+        "sha256": "cbc442f1b937d6dce9545c4f61b70f3714f0e689e3005ec952be0a1cfb7c28a8",
+        "record_count": 1826
+      },
+      {
+        "id": "771cfd3ad753ca742e50c318b006ee4d647425e7797691b20ca7a65f05370655",
+        "version_id": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+        "filename": "exceptions.csv",
+        "sha256": "25ae1c751a8005fab64ea14c47d9e247b164260b7d4e121762646695f274610e",
+        "record_count": 4
+      },
+      {
+        "id": "55e48cc5cbedd554fbf0c5917b72f27889eb5b6946ee864d36b5962b5b076f17",
+        "version_id": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+        "filename": "download_manifest.csv",
+        "sha256": "1762ea60f8df7702f0f188699a9e0ff234245df1f31b196e5628bd83bb615a27",
+        "record_count": 2484
+      },
+      {
+        "id": "fc331979835a8caafb238153497ceb493e8abad5c793881ee0dadc96f3348be9",
+        "version_id": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+        "filename": "source_audit.csv",
+        "sha256": "87e7911226819a5208395db5b51e321a1111c1808eb43f89d3c9ace4ac372357",
+        "record_count": 1231
+      },
+      {
+        "id": "ea341a4ea5d1c7dbfa187488500d9bd707dfda4755239a2b96472daf566ee91e",
+        "version_id": "a5e64614c5cf9f9e1b1f68db74a04b0e5569cc82b7e1edacdc4e6d470a19db25",
+        "filename": "imported_spot_history.csv",
+        "sha256": "50befab07e6a4a55f98e4b7bac9ee20065124958383f22311ce596c5251db6f1",
+        "record_count": 1712
+      }
+    ],
+    "kite": {
+      "configured": true,
+      "authenticated": false,
+      "stream_status": "DISCONNECTED",
+      "session_status": "LOGIN_REQUIRED",
+      "last_success_at": null,
+      "error_code": null,
+      "callback_url": "http://127.0.0.1:8765/kite/callback",
+      "is_market_open": false,
+      "session_type": "HOLIDAY",
+      "last_connect": null,
+      "last_disconnect": null,
+      "instrument_master_at": null,
+      "subscriptions": [],
+      "worker_alive": true,
+      "quote_ages_seconds": {},
+      "events": []
+    },
+    "live_feed": "DISCONNECTED",
+    "bank_history": "NOT_AVAILABLE",
+    "news": "NOT_AVAILABLE"
+  },
+  "expiries": [],
+  "chain": {
+    "schema_version": "1.0",
+    "index": "NIFTY",
+    "expiry": null,
+    "atm_strike": null,
+    "source": "KITE",
+    "data_status": "DISCONNECTED",
+    "error_reasons": [
+      "SPOT_OR_MATCHING_ATM_PAIR_UNAVAILABLE"
+    ],
+    "rows": []
+  },
+  "comparison": {
+    "index": "NIFTY",
+    "status": "UNAVAILABLE",
+    "observation_basis": "INDICATIVE_VS_EOD",
+    "reason": "DTE_OUT_OF_RANGE_OR_CALENDAR_UNVERIFIED",
+    "explanation": "Current intraday premium compared with historical end-of-day premiums; not a statistically equivalent percentile.",
+    "current_pct": null,
+    "mean_pct": null,
+    "deviation_from_mean_pct": null,
+    "percentile_bracket": null,
+    "percentile_rank": null
+  }
+}

@@ -1,0 +1,1774 @@
+{
+ "schema_version": "1.0",
+ "engine_version": "m4-regime-1.0",
+ "rule_version": "m4-rules-1.0",
+ "rules_digest": "21e593598570337b701223e1eb9701dbd1371f73772b05452b2bcee1943ed55d",
+ "index": "NIFTY",
+ "server_time": "2026-11-23T05:00:05+00:00",
+ "market": {
+  "state": "OPEN",
+  "date": "2026-11-23"
+ },
+ "feed": {
+  "authenticated": true,
+  "stream_status": "CONNECTED",
+  "session_status": "AUTHENTICATED",
+  "spot": 25605.67,
+  "spot_status": "LIVE",
+  "spot_exchange_ts": "2026-11-23T05:00:05+00:00"
+ },
+ "horizons": [
+  {
+   "index": "NIFTY",
+   "horizon": "INTRADAY_2_4H",
+   "horizon_label": "Next 2\u20134 trading hours",
+   "mode": "LIVE",
+   "rule_version": "m4-rules-1.0",
+   "rules_digest": "21e593598570337b701223e1eb9701dbd1371f73772b05452b2bcee1943ed55d",
+   "engine_version": "m4-regime-1.0",
+   "assessed_at": "2026-11-23T05:00:05+00:00",
+   "session_date": "2026-11-23",
+   "direction": "BEARISH",
+   "conviction": "MODERATE",
+   "insufficient_reasons": [],
+   "scores": {
+    "BULLISH": 8.661461,
+    "SIDEWAYS": 35.938622,
+    "BEARISH": 55.399917
+   },
+   "direction_coverage": 1.0,
+   "volatility_level": "NORMAL",
+   "volatility_level_percentile": 43.240045,
+   "volatility_trend": "STABLE",
+   "volatility_trend_scores": {
+    "EXPANDING": 0.0,
+    "STABLE": 57.848385,
+    "CONTRACTING": 42.151615
+   },
+   "volatility_coverage": 1.0,
+   "expected_daily_vol": 0.009508,
+   "reliability": "HIGH",
+   "reference": {
+    "price": 25605.67,
+    "time": "2026-11-23T05:00:05+00:00",
+    "source": "KITE_LIVE",
+    "basis": "LIVE_INDEX_LTP"
+   },
+   "target": {
+    "start": "2026-11-23T05:00:05+00:00",
+    "end": "2026-11-23T09:00:05+00:00",
+    "checkpoint": "2026-11-23T07:00:05+00:00"
+   },
+   "outcome_rule": {
+    "direction_threshold_log_return": 0.003803,
+    "sideways_band_sigma": 0.5,
+    "sigma_daily": 0.009508,
+    "vol_measure": "INTRADAY_RANGE_VOL",
+    "vol_level_edges_annualized": [
+     0.058556,
+     0.119004,
+     0.183844
+    ],
+    "vol_trend_baseline_daily": 0.006342,
+    "vol_reference_samples": 252,
+    "vol_trend_ratio": [
+     0.8,
+     1.25
+    ],
+    "sessions_equivalent": 0.64
+   },
+   "evidence": [
+    {
+     "key": "session_move",
+     "category": "PRICE",
+     "label": "Move since previous close",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.797635,
+     "unit": "sigma",
+     "display": "-0.76% since previous close 25800.60 (-0.80\u03c3)",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {},
+     "explanation": "Today's move including the opening gap, in units of trailing daily volatility.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 1.0,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.337287,
+       "BEARISH": 0.662713
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.058659,
+       "BEARISH": 0.115254
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "momentum_60m",
+     "category": "PRICE",
+     "label": "Momentum over 60 minutes",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -1.156271,
+     "unit": "sigma",
+     "display": "-0.44% over 60 min (-1.16\u03c3)",
+     "source": "M2_MINUTE_SNAPSHOTS",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {},
+     "explanation": "Recent intraday momentum scaled by the volatility expected over that many trading minutes.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 1.0,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.180179,
+       "BEARISH": 0.819821
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.031335,
+       "BEARISH": 0.142578
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "momentum_15m",
+     "category": "PRICE",
+     "label": "Momentum over 15 minutes",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.171664,
+     "unit": "sigma",
+     "display": "-0.03% over 15 min (-0.17\u03c3)",
+     "source": "M2_MINUTE_SNAPSHOTS",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {},
+     "explanation": "Recent intraday momentum scaled by the volatility expected over that many trading minutes.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.830003,
+       "BEARISH": 0.169997
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.072174,
+       "BEARISH": 0.014782
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "intraday_range",
+     "category": "PRICE",
+     "label": "Position in today's range",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.107008,
+     "unit": "fraction",
+     "display": "11% of today's range 25589.47\u201325740.86",
+     "source": "KITE_DAY_OHLC",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {},
+     "explanation": "Trading near the day's high or low is trend evidence; mid-range is sideways evidence.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.214017,
+       "BEARISH": 0.785983
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.01861,
+       "BEARISH": 0.068346
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "intraday_vol",
+     "category": "VOLATILITY",
+     "label": "Intraday realized volatility",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.31312,
+     "unit": "ratio",
+     "display": "4.7% annualized from 74 minute returns vs 15.1% daily baseline (\u00d70.31)",
+     "source": "M2_MINUTE_SNAPSHOTS",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {},
+     "explanation": "Minute-return volatility so far today compared with the trailing 20-session daily volatility.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 1.0,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.086957,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 1.0,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 0.0,
+       "CONTRACTING": 1.0
+      }
+     },
+     "level_percentile": 0.0,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "premium_trend",
+     "category": "PREMIUM",
+     "label": "ATM straddle trend (60 min)",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.232023,
+     "unit": "pct_change",
+     "display": "Rolling ATM straddle -0.2% of its value 60 min ago (2026-12-01, 5 DTE)",
+     "source": "M3_PREMIUM_ENGINE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:00+00:00",
+     "observed": {},
+     "explanation": "Straddle premium in % of spot from M3 one-minute observations. It decays through the day, so expansion is the stronger signal.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 1.0,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.086957,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 1.0,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 0.953595,
+       "CONTRACTING": 0.046405
+      }
+     },
+     "level_percentile": null,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "premium_level",
+     "category": "PREMIUM",
+     "label": "ATM straddle level vs history",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 57.894737,
+     "unit": "percentile",
+     "display": "58th percentile of 1Y at 5 DTE (indicative intraday vs EOD)",
+     "source": "M3_PREMIUM_ENGINE",
+     "reliability": "INDICATIVE",
+     "as_of": "2026-11-23T05:00:00+00:00",
+     "observed": {},
+     "explanation": "Used for the volatility level only.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": 57.894737,
+     "role": null
+    },
+    {
+     "key": "oi_flow_intraday",
+     "category": "OI_PCR",
+     "label": "Net OI change this session",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.098901,
+     "unit": "ratio",
+     "display": "-9.9% of window OI since 09:15 IST \u00b7 PCR 0.75",
+     "source": "KITE_LIVE_OI",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "front_expiry": "2026-12-01",
+      "window_strikes": 11,
+      "since": "2026-11-23T03:45:00+00:00"
+     },
+     "explanation": "Front-expiry ATM \u00b1 10 strikes, measured from the first one-minute snapshot of the session that holds every window contract (normally the open; later after a restart or a new subscription). Put additions read as support (bullish), call additions as resistance (bearish).",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0.75,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.002735,
+       "BEARISH": 0.997265
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.000357,
+       "BEARISH": 0.130078
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "pcr_change_intraday",
+     "category": "OI_PCR",
+     "label": "PCR change this session",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.15,
+     "unit": "ratio",
+     "display": "-0.15 PCR points since 09:15 IST \u00b7 PCR 0.75",
+     "source": "KITE_LIVE_OI",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "front_expiry": "2026-12-01",
+      "window_strikes": 11,
+      "since": "2026-11-23T03:45:00+00:00"
+     },
+     "explanation": "Front-expiry ATM \u00b1 10 strikes, measured from the first one-minute snapshot of the session that holds every window contract (normally the open; later after a restart or a new subscription). Put additions read as support (bullish), call additions as resistance (bearish).",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.045955,
+       "BEARISH": 0.954045
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.003996,
+       "BEARISH": 0.08296
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "daily_trend",
+     "category": "PRICE",
+     "label": "Daily trend context (20 sessions)",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 3.114867,
+     "unit": "sigma",
+     "display": "+3.11\u03c3 over 20 sessions to 2026-11-20",
+     "source": "NIFTY_INDICES_ANNUAL",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-20",
+     "observed": {},
+     "explanation": "Background daily trend; lower weight than intraday evidence.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.996068,
+       "SIDEWAYS": 0.003932,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.086615,
+       "SIDEWAYS": 0.000342,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "realized_vol",
+     "category": "VOLATILITY",
+     "label": "Daily realized volatility level",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 71.825397,
+     "unit": "percentile",
+     "display": "20-session volatility at the 72th percentile of the prior year",
+     "source": "NIFTY_INDICES_ANNUAL",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-20",
+     "observed": {},
+     "explanation": "Volatility clusters: the daily regime is the baseline for the next hours.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0.5,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 0.352955,
+       "CONTRACTING": 0.647045
+      }
+     },
+     "level_percentile": 71.825397,
+     "role": null
+    },
+    {
+     "key": "opening_gap",
+     "category": "EVENT",
+     "label": "Opening gap",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.31599,
+     "unit": "sigma",
+     "display": "Opened -0.32\u03c3 from the previous close",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {},
+     "explanation": "A gap beyond 1.0\u03c3 is a material market event and raises near-term volatility.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0.5,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 1.0,
+       "CONTRACTING": 0.0
+      }
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "session_close_in_window",
+     "category": "EVENT",
+     "label": "Session close inside the window",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 300,
+     "unit": "minutes_left",
+     "display": "299 trading minutes left today",
+     "source": "EXCHANGE_CALENDAR",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {},
+     "explanation": "When fewer than 240 minutes remain, the window includes the overnight gap to the next session.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0.25,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 1.0,
+       "CONTRACTING": 0.0
+      }
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "news_feed",
+     "category": "EVENT",
+     "label": "News and scheduled macro events",
+     "status": "NOT_AVAILABLE",
+     "reason": "NO_VERIFIED_NEWS_OR_EVENT_FEED",
+     "value": null,
+     "unit": null,
+     "display": null,
+     "source": null,
+     "reliability": "NOT_AVAILABLE",
+     "as_of": null,
+     "observed": {},
+     "explanation": "No verified news or macro-event source is connected. Events are not inferred or invented; the rule set gives this input zero weight.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": null
+    }
+   ],
+   "inputs": {
+    "minute_path_points": 76,
+    "path_first": "2026-11-23T03:45:00+00:00",
+    "prev_close": 25800.6,
+    "ohlc_source": "KITE_DAY_OHLC",
+    "market_state": "OPEN",
+    "history_session": "2026-11-20",
+    "computed_at": "2026-11-23T05:00:05+00:00"
+   },
+   "probability_note": "Evidence scores are shares of the available evidence weight (0\u2013100). They are not probabilities and have not been calibrated.",
+   "inputs_digest": "178744ce7c8a7eb20fe07300ec6ef40389fddcd4be56157464223d4e67e7979b",
+   "id": "2964e310-8d2a-481a-90dd-fe27642d9c1a",
+   "status": "CURRENT",
+   "age_seconds": 0,
+   "outcome": null
+  },
+  {
+   "index": "NIFTY",
+   "horizon": "NEXT_SESSION",
+   "horizon_label": "Next trading session",
+   "mode": "LIVE",
+   "rule_version": "m4-rules-1.0",
+   "rules_digest": "21e593598570337b701223e1eb9701dbd1371f73772b05452b2bcee1943ed55d",
+   "engine_version": "m4-regime-1.0",
+   "assessed_at": "2026-11-23T05:00:05+00:00",
+   "session_date": "2026-11-23",
+   "direction": "SIDEWAYS",
+   "conviction": "LOW",
+   "insufficient_reasons": [],
+   "scores": {
+    "BULLISH": 44.09831,
+    "SIDEWAYS": 44.239165,
+    "BEARISH": 11.66254
+   },
+   "direction_coverage": 0.8,
+   "volatility_level": "NORMAL",
+   "volatility_level_percentile": 64.860067,
+   "volatility_trend": "CONTRACTING",
+   "volatility_trend_scores": {
+    "EXPANDING": 15.384615,
+    "STABLE": 33.937077,
+    "CONTRACTING": 50.678308
+   },
+   "volatility_coverage": 1.0,
+   "expected_daily_vol": 0.009508,
+   "reliability": "HIGH",
+   "reference": {
+    "session": "2026-11-23",
+    "price": null,
+    "basis": "OFFICIAL_CLOSE_OF_REFERENCE_SESSION",
+    "note": "Reference close not yet official at the cutoff"
+   },
+   "target": {
+    "reference_session": "2026-11-23",
+    "sessions": [
+     "2026-11-25"
+    ],
+    "start": "2026-11-25",
+    "end": "2026-11-25"
+   },
+   "outcome_rule": {
+    "direction_threshold_log_return": 0.004754,
+    "sideways_band_sigma": 0.5,
+    "sigma_daily": 0.009508,
+    "vol_measure": "SESSION_REALIZED_VOL",
+    "vol_level_edges_annualized": [
+     0.07216,
+     0.155494,
+     0.259259
+    ],
+    "vol_trend_baseline_daily": 0.007653,
+    "vol_reference_samples": 252,
+    "vol_trend_ratio": [
+     0.8,
+     1.25
+    ],
+    "sessions_equivalent": 1.0
+   },
+   "evidence": [
+    {
+     "key": "trend_20",
+     "category": "PRICE",
+     "label": "Trend over 20 sessions",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 2.777627,
+     "unit": "sigma",
+     "display": "+11.81% over 20 sessions (+2.78\u03c3)",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "log_return": 0.118108,
+      "sigma_daily": 0.009508
+     },
+     "explanation": "Close is +11.81% versus 20 sessions ago, +2.78 standard deviations of the trailing 20-session daily volatility. Larger moves vote in their own direction; small ones vote sideways.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 1.0,
+      "votes": {
+       "BULLISH": 0.992296,
+       "SIDEWAYS": 0.007704,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.198459,
+       "SIDEWAYS": 0.001541,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "momentum_5",
+     "category": "PRICE",
+     "label": "Momentum over 5 sessions",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.581416,
+     "unit": "sigma",
+     "display": "+1.24% over 5 sessions (+0.58\u03c3)",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "log_return": 0.012361,
+      "sigma_daily": 0.009508
+     },
+     "explanation": "Close is +1.24% versus 5 sessions ago, +0.58 standard deviations of the trailing 20-session daily volatility. Larger moves vote in their own direction; small ones vote sideways.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 1.0,
+      "votes": {
+       "BULLISH": 0.523694,
+       "SIDEWAYS": 0.476306,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.104739,
+       "SIDEWAYS": 0.095261,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "NEUTRAL"
+    },
+    {
+     "key": "last_session",
+     "category": "PRICE",
+     "label": "Latest session move",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.797635,
+     "unit": "sigma",
+     "display": "-0.76% (-0.80\u03c3) so far today",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "log_return": -0.007584
+     },
+     "explanation": "Latest session close-to-close move (live price as a provisional close).",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.337287,
+       "BEARISH": 0.662713
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.033729,
+       "BEARISH": 0.066271
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "range_20",
+     "category": "PRICE",
+     "label": "Position in 20-session range",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.937155,
+     "unit": "fraction",
+     "display": "94% of the 20-session close range",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "low": 22698.85,
+      "high": 25800.6
+     },
+     "explanation": "Closes near the top or bottom of the recent range are trend evidence; the middle of the range is sideways evidence.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.87431,
+       "SIDEWAYS": 0.12569,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.087431,
+       "SIDEWAYS": 0.012569,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "realized_vol",
+     "category": "VOLATILITY",
+     "label": "Realized volatility",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.870591,
+     "unit": "ratio",
+     "display": "5-session 13.1% vs 20-session 15.1% annualized (ratio 0.87)",
+     "source": "KITE_LIVE",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-20",
+     "observed": {
+      "rv5_annualized": 0.131403,
+      "rv20_annualized": 0.150935,
+      "rv20_percentile_1y": 71.825397,
+      "samples": 252
+     },
+     "explanation": "Daily variance = overnight gap squared plus the high-low range estimator (close-to-close where OHLC is missing). Rising short-term volatility votes for movement and expansion; compression votes sideways and contraction.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.058826,
+       "SIDEWAYS": 0.882348,
+       "BEARISH": 0.058826
+      },
+      "contribution": {
+       "BULLISH": 0.005883,
+       "SIDEWAYS": 0.088235,
+       "BEARISH": 0.005883
+      }
+     },
+     "volatility": {
+      "weight": 1.0,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 0.352955,
+       "CONTRACTING": 0.647045
+      }
+     },
+     "level_percentile": 71.825397,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "premium_level",
+     "category": "PREMIUM",
+     "label": "ATM straddle level vs history",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 57.894737,
+     "unit": "percentile",
+     "display": "1.488% of spot at 5 DTE \u00b7 58th percentile of 1Y",
+     "source": "M3_PREMIUM_ENGINE",
+     "reliability": "INDICATIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "straddle_pct_spot": 1.488459,
+      "trading_dte": 5,
+      "samples": 38
+     },
+     "explanation": "Rich premiums mean the options market expects larger moves (less sideways); cheap premiums favour range-bound trade. Intraday LTP vs EOD history: indicative.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.75,
+      "votes": {
+       "BULLISH": 0.289474,
+       "SIDEWAYS": 0.421053,
+       "BEARISH": 0.289474
+      },
+      "contribution": {
+       "BULLISH": 0.043421,
+       "SIDEWAYS": 0.063158,
+       "BEARISH": 0.043421
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": 57.894737,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "implied_vs_realized",
+     "category": "PREMIUM",
+     "label": "Premium-implied vs realized move",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.814706,
+     "unit": "ratio",
+     "display": "Implied 0.77%/session vs realized 0.95% (\u00d70.81)",
+     "source": "M3_PREMIUM_ENGINE",
+     "reliability": "INDICATIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "implied_daily": 0.007746,
+      "realized_daily": 0.009508
+     },
+     "explanation": "ATM straddle \u2248 0.80 \u00d7 \u03c3 \u00d7 \u221aT \u00d7 spot gives the premium-implied daily move. Implied well above realized means the market prices expanding volatility; well below means contraction.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.010504,
+       "SIDEWAYS": 0.978992,
+       "BEARISH": 0.010504
+      },
+      "contribution": {
+       "BULLISH": 0.00105,
+       "SIDEWAYS": 0.097899,
+       "BEARISH": 0.00105
+      }
+     },
+     "volatility": {
+      "weight": 1.0,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 0.0,
+       "CONTRACTING": 1.0
+      }
+     },
+     "level_percentile": null,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "oi_flow",
+     "category": "OI_PCR",
+     "label": "Net OI change (put vs call)",
+     "status": "NOT_AVAILABLE",
+     "reason": "NO_PREVIOUS_SESSION_OI_FOR_WINDOW_CONTRACTS",
+     "value": null,
+     "unit": null,
+     "display": null,
+     "source": "KITE_LIVE_OI",
+     "reliability": "NOT_AVAILABLE",
+     "as_of": null,
+     "observed": {},
+     "explanation": "Not available: no previous session oi for window contracts. Nothing is estimated in its place.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.75,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "pcr_change",
+     "category": "OI_PCR",
+     "label": "PCR change",
+     "status": "NOT_AVAILABLE",
+     "reason": "PREVIOUS_SESSION_PCR_UNAVAILABLE",
+     "value": null,
+     "unit": null,
+     "display": null,
+     "source": "KITE_LIVE_OI",
+     "reliability": "NOT_AVAILABLE",
+     "as_of": null,
+     "observed": {},
+     "explanation": "Not available: previous session pcr unavailable. Nothing is estimated in its place.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.5,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "pcr_extreme",
+     "category": "OI_PCR",
+     "label": "PCR level vs 1Y",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 20.564516,
+     "unit": "percentile",
+     "display": "PCR 0.75 \u00b7 21th percentile of the prior year",
+     "source": "KITE_LIVE_OI",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {},
+     "explanation": "Only extreme PCR levels count, contrarian: above the 90th percentile leans bearish, below the 10th bullish.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.25,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 1.0,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.05,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "holiday_break",
+     "category": "EVENT",
+     "label": "Market holiday before the next session",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 2,
+     "unit": "calendar_days",
+     "display": "2 calendar days from 2026-11-23 to 2026-11-25 \u00b7 holiday 2026-11-24",
+     "source": "EXCHANGE_CALENDAR",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-23",
+     "observed": {},
+     "explanation": "A longer break accumulates overnight news and gap risk: volatility expansion evidence, no direction.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0.5,
+      "votes": {
+       "EXPANDING": 1.0,
+       "STABLE": 0.0,
+       "CONTRACTING": 0.0
+      }
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "price_shock",
+     "category": "EVENT",
+     "label": "Material price move",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.797635,
+     "unit": "sigma",
+     "display": "No shock: latest move -0.80\u03c3, gap -0.32\u03c3",
+     "source": "KITE_LIVE",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-23",
+     "observed": {},
+     "explanation": "A move beyond 2.5\u03c3 (or an opening gap beyond 1.5\u03c3) is treated as a material market event; volatility tends to cluster after it.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0.5,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 1.0,
+       "CONTRACTING": 0.0
+      }
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "expiry_next",
+     "category": "EVENT",
+     "label": "Expiry in the next session",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": false,
+     "unit": null,
+     "display": "Front expiry 2026-12-01 is later",
+     "source": "EXCHANGE_CONTRACTS",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-23",
+     "observed": {},
+     "explanation": "Expiry sessions carry gamma-driven intraday swings.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0.25,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 1.0,
+       "CONTRACTING": 0.0
+      }
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "news_feed",
+     "category": "EVENT",
+     "label": "News and scheduled macro events",
+     "status": "NOT_AVAILABLE",
+     "reason": "NO_VERIFIED_NEWS_OR_EVENT_FEED",
+     "value": null,
+     "unit": null,
+     "display": null,
+     "source": null,
+     "reliability": "NOT_AVAILABLE",
+     "as_of": null,
+     "observed": {},
+     "explanation": "No verified news or macro-event source is connected. Events are not inferred or invented; the rule set gives this input zero weight.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": null
+    }
+   ],
+   "inputs": {
+    "feature_session": "2026-11-23",
+    "provisional_live_bar": true,
+    "in_session": true,
+    "market_state": "OPEN",
+    "feed": {
+     "authenticated": true,
+     "stream": "CONNECTED",
+     "spot_status": "LIVE"
+    },
+    "history_artifact": "c11ef7700e4bf38c27b70ea8a3174a5703f4c612f3b8695c4d31d1031d9a7f38",
+    "computed_at": "2026-11-23T05:00:05+00:00"
+   },
+   "probability_note": "Evidence scores are shares of the available evidence weight (0\u2013100). They are not probabilities and have not been calibrated.",
+   "inputs_digest": "64db9ccbc6179a95039f42a9603310cbcb18a98466a2e60c493f0cd07a03dc32",
+   "id": "856c0743-8861-4076-a305-f57c259752df",
+   "status": "CURRENT",
+   "age_seconds": 0,
+   "outcome": null
+  },
+  {
+   "index": "NIFTY",
+   "horizon": "MULTI_SESSION_3_5",
+   "horizon_label": "Next 3\u20135 trading sessions",
+   "mode": "LIVE",
+   "rule_version": "m4-rules-1.0",
+   "rules_digest": "21e593598570337b701223e1eb9701dbd1371f73772b05452b2bcee1943ed55d",
+   "engine_version": "m4-regime-1.0",
+   "assessed_at": "2026-11-23T05:00:05+00:00",
+   "session_date": "2026-11-23",
+   "direction": "BULLISH",
+   "conviction": "MODERATE",
+   "insufficient_reasons": [],
+   "scores": {
+    "BULLISH": 51.448829,
+    "SIDEWAYS": 40.599781,
+    "BEARISH": 7.951405
+   },
+   "direction_coverage": 0.875,
+   "volatility_level": "NORMAL",
+   "volatility_level_percentile": 64.860067,
+   "volatility_trend": "CONTRACTING",
+   "volatility_trend_scores": {
+    "EXPANDING": 9.090909,
+    "STABLE": 31.016545,
+    "CONTRACTING": 59.892545
+   },
+   "volatility_coverage": 1.0,
+   "expected_daily_vol": 0.009508,
+   "reliability": "HIGH",
+   "reference": {
+    "session": "2026-11-23",
+    "price": null,
+    "basis": "OFFICIAL_CLOSE_OF_REFERENCE_SESSION",
+    "note": "Reference close not yet official at the cutoff"
+   },
+   "target": {
+    "reference_session": "2026-11-23",
+    "sessions": [
+     "2026-11-25",
+     "2026-11-26",
+     "2026-11-27",
+     "2026-11-30",
+     "2026-12-01"
+    ],
+    "start": "2026-11-25",
+    "end": "2026-12-01"
+   },
+   "outcome_rule": {
+    "direction_threshold_log_return": 0.01063,
+    "sideways_band_sigma": 0.5,
+    "sigma_daily": 0.009508,
+    "vol_measure": "FIVE_SESSION_REALIZED_VOL",
+    "vol_level_edges_annualized": [
+     0.088196,
+     0.14734,
+     0.289832
+    ],
+    "vol_trend_baseline_daily": 0.008665,
+    "vol_reference_samples": 252,
+    "vol_trend_ratio": [
+     0.8,
+     1.25
+    ],
+    "sessions_equivalent": 5.0
+   },
+   "evidence": [
+    {
+     "key": "trend_20",
+     "category": "PRICE",
+     "label": "Trend over 20 sessions",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 2.777627,
+     "unit": "sigma",
+     "display": "+11.81% over 20 sessions (+2.78\u03c3)",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "log_return": 0.118108,
+      "sigma_daily": 0.009508
+     },
+     "explanation": "Close is +11.81% versus 20 sessions ago, +2.78 standard deviations of the trailing 20-session daily volatility. Larger moves vote in their own direction; small ones vote sideways.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 1.5,
+      "votes": {
+       "BULLISH": 0.992296,
+       "SIDEWAYS": 0.007704,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.283513,
+       "SIDEWAYS": 0.002201,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "momentum_5",
+     "category": "PRICE",
+     "label": "Momentum over 5 sessions",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.581416,
+     "unit": "sigma",
+     "display": "+1.24% over 5 sessions (+0.58\u03c3)",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "log_return": 0.012361,
+      "sigma_daily": 0.009508
+     },
+     "explanation": "Close is +1.24% versus 5 sessions ago, +0.58 standard deviations of the trailing 20-session daily volatility. Larger moves vote in their own direction; small ones vote sideways.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 1.0,
+      "votes": {
+       "BULLISH": 0.523694,
+       "SIDEWAYS": 0.476306,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.099751,
+       "SIDEWAYS": 0.090725,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "NEUTRAL"
+    },
+    {
+     "key": "last_session",
+     "category": "PRICE",
+     "label": "Latest session move",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.797635,
+     "unit": "sigma",
+     "display": "-0.76% (-0.80\u03c3) so far today",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "log_return": -0.007584
+     },
+     "explanation": "Latest session close-to-close move (live price as a provisional close).",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.25,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.337287,
+       "BEARISH": 0.662713
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.016061,
+       "BEARISH": 0.031558
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "range_20",
+     "category": "PRICE",
+     "label": "Position in 20-session range",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.937155,
+     "unit": "fraction",
+     "display": "94% of the 20-session close range",
+     "source": "KITE_LIVE",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "low": 22698.85,
+      "high": 25800.6
+     },
+     "explanation": "Closes near the top or bottom of the recent range are trend evidence; the middle of the range is sideways evidence.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.87431,
+       "SIDEWAYS": 0.12569,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.083268,
+       "SIDEWAYS": 0.01197,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "SUPPORTING"
+    },
+    {
+     "key": "realized_vol",
+     "category": "VOLATILITY",
+     "label": "Realized volatility",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.870591,
+     "unit": "ratio",
+     "display": "5-session 13.1% vs 20-session 15.1% annualized (ratio 0.87)",
+     "source": "KITE_LIVE",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-20",
+     "observed": {
+      "rv5_annualized": 0.131403,
+      "rv20_annualized": 0.150935,
+      "rv20_percentile_1y": 71.825397,
+      "samples": 252
+     },
+     "explanation": "Daily variance = overnight gap squared plus the high-low range estimator (close-to-close where OHLC is missing). Rising short-term volatility votes for movement and expansion; compression votes sideways and contraction.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.058826,
+       "SIDEWAYS": 0.882348,
+       "BEARISH": 0.058826
+      },
+      "contribution": {
+       "BULLISH": 0.005602,
+       "SIDEWAYS": 0.084033,
+       "BEARISH": 0.005602
+      }
+     },
+     "volatility": {
+      "weight": 1.0,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 0.352955,
+       "CONTRACTING": 0.647045
+      }
+     },
+     "level_percentile": 71.825397,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "premium_level",
+     "category": "PREMIUM",
+     "label": "ATM straddle level vs history",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 57.894737,
+     "unit": "percentile",
+     "display": "1.488% of spot at 5 DTE \u00b7 58th percentile of 1Y",
+     "source": "M3_PREMIUM_ENGINE",
+     "reliability": "INDICATIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "straddle_pct_spot": 1.488459,
+      "trading_dte": 5,
+      "samples": 38
+     },
+     "explanation": "Rich premiums mean the options market expects larger moves (less sideways); cheap premiums favour range-bound trade. Intraday LTP vs EOD history: indicative.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.75,
+      "votes": {
+       "BULLISH": 0.289474,
+       "SIDEWAYS": 0.421053,
+       "BEARISH": 0.289474
+      },
+      "contribution": {
+       "BULLISH": 0.041353,
+       "SIDEWAYS": 0.06015,
+       "BEARISH": 0.041353
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": 57.894737,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "implied_vs_realized",
+     "category": "PREMIUM",
+     "label": "Premium-implied vs realized move",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 0.814706,
+     "unit": "ratio",
+     "display": "Implied 0.77%/session vs realized 0.95% (\u00d70.81)",
+     "source": "M3_PREMIUM_ENGINE",
+     "reliability": "INDICATIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {
+      "implied_daily": 0.007746,
+      "realized_daily": 0.009508
+     },
+     "explanation": "ATM straddle \u2248 0.80 \u00d7 \u03c3 \u00d7 \u221aT \u00d7 spot gives the premium-implied daily move. Implied well above realized means the market prices expanding volatility; well below means contraction.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.5,
+      "votes": {
+       "BULLISH": 0.010504,
+       "SIDEWAYS": 0.978992,
+       "BEARISH": 0.010504
+      },
+      "contribution": {
+       "BULLISH": 0.001,
+       "SIDEWAYS": 0.093237,
+       "BEARISH": 0.001
+      }
+     },
+     "volatility": {
+      "weight": 1.0,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 0.0,
+       "CONTRACTING": 1.0
+      }
+     },
+     "level_percentile": null,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "oi_flow",
+     "category": "OI_PCR",
+     "label": "Net OI change (put vs call)",
+     "status": "NOT_AVAILABLE",
+     "reason": "NO_PREVIOUS_SESSION_OI_FOR_WINDOW_CONTRACTS",
+     "value": null,
+     "unit": null,
+     "display": null,
+     "source": "KITE_LIVE_OI",
+     "reliability": "NOT_AVAILABLE",
+     "as_of": null,
+     "observed": {},
+     "explanation": "Not available: no previous session oi for window contracts. Nothing is estimated in its place.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.5,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "pcr_change",
+     "category": "OI_PCR",
+     "label": "PCR change",
+     "status": "NOT_AVAILABLE",
+     "reason": "PREVIOUS_SESSION_PCR_UNAVAILABLE",
+     "value": null,
+     "unit": null,
+     "display": null,
+     "source": "KITE_LIVE_OI",
+     "reliability": "NOT_AVAILABLE",
+     "as_of": null,
+     "observed": {},
+     "explanation": "Not available: previous session pcr unavailable. Nothing is estimated in its place.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.25,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "pcr_extreme",
+     "category": "OI_PCR",
+     "label": "PCR level vs 1Y",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 20.564516,
+     "unit": "percentile",
+     "display": "PCR 0.75 \u00b7 21th percentile of the prior year",
+     "source": "KITE_LIVE_OI",
+     "reliability": "LIVE",
+     "as_of": "2026-11-23T05:00:05+00:00",
+     "observed": {},
+     "explanation": "Only extreme PCR levels count, contrarian: above the 90th percentile leans bearish, below the 10th bullish.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0.25,
+      "votes": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 1.0,
+       "BEARISH": 0.0
+      },
+      "contribution": {
+       "BULLISH": 0.0,
+       "SIDEWAYS": 0.047619,
+       "BEARISH": 0.0
+      }
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": "CONFLICTING"
+    },
+    {
+     "key": "holiday_break",
+     "category": "EVENT",
+     "label": "Market holiday before the next session",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": 2,
+     "unit": "calendar_days",
+     "display": "2 calendar days from 2026-11-23 to 2026-11-25 \u00b7 holiday 2026-11-24",
+     "source": "EXCHANGE_CALENDAR",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-23",
+     "observed": {},
+     "explanation": "A longer break accumulates overnight news and gap risk: volatility expansion evidence, no direction.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0.25,
+      "votes": {
+       "EXPANDING": 1.0,
+       "STABLE": 0.0,
+       "CONTRACTING": 0.0
+      }
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "price_shock",
+     "category": "EVENT",
+     "label": "Material price move",
+     "status": "AVAILABLE",
+     "reason": null,
+     "value": -0.797635,
+     "unit": "sigma",
+     "display": "No shock: latest move -0.80\u03c3, gap -0.32\u03c3",
+     "source": "KITE_LIVE",
+     "reliability": "VERIFIED_HISTORY",
+     "as_of": "2026-11-23",
+     "observed": {},
+     "explanation": "A move beyond 2.5\u03c3 (or an opening gap beyond 1.5\u03c3) is treated as a material market event; volatility tends to cluster after it.",
+     "historically_validated": true,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0.5,
+      "votes": {
+       "EXPANDING": 0.0,
+       "STABLE": 1.0,
+       "CONTRACTING": 0.0
+      }
+     },
+     "level_percentile": null,
+     "role": null
+    },
+    {
+     "key": "news_feed",
+     "category": "EVENT",
+     "label": "News and scheduled macro events",
+     "status": "NOT_AVAILABLE",
+     "reason": "NO_VERIFIED_NEWS_OR_EVENT_FEED",
+     "value": null,
+     "unit": null,
+     "display": null,
+     "source": null,
+     "reliability": "NOT_AVAILABLE",
+     "as_of": null,
+     "observed": {},
+     "explanation": "No verified news or macro-event source is connected. Events are not inferred or invented; the rule set gives this input zero weight.",
+     "historically_validated": false,
+     "direction": {
+      "weight": 0,
+      "votes": null
+     },
+     "volatility": {
+      "weight": 0,
+      "votes": null
+     },
+     "level_percentile": null,
+     "role": null
+    }
+   ],
+   "inputs": {
+    "feature_session": "2026-11-23",
+    "provisional_live_bar": true,
+    "in_session": true,
+    "market_state": "OPEN",
+    "feed": {
+     "authenticated": true,
+     "stream": "CONNECTED",
+     "spot_status": "LIVE"
+    },
+    "history_artifact": "c11ef7700e4bf38c27b70ea8a3174a5703f4c612f3b8695c4d31d1031d9a7f38",
+    "computed_at": "2026-11-23T05:00:05+00:00"
+   },
+   "probability_note": "Evidence scores are shares of the available evidence weight (0\u2013100). They are not probabilities and have not been calibrated.",
+   "inputs_digest": "1f3bdb513232f106b17c272d0c0f66c1187002e4e65f5e16e2e2af0d8e57fde3",
+   "id": "d12300ae-d173-4335-9da3-859e95272297",
+   "status": "CURRENT",
+   "age_seconds": 0,
+   "outcome": null
+  }
+ ],
+ "history": {
+  "status": "VERIFIED",
+  "error": null,
+  "artifact_sha256": "c11ef7700e4bf38c27b70ea8a3174a5703f4c612f3b8695c4d31d1031d9a7f38",
+  "build_version": "m4-history-1.0",
+  "verified": {
+   "rows": 1712,
+   "closes": 1712,
+   "first_close": "2020-01-01",
+   "last_close": "2026-11-20",
+   "ohlc": 1712,
+   "window_oi": 1238,
+   "expiry_oi": 1238,
+   "price_sources": {
+    "NIFTY_INDICES_ANNUAL": 1712
+   }
+  },
+  "last_close_session": "2026-11-23",
+  "live_sessions": [
+   "2026-11-20",
+   "2026-11-23"
+  ],
+  "official_live_closes": 1,
+  "conflicts": []
+ },
+ "engine": {
+  "engine_version": "m4-regime-1.0",
+  "rule_version": "m4-rules-1.0",
+  "rules_digest": "21e593598570337b701223e1eb9701dbd1371f73772b05452b2bcee1943ed55d",
+  "last_cycle_at": "2026-11-23T05:00:05+00:00",
+  "error_code": null,
+  "storage_error": null,
+  "artifact": {
+   "status": "VERIFIED",
+   "error": null,
+   "sha256": "c11ef7700e4bf38c27b70ea8a3174a5703f4c612f3b8695c4d31d1031d9a7f38"
+  },
+  "validation": {
+   "status": "READY",
+   "run_id": "63f0f06f2ce48ace347ac07aecde98d9"
+  },
+  "persisted": 6,
+  "resolved": 0,
+  "worker_alive": false
+ },
+ "learning": {
+  "BACKTEST": {
+   "MULTI_SESSION_3_5": {
+    "assessments": 1573,
+    "with_outcome": 1573,
+    "resolved": 1568,
+    "scored": 1568,
+    "hits": 566,
+    "first": "2020-07-23T10:00:00+00:00",
+    "last": "2026-11-20T10:00:00+00:00"
+   },
+   "NEXT_SESSION": {
+    "assessments": 1573,
+    "with_outcome": 1573,
+    "resolved": 1572,
+    "scored": 1572,
+    "hits": 578,
+    "first": "2020-07-23T10:00:00+00:00",
+    "last": "2026-11-20T10:00:00+00:00"
+   }
+  },
+  "LIVE": {
+   "INTRADAY_2_4H": {
+    "assessments": 1,
+    "with_outcome": 0,
+    "resolved": 0,
+    "scored": 0,
+    "hits": 0,
+    "first": "2026-11-23T05:00:05+00:00",
+    "last": "2026-11-23T05:00:05+00:00"
+   },
+   "MULTI_SESSION_3_5": {
+    "assessments": 1,
+    "with_outcome": 0,
+    "resolved": 0,
+    "scored": 0,
+    "hits": 0,
+    "first": "2026-11-23T05:00:05+00:00",
+    "last": "2026-11-23T05:00:05+00:00"
+   },
+   "NEXT_SESSION": {
+    "assessments": 1,
+    "with_outcome": 0,
+    "resolved": 0,
+    "scored": 0,
+    "hits": 0,
+    "first": "2026-11-23T05:00:05+00:00",
+    "last": "2026-11-23T05:00:05+00:00"
+   }
+  }
+ },
+ "notes": [
+  "Evidence scores are shares of the available evidence weight (0\u2013100); they are not probabilities and have not been calibrated.",
+  "News and scheduled macro events: no verified feed is connected; they are reported as NOT_AVAILABLE and never inferred.",
+  "BANK NIFTY premium history is not validated, so premium evidence is not used for its daily horizons."
+ ],
+ "fixture": "TEST_FIXTURE / SIMULATED market inputs generated by reports/m4/make_ui_fixtures.py"
+}

@@ -1,0 +1,45 @@
+﻿
+Running 15 tests using 8 workers
+
+node.exe : (node:27508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:27508) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -   5 e2e\live-verification.spec.ts:2:1 › real authenticated feed keeps both index timestamps advancing
+  -   2 e2e\m3-live.spec.ts:3:1 › REAL feed: M3 dashboard shows live premiums, matched history and advancing minute recorder
+  ok  1 e2e\feed-fix.spec.ts:2:1 › TEST_FIXTURE stale cached prices are clearly marked and retry preserves login (1.1s)
+TEST_FIXTURE / SIMULATED browser push-to-render: 24ms (not real broker latency)
+  ok  4 e2e\m2.spec.ts:21:1 › TEST_FIXTURE / SIMULATED push ordering and browser update latency (1.1s)
+  ok  6 e2e\m3.spec.ts:14:1 › TEST_FIXTURE M3 live premiums, DTE-matched comparison and 0-DTE exclusion (2.0s)
+  ok  8 e2e\m4.spec.ts:17:1 › TEST_FIXTURE M4 three horizons, evidence scores, explainability and validation (1.7s)
+  ok 10 e2e\m4.spec.ts:52:1 › TEST_FIXTURE without a live index price during the session daily horizons are not called (564ms)
+  ok  9 e2e\m3.spec.ts:45:1 › TEST_FIXTURE stale quotes withhold live values and label the last recorded minute (710ms)
+  ok 11 e2e\m4.spec.ts:62:1 › TEST_FIXTURE BANK NIFTY daily horizons never borrow premium history (532ms)
+  ok 12 e2e\m3.spec.ts:55:1 › TEST_FIXTURE BANK NIFTY shows live premiums without borrowing NIFTY history (649ms)
+  ok 13 e2e\m4.spec.ts:69:1 › TEST_FIXTURE M4 mobile layout has no page-level horizontal scroll (685ms)
+  ok  3 e2e\foundation.spec.ts:2:1 › real archive, filtering, unavailable bank and lineage (4.0s)
+  ok 14 e2e\m3.spec.ts:64:1 › TEST_FIXTURE M3 mobile layout has no page-level horizontal scroll (764ms)
+  ok 15 e2e\foundation.spec.ts:21:1 › mobile layout and future feature shell (740ms)
+  ok  7 e2e\m4-live.spec.ts:3:1 › REAL deployment: Market Regimes shows persisted assessments, verified history and validation (4.6s)
+
+  2 skipped
+  13 passed (7.1s)
+evidence screenshots restored byte-for-byte: True

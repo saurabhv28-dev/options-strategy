@@ -1,0 +1,20 @@
+data/
+reports/pilot/
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+.env
+*.sqlite
+
+backend/env
+*.log
+.tokens/
+backend/.env.*
+!backend/.env.example
+
+# Local synchronization snapshots
+.claude_sync/

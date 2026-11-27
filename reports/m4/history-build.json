@@ -1,0 +1,167 @@
+{
+  "build_version": "m4-history-1.0",
+  "started_utc": "2026-11-23T07:09:43.077782+00:00",
+  "failures": [],
+  "nifty_annual": {
+    "files": [
+      {
+        "file": "NIFTY 50_Historical_PR_01012020to31122020.csv",
+        "sha256": "987cdb09d9c3f32f475690861a8b0af77f020fcbf9cc3e4c68b33ac476d8d113",
+        "expected": "987cdb09d9c3f32f475690861a8b0af77f020fcbf9cc3e4c68b33ac476d8d113",
+        "match": true
+      },
+      {
+        "file": "NIFTY 50_Historical_PR_01012021to31122021.csv",
+        "sha256": "3baf444e0f22d44fc991fcbdb4261bd5a917aac12d8ce235a0315194f8db545c",
+        "expected": "3baf444e0f22d44fc991fcbdb4261bd5a917aac12d8ce235a0315194f8db545c",
+        "match": true
+      },
+      {
+        "file": "NIFTY 50_Historical_PR_01012022to31122022.csv",
+        "sha256": "d760bf82e661c8a2dc4fa7d15208a371c32c97f0a9e42eb2e907145d923c3ea1",
+        "expected": "d760bf82e661c8a2dc4fa7d15208a371c32c97f0a9e42eb2e907145d923c3ea1",
+        "match": true
+      },
+      {
+        "file": "NIFTY 50_Historical_PR_01012023to31122023.csv",
+        "sha256": "850b9e85ff402b4e8df40e2859aa4f67f3cb675cab23ca75c2f83c5e511e7442",
+        "expected": "850b9e85ff402b4e8df40e2859aa4f67f3cb675cab23ca75c2f83c5e511e7442",
+        "match": true
+      },
+      {
+        "file": "NIFTY 50_Historical_PR_01012024to31122024.csv",
+        "sha256": "c82902875cbce8f957a94cd2389c95bac35b6e31c689497f817a87ec39096f77",
+        "expected": "c82902875cbce8f957a94cd2389c95bac35b6e31c689497f817a87ec39096f77",
+        "match": true
+      },
+      {
+        "file": "NIFTY 50_Historical_PR_01012025to31122025.csv",
+        "sha256": "ce1faf932060e5edde6615044e18c4754e8de73285e2ca412f2b22c9415f65d1",
+        "expected": "ce1faf932060e5edde6615044e18c4754e8de73285e2ca412f2b22c9415f65d1",
+        "match": true
+      },
+      {
+        "file": "NIFTY 50_Historical_PR_01012026to22112026.csv",
+        "sha256": "b777f49430a1e9832564450c88ce989b7d5d0dba0ed5268a2981eda1f196c54a",
+        "expected": "b777f49430a1e9832564450c88ce989b7d5d0dba0ed5268a2981eda1f196c54a",
+        "match": true
+      }
+    ],
+    "sessions": 1712,
+    "archive_sessions": 1712,
+    "archive_close_mismatches": [],
+    "missing_ohlc": []
+  },
+  "index_reports": {
+    "files": 889,
+    "checksum_failures": [],
+    "date_mismatches": [],
+    "transposed_dates": [
+      {
+        "file": "2023-04-06.csv",
+        "index": "NIFTY",
+        "raw": "04-06-2023"
+      },
+      {
+        "file": "2023-04-06.csv",
+        "index": "BANKNIFTY",
+        "raw": "04-06-2023"
+      },
+      {
+        "file": "2023-04-10.csv",
+        "index": "NIFTY",
+        "raw": "04-10-2023"
+      },
+      {
+        "file": "2023-04-10.csv",
+        "index": "BANKNIFTY",
+        "raw": "04-10-2023"
+      },
+      {
+        "file": "2023-04-11.csv",
+        "index": "NIFTY",
+        "raw": "04-11-2023"
+      },
+      {
+        "file": "2023-04-11.csv",
+        "index": "BANKNIFTY",
+        "raw": "04-11-2023"
+      }
+    ],
+    "nifty_close_mismatches": [],
+    "sessions": {
+      "NIFTY": 889,
+      "BANKNIFTY": 889
+    },
+    "first": {
+      "NIFTY": "2023-04-03",
+      "BANKNIFTY": "2023-04-03"
+    },
+    "last": {
+      "NIFTY": "2026-11-03",
+      "BANKNIFTY": "2026-11-03"
+    }
+  },
+  "fo": {
+    "files": 1238,
+    "checksum_failures": [],
+    "atm_oi_compared": 1231,
+    "atm_oi_mismatches": [],
+    "strike_differs_from_gate_b": 0,
+    "underlying": {
+      "NIFTY": {
+        "compared": 586,
+        "mismatches": []
+      },
+      "BANKNIFTY": {
+        "compared": 577,
+        "mismatches": []
+      }
+    }
+  },
+  "finished_utc": "2026-11-23T07:15:25.014173+00:00",
+  "output": {
+    "build_version": "m4-history-1.0",
+    "created_utc": "2026-11-23T07:15:25.014173+00:00",
+    "file": "daily_history.csv",
+    "sha256": "c11ef7700e4bf38c27b70ea8a3174a5703f4c612f3b8695c4d31d1031d9a7f38",
+    "rows": 2950,
+    "window_strikes_each_side": 10,
+    "summary": {
+      "NIFTY": {
+        "rows": 1712,
+        "closes": 1712,
+        "first_close": "2020-01-01",
+        "last_close": "2026-11-20",
+        "ohlc": 1712,
+        "window_oi": 1238,
+        "expiry_oi": 1238,
+        "price_sources": {
+          "NIFTY_INDICES_ANNUAL": 1712
+        }
+      },
+      "BANKNIFTY": {
+        "rows": 1238,
+        "closes": 898,
+        "first_close": "2023-04-03",
+        "last_close": "2026-11-17",
+        "ohlc": 889,
+        "window_oi": 898,
+        "expiry_oi": 1238,
+        "price_sources": {
+          "NONE": 340,
+          "NSE_FO_UNDERLYING": 9,
+          "NSE_INDEX_CLOSE_REPORT": 889
+        }
+      }
+    },
+    "bank_fo_underlying_used": true,
+    "definitions": {
+      "front_expiry": "Nearest listed expiry strictly after the trade date (same rule as Gate B and M3).",
+      "atm": "Nearest listed strike with both CE and PE to the official index close; exact tie takes the lower strike.",
+      "window": "ATM +/- 10 listed strikes (both legs listed) on the front expiry.",
+      "oi": "Exchange-reported open interest and change in open interest (units as published).",
+      "prices": "NIFTY: niftyindices annual files (closes equal the validated archive). BANK NIFTY: NSE index close reports; NSE F&O underlying price only for sessions without a report and only when it equals every overlapping report."
+    }
+  }
+}

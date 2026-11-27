@@ -1,0 +1,174 @@
+ Image options-intelligence-ui Building 
+ Image options-intelligence-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 952B done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 362B 0.0s done
+#2 DONE 0.1s
+
+#3 [ui internal] load build definition from Dockerfile
+#3 transferring dockerfile: 256B 0.0s done
+#3 DONE 0.1s
+
+#4 [api internal] load metadata for docker.io/library/python:3.12-slim
+#4 ...
+
+#5 [auth] library/node:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#6 [auth] library/nginx:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#7 [auth] library/python:pull token for registry-1.docker.io
+#7 DONE 0.0s
+
+#8 [ui internal] load metadata for docker.io/library/nginx:alpine
+#8 ...
+
+#9 [ui internal] load metadata for docker.io/library/node:22-alpine
+#9 DONE 1.5s
+
+#8 [ui internal] load metadata for docker.io/library/nginx:alpine
+#8 DONE 1.5s
+
+#4 [api internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 1.6s
+
+#10 [ui internal] load .dockerignore
+#10 transferring context: 89B 0.0s done
+#10 DONE 0.0s
+
+#11 [api internal] load .dockerignore
+#11 transferring context: 156B done
+#11 DONE 0.0s
+
+#12 [ui internal] load build context
+#12 transferring context: 38.28kB 0.0s done
+#12 DONE 0.1s
+
+#13 [api internal] load build context
+#13 transferring context: 37.68kB 0.0s done
+#13 DONE 0.1s
+
+#14 [ui stage-1 1/3] FROM docker.io/library/nginx:alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7
+#14 resolve docker.io/library/nginx:alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7 0.1s done
+#14 DONE 0.1s
+
+#15 [api 1/5] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#15 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#15 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.1s done
+#15 DONE 0.1s
+
+#16 [ui build 1/6] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#16 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.1s done
+#16 DONE 0.1s
+
+#17 [ui build 3/6] COPY package*.json ./
+#17 CACHED
+
+#18 [ui build 2/6] WORKDIR /app
+#18 CACHED
+
+#19 [ui build 4/6] RUN npm ci
+#19 CACHED
+
+#20 [api 2/5] WORKDIR /workspace
+#20 CACHED
+
+#21 [api 3/5] COPY backend/requirements.txt backend/requirements.txt
+#21 CACHED
+
+#22 [api 4/5] RUN pip install --no-cache-dir -r backend/requirements.txt
+#22 CACHED
+
+#23 [ui build 5/6] COPY . .
+#23 DONE 0.1s
+
+#24 [api 5/5] COPY backend backend
+#24 DONE 0.1s
+
+#25 [api] exporting to image
+#25 exporting layers
+#25 exporting layers 0.3s done
+#25 exporting manifest sha256:8384ea1abf7fd0e40f7f2a6b1dffb817cc3e24ba9740c243b3a12582b9243be5 0.0s done
+#25 exporting config sha256:194e4ea211d7e32f5939f648d99e4be0ef4e6fc65d86bf1d321ec95601772b36 0.0s done
+#25 exporting attestation manifest sha256:27f19c9932faf70552b9e08d921a45b3e0307968f2363ceb58018270fd403c4e
+#25 exporting attestation manifest sha256:27f19c9932faf70552b9e08d921a45b3e0307968f2363ceb58018270fd403c4e 0.0s done
+#25 exporting manifest list sha256:8543f9ffe1def0abbd6f96f4e9e541a441b409572f864d82c687cff041be7a6f 0.0s done
+#25 naming to docker.io/library/options-intelligence-api:latest done
+#25 unpacking to docker.io/library/options-intelligence-api:latest 0.1s done
+#25 DONE 0.6s
+
+#26 [ui build 6/6] RUN npm run build
+#26 ...
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.0s
+
+#26 [ui build 6/6] RUN npm run build
+#26 1.112 
+#26 1.112 > options-intelligence@1.0.0 build
+#26 1.112 > tsc --noEmit && vite build
+#26 1.112 
+#26 4.942 vite v7.3.8 building client environment for production...
+#26 5.069 transforming...
+#26 9.120 ✓ 496 modules transformed.
+#26 9.752 rendering chunks...
+#26 9.769 computing gzip size...
+#26 9.799 dist/index.html                   0.37 kB │ gzip:   0.26 kB
+#26 9.799 dist/assets/index-Bcmqlal1.css    7.49 kB │ gzip:   2.24 kB
+#26 9.799 dist/assets/index-DwzTvTsD.js   748.38 kB │ gzip: 223.27 kB
+#26 9.799 
+#26 9.799 (!) Some chunks are larger than 500 kB after minification. Consider:
+#26 9.799 - Using dynamic import() to code-split the application
+#26 9.799 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+#26 9.799 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#26 9.800 ✓ built in 4.80s
+#26 DONE 10.0s
+
+#14 [ui stage-1 1/3] FROM docker.io/library/nginx:alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7
+#14 CACHED
+
+#28 [ui stage-1 2/3] COPY --from=build /app/dist /usr/share/nginx/html
+#28 DONE 0.1s
+
+#29 [ui stage-1 3/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#29 DONE 0.1s
+
+#30 [ui] exporting to image
+#30 exporting layers
+#30 exporting layers 0.3s done
+#30 exporting manifest sha256:cdb5d3eed1c8d58f4bc54cd4689a82d9a2282f5061743aa604997afa5cf14d8e 0.0s done
+#30 exporting config sha256:813e1d2b019c1a37a29e8e850b7c2c0809dd87f5ec5696b37bb1b2ed90ce72c3 0.0s done
+#30 exporting attestation manifest sha256:423a30f7da40646ad49d8a938390d1c36ed4ff43cfeb7659d8b27ac73d59ff63
+#30 exporting attestation manifest sha256:423a30f7da40646ad49d8a938390d1c36ed4ff43cfeb7659d8b27ac73d59ff63 0.0s done
+#30 exporting manifest list sha256:e2cbd136b06017c23a9dd44adfb0ed7492afc5478e9ecf544fa1ecafe995e3ff 0.0s done
+#30 naming to docker.io/library/options-intelligence-ui:latest done
+#30 unpacking to docker.io/library/options-intelligence-ui:latest 0.1s done
+#30 DONE 0.6s
+
+#31 [ui] resolving provenance for metadata file
+#31 DONE 0.0s
+ Image options-intelligence-api Built 
+ Image options-intelligence-ui Built 
+ Container options-intelligence-db-1 Running 
+ Container options-intelligence-api-1 Recreate 
+ Container options-intelligence-api-1 Recreated 
+ Container options-intelligence-ui-1 Recreate 
+ Container options-intelligence-ui-1 Recreated 
+ Container options-intelligence-db-1 Waiting 
+ Container options-intelligence-db-1 Healthy 
+ Container options-intelligence-api-1 Starting 
+ Container options-intelligence-api-1 Started 
+ Container options-intelligence-api-1 Waiting 
+ Container options-intelligence-api-1 Healthy 
+ Container options-intelligence-ui-1 Starting 
+ Container options-intelligence-ui-1 Started 
+ Container options-intelligence-ui-1 Waiting 
+ Container options-intelligence-db-1 Waiting 
+ Container options-intelligence-api-1 Waiting 
+ Container options-intelligence-ui-1 Healthy 
+ Container options-intelligence-api-1 Healthy 
+ Container options-intelligence-db-1 Healthy 

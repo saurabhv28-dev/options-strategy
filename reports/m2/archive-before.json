@@ -1,0 +1,62 @@
+[
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\atm_pairs_5y.csv",
+    "Hash": "24120F53130997FDF9821EB4D1B369EC47131694938E4E25498DD1E7D95A546B"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\backfill_validation.md",
+    "Hash": "D36AF5F6161C6C6DD2C9A548FDDD9E2FFF3B4834CFDBD63C9D5EE0EBEB54B897"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\coverage_by_date.csv",
+    "Hash": "CBC442F1B937D6DCE9545C4F61B70F3714F0E689E3005EC952BE0A1CFB7C28A8"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\download_manifest.csv",
+    "Hash": "1762EA60F8DF7702F0F188699A9E0FF234245DF1F31B196E5628BD83BB615A27"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\dte_benchmarks.csv",
+    "Hash": "8991F3970A02AFBB6DF9B8764B863B59CFCB61E97BD0C9D027628E2B47E4943E"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\dte_yearly_coverage.csv",
+    "Hash": "E2DCD62810143A0113B4D5606AD73E731813A3FFA1732A7FCC3AF52D431ED840"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\exceptions.csv",
+    "Hash": "25AE1C751A8005FAB64EA14C47D9E247B164260B7D4E121762646695F274610E"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\expiry_controls.csv",
+    "Hash": "66CEFEBE373508B427D5A68AD15E09C0AEE813EC9111698E3CE966FA0F779E35"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\gate_b.sqlite",
+    "Hash": "649860CBEF14DC05375D3A9C81F9DCA06B7FF757F90D2991B2815B5CA120971F"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\imported_spot_history.csv",
+    "Hash": "50BEFAB07E6A4A55F98E4B7BAC9EE20065124958383F22311CE596C5251DB6F1"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\premium_anomalies.csv",
+    "Hash": "DFBED559F28E7C5617B6A323A2AF36AEAE2EF53904D80C1FFA2B581E6B3FAED6"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\source_audit.csv",
+    "Hash": "87E7911226819A5208395DB5B51E321A1111C1808EB43F89D3C9ACE4AC372357"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\spot_import.csv",
+    "Hash": "9B372724A35E42A88683F32F51A2674D5F339DF850E93C515E7E24E9356FD274"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\spot_recovery.csv",
+    "Hash": "B043886B23474AEB824910EB84FED83C4B29422803D026B123AC85549BFEF1DD"
+  },
+  {
+    "Path": "C:\\options-strategy\\reports\\backfill_5y\\verification.md",
+    "Hash": "24F50413B94C9FCED096873338B255A1484AAC38B87E1DEB2E651DF6FAAC7E38"
+  }
+]
