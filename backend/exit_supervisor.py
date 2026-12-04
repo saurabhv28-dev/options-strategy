@@ -3,23 +3,24 @@
 Fast lane (every SETTINGS['fast_seconds'] of market clock):
   1. 15:15 IST square-off                      hard: closes on its own, profit or loss
   2. Max-loss stop on net P&L                  hard
-  3. Fixed stop on each short leg              hard (Dynamic leg cutting)
-  4. Leg threat score / instant leg triggers   cut the losing leg (AUTO), ask (AUTO_CONFIRM), suggest (MANUAL)
-  5. Trailing profit floor                     books profit
-  6. Instant position triggers                 soft exit (plain straddle; condor only when in profit)
-Minute lane: exit risk score, profit target, half booking, danger exit, re-entry of a cut leg.
+  3. Trailing profit floor and position triggers for eligible strategies
+Minute lane: exit risk score, profit target, half booking and danger exit for eligible strategies.
+Dynamic Cutter uses a fixed position loss threshold, a whole-position profit trail and scheduled square-off.
 
 A soft exit that would book a net loss is never sent on its own: it becomes a pending confirmation (the popup).
 """
 import time
 import sqlalchemy as sa
 from collections import deque
-from datetime import timedelta
+from datetime import datetime, timedelta
 from backend.exit_engine import (SETTINGS, achievable_rupees, breakeven_crossed, curves, cushion_used, exit_score, leg_reversal, leg_threat,
                                  settle_score, tape_signals, trail)
 from backend.market_calendar import IST
+from backend.market_data import stamp
 
 STRADDLES = ('PLAIN_STRADDLE', 'DYNAMIC_LEG_CUTTING', 'POINT_TRACKER', 'PROGRESSIVE_BOUNDARY_STRADDLE')
+DLC = 'DYNAMIC_LEG_CUTTING'
+DLC_MAX_LOSS = 10_000
 KINDS = ('CE', 'PE')
 SPOT_KEEP = 900           # seconds of fast-lane samples kept per run
 RETRY_SECONDS = 15        # a failed exit is retried after this
@@ -29,6 +30,17 @@ ENGINE_CUT_SOURCES = ('LEG:', 'AUTO:LEG_CUT')
 
 def ts(dt):
     return dt.timestamp()
+
+
+def dlc_unpaired_short(positions):
+    """A lone net short must have a same-expiry long option of the same type."""
+    by_expiry = {}
+    for leg, quantity in positions:
+        side = by_expiry.setdefault(leg['expiry'], {'BUY': dict(CE=0, PE=0), 'SELL': dict(CE=0, PE=0)})
+        side[leg['side']][leg['option_type']] += quantity
+    return any((shorts['CE'] == 0 and shorts['PE'] > longs['PE']) or
+               (shorts['PE'] == 0 and shorts['CE'] > longs['CE'])
+               for longs, shorts in ((s['BUY'], s['SELL']) for s in by_expiry.values()))
 
 
 class ExitSupervisor:
@@ -146,6 +158,30 @@ class ExitSupervisor:
         done = [c for k, c in sorted((self.tape.get(index) or {}).items()) if k < cur]
         return tape_signals(done)
 
+    # ------------------------------------------------------------ daily square-off
+    def square_off_due(self, run, now):
+        if run['strategy'] == 'DOUBLE_DIAGONAL':
+            return False
+        return self.after(SETTINGS['square_off'], now) or stamp(run['opened_at']).astimezone(IST).date() < self._local(now).date()
+
+    def square_off_cycle(self, now):
+        if self.db is None or not self.session_open(now):
+            return
+        # Before the cutoff, only look for a missed square-off from a prior session.
+        until = None if self.after(SETTINGS['square_off'], now) else datetime.combine(self._local(now).date(), datetime.min.time(), IST)
+        with self.lock:
+            for run in self.load_runs('OPEN', limit=None, until=until):
+                if not self.square_off_due(run, now):
+                    continue
+                try:
+                    if self.settle_if_expired(run):
+                        continue
+                    self.hard_close(run, 'SQUARE_OFF', now, 'Scheduled 15:15 IST square-off')
+                    if self.after(SETTINGS['flat_by'], now) and self.run(run['id'])['status'] == 'OPEN':
+                        self._alert_once(run['id'], 'NOT_FLAT_BY_1520', 'Still open after 15:20 IST. Square-off will keep retrying.')
+                except Exception as exc:
+                    self.error_code = 'EXIT_' + getattr(exc, 'code', type(exc).__name__.upper())
+
     # ------------------------------------------------------------ cycle entry points
     def fast_cycle(self, now):
         if self.last_fast is not None and (now - self.last_fast).total_seconds() < SETTINGS['fast_seconds']:
@@ -155,20 +191,30 @@ class ExitSupervisor:
         for index in {r['index_symbol'] for r in runs_open}:
             self._tape_sample(index, now)
         session_live = self.session_open(now)
-        # Square-off must run even when the calendar marks the session closed
+        # Keep checking the overnight strategy's expiry rules after the cutoff.
         square_off_due = self.after(SETTINGS['square_off'], now)
         if not session_live and not square_off_due:
             return
         for run in runs_open:
             try:
-                if not session_live and not square_off_due:
-                    continue
                 self.fast(run, now)
             except Exception as exc:  # one run's failure never stops the others
                 self.error_code = 'EXIT_' + getattr(exc, 'code', type(exc).__name__.upper())
 
     def fast(self, run, now):
-        if run['status'] != 'OPEN' or not any(l['status'] == 'OPEN' for l in run['legs']):
+        if run['status'] != 'OPEN' or self.square_off_due(run, now) or not any(l['status'] == 'OPEN' for l in run['legs']):
+            return
+        if run['strategy'] == DLC:
+            pending = run['config'].get('dlc_flatten_source')
+            if pending or dlc_unpaired_short((l, l['quantity']) for l in run['legs'] if l['status'] == 'OPEN'):
+                self.hard_close(run, pending or 'DLC_UNPAIRED_SHORT', now, 'Dynamic Cutter closing remaining exposure')
+            else:
+                view = self.view(run)
+                net = view['totals']['net_pnl_rupees']
+                if net is not None and net < -DLC_MAX_LOSS:
+                    self.hard_close(run, 'STOP_LOSS', now, f'Net loss ₹{-net:,.2f} exceeded ₹{DLC_MAX_LOSS:,}')
+                elif net is not None and net > 0 and all(leg['quote_status'] == 'LIVE' for leg in view['legs'] if leg['status'] == 'OPEN'):
+                    self.dlc_profit_trail(run, now, net, view['totals']['est_exit_charges_rupees'])
             return
         rid, cfg, st = run['id'], run['config'], self.xs(run)
         v = self.view(run)
@@ -177,12 +223,6 @@ class ExitSupervisor:
         self._sample(run, v, now)
         if run['strategy'] == 'DOUBLE_DIAGONAL':      # held overnight: its own hard rules (expiring legs, stops, overnight limit)
             self.dd_fast(run, v, now)
-            return
-        # 1. square-off
-        if self.after(SETTINGS['square_off'], now):
-            if self.after(SETTINGS['flat_by'], now):
-                self._alert_once(rid, 'NOT_FLAT_BY_1520', 'Still open after 3:20 PM. Close the remaining legs in Kite now.')
-            self.hard_close(run, 'SQUARE_OFF', now, 'Square-off at 3:15 PM: nothing is carried overnight')
             return
         # 2. max loss
         if cfg.get('max_loss') and net is not None and net <= -float(cfg['max_loss']):
@@ -207,17 +247,9 @@ class ExitSupervisor:
             self._resolve_pending(pend, 'SUPERSEDED')
             self.soft_exit(run, v, now, pend.get('code', 'RISK'), pend.get('reason', 'Exit signal') + ' (now in profit)')
             return
-        # 3-4. leg engine
-        if run['strategy'] == 'DYNAMIC_LEG_CUTTING':
-            if self.leg_fast(run, v, now):
-                return
-        # 5. trailing floor
-        is_dlc = run['strategy'] == 'DYNAMIC_LEG_CUTTING'
-        buf_min = SETTINGS['dlc_floor_buffer_min'] if is_dlc else SETTINGS['floor_buffer_min']
-        buffer = max(buf_min, SETTINGS['floor_buffer_mult'] * (v['totals']['est_exit_charges_rupees'] or 0))
+        # Trailing floor
+        buffer = max(SETTINGS['floor_buffer_min'], SETTINGS['floor_buffer_mult'] * (v['totals']['est_exit_charges_rupees'] or 0))
         _, gb = curves(run['strategy'], st.get('score_eff') or 0)
-        if is_dlc:
-            gb = max(gb, SETTINGS['dlc_giveback_min'])
         if trail(st, net, gb, buffer):
             self.soft_exit(run, v, now, 'TRAIL', 'Profit fell through the trailing floor ₹%.0f (peak ₹%.0f)' % (st['floor'], st['peak']))
             return
@@ -311,7 +343,17 @@ class ExitSupervisor:
         if not self._due(key, now):
             return
         try:
-            self.close(run['id'], source)
+            with self.lock:
+                current = self.run(run['id'])
+                if current['status'] != 'OPEN':
+                    return
+                if run['strategy'] == 'DYNAMIC_LEG_CUTTING' and not current['config'].get('dlc_flatten_source'):
+                    self._update_run_config(run['id'], dict(current['config'], dlc_flatten_source=source))
+                closed = self.close(run['id'], source)
+            if (source == 'SQUARE_OFF' or run['strategy'] == 'DYNAMIC_LEG_CUTTING') and closed['status'] != 'CLOSED':
+                self._failed(key, now, retry_seconds)
+                self._alert_once(run['id'], 'EXIT_PARTIAL_' + source, 'Only part of the exit filled. Checking the remaining quantity.')
+                return
             self._note(run['id'], 'EXIT', reason, code=source, rule='HARD')
         except Exception as exc:
             self._failed(key, now, retry_seconds)
@@ -354,7 +396,78 @@ class ExitSupervisor:
             self.event(con, rid, 'ACTION', record, 'PENDING')
 
     # ------------------------------------------------------------ leg engine
-    def leg_states(self, run, st):
+    def dlc_profit_trail(self, run, now, net, exit_charges):
+        """Book the whole position on a greater-than-40% giveback while net is positive."""
+        with self.lock:
+            state = self.xs(run)
+            tracking = state.setdefault('dlc_trail', {})
+            previous = tracking.get('peak'), tracking.get('floor')
+            buffer = max(SETTINGS['dlc_floor_buffer_min'], SETTINGS['floor_buffer_mult'] * (exit_charges or 0))
+            hit = trail(tracking, net, SETTINGS['dlc_giveback_min'], 0 if tracking.get('floor') else buffer)
+            floor = tracking.get('floor')
+            if floor and (tracking['peak'], floor) != previous:
+                self.save_xs(run['id'])
+            if hit and 0 < net < floor:
+                self.hard_close(run, 'EXIT:TRAIL', now,
+                                f'Net profit ₹{net:,.2f} fell more than 40% from peak ₹{tracking["peak"]:,.2f}')
+
+    def dlc_observe(self, run, now, view):
+        """Update one-minute leg advisories without submitting or preparing orders."""
+        if run['config'].get('dlc_flatten_source') or dlc_unpaired_short(
+                (leg, leg['quantity']) for leg in run['legs'] if leg['status'] == 'OPEN'):
+            return
+        index = run['index_symbol']
+        tape, regime, vwap = self.tape_now(index, now), self.regime_now(index), self.ind_raw(index).get('vwap')
+        patterns = self.analysis(run).get('patterns') or []
+        pattern_names = [pattern['pattern'] for pattern in patterns]
+        losing_leg = next(((pattern.get('signals') or {}).get('losing_leg') for pattern in patterns
+                           if pattern['pattern'] == 'GRADUAL_DRIFT'), None)
+        with self.lock:
+            state = self.xs(run)
+            observation = ts(now.replace(second=0, microsecond=0))
+            previous = state.get('dlc_signal_minute')
+            if previous == observation:
+                return
+            consecutive = previous is not None and observation - previous == 60
+            state['dlc_signal_minute'] = observation
+            self.leg_states(run, state, observe_closed=True)
+            spot = view['spot'] if view['spot_status'] == 'LIVE' else None
+            by_id = {leg['id']: leg for leg in view['legs']}
+            for kind, leg in state['legs'].items():
+                if leg['state'] == 'HELD':
+                    quote = by_id.get(leg['leg_id']) or {}
+                    live = spot is not None and quote.get('quote_status') == 'LIVE' and quote.get('ltp') is not None
+                    score, items = leg_threat(kind, leg['strike'], leg['entry'], quote['ltp'], spot, vwap,
+                                              tape.get('last_close'), tape, regime, pattern_names, losing_leg) if live else (None, [])
+                    reads = (leg.get('reads', 0) if consecutive else 0) + 1 if score is not None and score >= SETTINGS['leg_cut_score'] else 0
+                    leg.update(threat=score, threat_items=items, reads=reads, ltp=quote.get('ltp') if live else None,
+                               last_spot=spot if spot is not None else leg.get('last_spot'))
+                elif leg['state'] == 'OUT':
+                    self._track_out(kind, leg, dict(spot=spot))
+                    with self.market.lock:
+                        quote = self.quote(leg.get('token')) or {}
+                    live = spot is not None and quote.get('data_status') == 'LIVE' and quote.get('ltp') is not None
+                    score, items = leg_reversal(kind, leg['strike'], leg.get('cut_spot'), leg.get('extreme'), spot,
+                                                quote['ltp'], leg.get('ltp_high'), tape, regime) if live else (None, [])
+                    closes = (leg.get('closes', 0) if consecutive else 0) + 1 if score is not None and score >= SETTINGS['reentry_score'] else 0
+                    blocked = self.dlc_reentry_block(leg, now, view['totals']['net_pnl_rupees'], live)
+                    leg.update(reversal=score, reversal_items=items, closes=closes, reentry_blocked=blocked)
+            self.save_xs(run['id'])
+
+    def dlc_reentry_block(self, leg, now, net, live):
+        if self.after(SETTINGS['no_risk_after'], now):
+            return 'Past the 14:45 IST entry cutoff'
+        if leg.get('reentries', 0) >= SETTINGS['max_reentries']:
+            return 'Two re-entries already recorded'
+        if leg.get('no_reentry'):
+            return 'Prior sudden-move stop blocked re-entry'
+        if not live or net is None:
+            return 'Waiting for live spot and leg prices'
+        if net <= -SETTINGS['reentry_max_loss_frac'] * DLC_MAX_LOSS:
+            return 'Position has lost ₹7,000 or more'
+        return None
+
+    def leg_states(self, run, st, *, observe_closed=False):
         """Bring per-leg state in line with the legs actually held (cuts and re-entries may come from confirmations)."""
         legs = st.setdefault('legs', {})
         changed = False
@@ -367,6 +480,15 @@ class ExitSupervisor:
                     re = s is not None and s.get('state') == 'OUT'
                     legs[k] = dict(state='HELD', leg_id=l['id'], strike=l['strike'], lots=l['lots'], entry=l['entry_price'],
                                    reentries=(s or {}).get('reentries', 0) + (1 if re else 0), reads=0, token=l['instrument_token'])
+                    changed = True
+            elif observe_closed and (s is None or s.get('state') != 'OUT'):
+                closed = max((l for l in run['legs'] if l['status'] == 'CLOSED' and l['side'] == 'SELL' and l['option_type'] == k
+                              and l.get('exit_at')), key=lambda l: stamp(l['exit_at']), default=None)
+                if closed:
+                    legs[k] = dict(s or {}, state='OUT', leg_id=closed['id'], token=closed['instrument_token'],
+                                   strike=closed['strike'], lots=closed['lots'], entry=closed['entry_price'], closes=0,
+                                   cut_price=closed['exit_price'], ltp_high=closed['exit_price'],
+                                   cut_spot=(s or {}).get('last_spot'), extreme=(s or {}).get('last_spot'))
                     changed = True
             elif s is not None and s.get('state') == 'HELD':
                 closed = next((l for l in run['legs'] if l['id'] == s.get('leg_id')), None)
@@ -437,29 +559,19 @@ class ExitSupervisor:
         rid, st = run['id'], self.xs(run)
         s = st['legs'][kind]
         s['cut_reason'], s['cut_code'], s['no_reentry'] = reason, code, no_reentry or s.get('no_reentry', False)
-        items = [dict(close_leg_id=leg['id'])]
+        items = [dict(close_leg_id=l['id']) for l in run['legs'] if l['status'] == 'OPEN']
         if not hard and mode != 'AUTO':
             s['suggest'] = dict(action='CUT', code=code, reason=reason, at=ts(now))
             if mode == 'AUTO_CONFIRM' and not any(e['kind'] == 'ACTION' and e['status'] == 'PENDING' and e.get('pattern') == 'LEG_CUT' for e in self.events_for(rid)):
                 with self.db.begin() as con:
-                    self.event(con, rid, 'ACTION', dict(pattern='LEG_CUT', urgency='HIGH', title='Cut the losing %s leg' % kind, message=reason, items=items,
-                                                        est_net_cash_rupees=round(-leg['ltp'] * leg['quantity'], 2)), 'PENDING')
+                    self.event(con, rid, 'ACTION', dict(pattern='LEG_CUT', urgency='HIGH', title='Close the Dynamic Cutter position', message=reason, items=items,
+                                                        est_net_cash_rupees=None), 'PENDING')
             self.save_xs(rid)
             return False
-        key = (rid, 'CUT', kind)
-        if not self._due(key, now):
+        if not self._due((rid, 'LEG:' + code), now):
             return False
-        try:
-            self.apply(rid, items, 'LEG:' + code)
-            self._note(rid, 'LEG_CUT', reason, code=code, rule='HARD' if hard else 'AUTO', leg=leg['tradingsymbol'])
-        except Exception:
-            self._failed(key, now)
-            raise
-        run = self.run(rid)
-        if run['status'] == 'OPEN':
-            self.leg_states(run, st)
-        st['legs'][kind].pop('suggest', None)
-        self.save_xs(rid)
+        self.hard_close(run, 'LEG:' + code, now, reason)
+        self._note(rid, 'LEG_CUT', reason, code=code, rule='HARD' if hard else 'AUTO', leg=leg['tradingsymbol'])
         return True
 
     def _track_out(self, k, s, v):
@@ -473,7 +585,7 @@ class ExitSupervisor:
             s['extreme'] = spot
         with self.market.lock:
             q = self.quote(s.get('token')) if s.get('token') else None
-        if q and q.get('ltp'):
+        if q and q.get('data_status') == 'LIVE' and q.get('ltp'):
             s['ltp'] = q['ltp']
             s['ltp_high'] = max(s.get('ltp_high') or 0, q['ltp'])
 
@@ -532,7 +644,7 @@ class ExitSupervisor:
     # ------------------------------------------------------------ minute lane
     def exit_minute(self, run, now, analysis=None):
         """Risk score, profit target, half booking and the danger exit. Called once a minute after supervise()."""
-        if run['status'] != 'OPEN' or not self.session_open(now) or self.after(SETTINGS['square_off'], now):
+        if run['status'] != 'OPEN' or run['strategy'] == DLC or not self.session_open(now) or self.after(SETTINGS['square_off'], now):
             return
         st = self.xs(run)
         v = self.view(run)
@@ -587,17 +699,13 @@ class ExitSupervisor:
         settle_score(st, score, ts(now))
         st['score_items'], st['score_at'] = items, ts(now)
         share, gb = curves(run['strategy'], st['score_eff'])
-        is_dlc = run['strategy'] == 'DYNAMIC_LEG_CUTTING'
-        if is_dlc:
-            gb = max(gb, SETTINGS['dlc_giveback_min'])
         st['target_share'], st['giveback'] = round(share, 3), round(gb, 3)
         st['target'] = round(share * st['e0'], 2) if st.get('e0') else None
         self.save_xs(run['id'])
         self._log_decision(run['id'], now, st, net)
         if net is None:
             return
-        buf_min = SETTINGS['dlc_floor_buffer_min'] if is_dlc else SETTINGS['floor_buffer_min']
-        buffer = max(buf_min, SETTINGS['floor_buffer_mult'] * (t['est_exit_charges_rupees'] or 0))
+        buffer = max(SETTINGS['floor_buffer_min'], SETTINGS['floor_buffer_mult'] * (t['est_exit_charges_rupees'] or 0))
         if st['target'] and net >= st['target']:
             self.soft_exit(run, v, now, 'TARGET', 'Profit target reached: net ₹%.0f vs target ₹%.0f (%.0f%% of achievable ₹%.0f, score %d)' %
                            (net, st['target'], 100 * share, st['e0'], st['score_eff']))
@@ -637,17 +745,27 @@ class ExitSupervisor:
 
     # ------------------------------------------------------------ views
     def exit_view(self, run):
+        dynamic = run['strategy'] == DLC
         st = self.xstate.get(run['id']) or run['config'].get('exit') or {}
+        trail_state = (st.get('dlc_trail') or {}) if dynamic else st
+        signal_at = st.get('dlc_signal_minute')
+        leg_state = st.get('legs') if not dynamic or signal_at is not None else None
+        flattening = dynamic and run['status'] == 'OPEN' and bool(run['config'].get('dlc_flatten_source') or dlc_unpaired_short(
+            (leg, leg['quantity']) for leg in run['legs'] if leg['status'] == 'OPEN'))
         legs = {}
-        for k, s in (st.get('legs') or {}).items():
+        for k, s in (leg_state or {}).items():
             legs[k] = {x: s.get(x) for x in ('state', 'strike', 'lots', 'entry', 'threat', 'threat_items', 'reads', 'reversal', 'reversal_items', 'closes',
                                              'reentries', 'cut_reason', 'cut_price', 'ltp', 'reentry_blocked', 'suggest', 'no_reentry')}
-        info = self.info_for(run) if run['status'] == 'OPEN' else {}
-        stop_pct = SETTINGS['leg_stop_pct_0dte'] if info.get('trading_dte') == 0 else SETTINGS['leg_stop_pct']
         return dict(score=st.get('score_eff'), score_raw=st.get('score_raw'), items=st.get('score_items') or [], target=st.get('target'),
-                    target_share=st.get('target_share'), giveback=st.get('giveback'), achievable=st.get('e0'), achievable_basis=st.get('e0_basis'),
-                    peak=st.get('peak'), floor=st.get('floor'), half_done=bool(st.get('half_done')), legs=legs,
-                    leg_stop_pct=stop_pct if run['strategy'] == 'DYNAMIC_LEG_CUTTING' else None,
+                    target_share=st.get('target_share'), giveback=SETTINGS['dlc_giveback_min'] if dynamic else st.get('giveback'),
+                    achievable=st.get('e0'), achievable_basis=st.get('e0_basis'),
+                    peak=trail_state.get('peak'), floor=trail_state.get('floor'), half_done=bool(st.get('half_done')), legs=legs,
+                    leg_stop_pct=None, stop_loss_rupees=DLC_MAX_LOSS if dynamic else None,
+                    leg_advisory=dict(as_of=datetime.fromtimestamp(signal_at, IST).isoformat() if signal_at is not None else None,
+                                      cut_score=SETTINGS['leg_cut_score'], cut_checks=SETTINGS['leg_cut_reads'],
+                                      reentry_score=SETTINGS['reentry_score'], reentry_checks=SETTINGS['reentry_closes'],
+                                      flattening=flattening, min_profit=SETTINGS['dlc_floor_buffer_min'],
+                                      charge_multiple=SETTINGS['floor_buffer_mult']) if dynamic else None,
                     times=dict(no_risk_after='14:45', square_off='15:15', flat_by='15:20'))
 
     def leg_suggestions(self, run):
@@ -659,9 +777,9 @@ class ExitSupervisor:
             if not sg:
                 continue
             if sg['action'] == 'CUT' and s.get('state') == 'HELD':
-                out.append(dict(source='LEG_CUT', kind='PATTERN', urgency='HIGH', title='Cut the losing %s leg' % k, reason=sg['reason'],
-                                risk='Books the loss on this leg; the other leg stays open.', items=[dict(close_leg_id=s['leg_id'], action='BUY', option_type=k,
-                                                                                                       strike=s['strike'], lots=s['lots'])]))
+                out.append(dict(source='LEG_CUT', kind='PATTERN', urgency='HIGH', title='Close the Dynamic Cutter position', reason=sg['reason'],
+                                risk='Closes the entire position.', items=[dict(close_leg_id=l['id'], action='BUY' if l['side'] == 'SELL' else 'SELL',
+                                    option_type=l['option_type'], strike=l['strike'], lots=l['lots']) for l in run['legs'] if l['status'] == 'OPEN']))
             if sg['action'] == 'REENTER' and s.get('state') == 'OUT' and not s.get('reentry_blocked'):
                 out.append(dict(source='LEG_REENTRY', kind='PATTERN', urgency='MEDIUM', title='Take back the %s leg' % k, reason=sg['reason'],
                                 risk='Adds the short leg back; a fresh fixed stop applies.', items=[dict(action='SELL', option_type=k, strike=s['strike'], lots=s['lots'])]))

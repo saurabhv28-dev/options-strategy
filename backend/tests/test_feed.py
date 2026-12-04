@@ -3,8 +3,11 @@ import csv
 import io
 from datetime import datetime, timedelta, timezone
 import pytest
+import sqlalchemy as sa
 from fastapi.testclient import TestClient
+from backend.db import migrate
 from backend.feed_recorder import FeedRecorder
+from backend.feed_storage import feed_ticks
 from backend.main import create_app
 from backend.tests.test_foundation import db
 from backend.tests.test_premiums import make_market, tick_all, token_for
@@ -87,6 +90,67 @@ def test_restart_rewrite_is_ignored_not_fatal(feed):
     rec2.on_tick(tok, dict(ltp=25601.0, exchange_ts=(T0).isoformat(), received_at=T0.isoformat()))
     rec2.cycle()                # same (minute, token) already stored: skipped, no exception
     assert rec2.error_code is None and len(rec.sessions()) == 1
+
+
+def test_tick_archive_preserves_duplicate_and_late_packets_and_retries(tmp_path, monkeypatch):
+    bind = sa.create_engine('sqlite:///' + (tmp_path / 'ticks.sqlite').as_posix())
+    migrate(bind)
+    m = make_market()
+    app = create_app(bind, m)
+    rec, c = app.state.feed, TestClient(app)
+    token = m.spots['NIFTY']
+    packet = dict(instrument_token=token, last_price=25601.0, exchange_timestamp=T0, last_trade_time=T0,
+                  depth={'buy': [{'price': 25600.5, 'quantity': 65, 'orders': 2}]})
+    m.ingest([packet, dict(packet)], stream=True)
+    at(m, 61)
+    m.ingest([dict(packet, exchange_timestamp=T0 - timedelta(seconds=1), last_price=25600.0)], stream=True)
+    m.ingest([dict(packet, exchange_timestamp=m.clock(), last_price=25602.0)])
+    assert m.ticks_rejected_old == 1
+
+    def unavailable():
+        raise sa.exc.OperationalError('insert', {}, RuntimeError('unavailable'))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(rec.db, 'begin', unavailable)
+        rec.flush_ticks()
+    status = rec.status()['tick_archive']
+    assert status['pending_ticks'] == 3 and status['error_code'] == 'TICK_STORAGE_UNAVAILABLE'
+
+    rec.flush_ticks()
+    rec.flush_ticks()
+    status = c.get('/api/v1/feed/status').json()['tick_archive']
+    assert status['ticks_written'] == 3 and status['pending_ticks'] == 0 and status['error_code'] is None
+    with rec.db.connect() as con:
+        assert con.scalar(sa.select(sa.func.count()).select_from(feed_ticks)) == 3
+
+    url = f'/api/v1/feed/ticks?session=2026-11-23&instrument_token={token}&limit=2'
+    first = c.get(url).json()
+    assert [r['packet']['last_price'] for r in first['rows']] == [25601.0, 25601.0]
+    row = first['rows'][0]
+    assert row['packet']['depth'] == packet['depth'] and row['packet']['last_trade_time'] == T0.isoformat()
+    assert row['received_at'] == row['exchange_ts'] == T0.isoformat() and row['kind'] == 'INDEX'
+    second = c.get(url + f"&after_id={first['next_after_id']}").json()
+    assert second['count'] == 1 and second['next_after_id'] is None
+    assert second['rows'][0]['packet']['last_price'] == 25600.0
+    assert second['rows'][0]['received_at'] == m.clock().isoformat()
+
+
+def test_tick_archive_uses_receipt_session_when_kite_sends_zero_exchange_time(tmp_path):
+    bind = sa.create_engine('sqlite:///' + (tmp_path / 'ticks.sqlite').as_posix())
+    migrate(bind)
+    market = make_market(T0)
+    recorder = FeedRecorder(market, bind, {}).attach()
+    token = token_for(market, 'NIFTY', '2026-12-01', 25600.0, 'CE')
+    epoch = datetime.fromtimestamp(0, UTC)
+    market.ingest([dict(instrument_token=token, last_price=200, exchange_timestamp=epoch)], stream=True)
+    recorder.flush_ticks()
+
+    rows, _ = recorder.query_ticks(T0.date())
+    assert len(rows) == 1
+    assert rows[0]['kind'] == 'CE' and rows[0]['exchange_ts'] is None
+    assert rows[0]['received_at'] == T0.isoformat()
+    assert rows[0]['packet']['exchange_timestamp'] == epoch.isoformat()
+    assert recorder.query_ticks(epoch.date()) == ([], False)
 
 
 def test_execution_export_replays_runs_with_events_and_marks(feed):

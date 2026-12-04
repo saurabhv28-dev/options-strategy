@@ -1,5 +1,7 @@
 # NIFTY ATM EOD pilot
 
+For a fresh Windows checkout, follow the [Options Desk intern setup guide](docs/INTERN_SETUP.md).
+
 The M0–M1 React/FastAPI/PostgreSQL application is now available alongside the unchanged pipeline. Run `docker compose up --build -d`, then open [Options Intelligence](http://localhost:5173). See [application setup, architecture and validation](docs/FOUNDATION.md).
 
 M4 Market Regime Intelligence assesses direction (bullish/sideways/bearish evidence scores, not probabilities) and volatility (level and trend) for NIFTY and BANK NIFTY over the next 2–4 trading hours, the next session and the next 3–5 sessions, with every input explained and every assessment stored for later comparison with actual outcomes, at [Market Regimes](http://localhost:5173/regimes). See [M4 design and operation](docs/MARKET_REGIMES.md) and [M4 validation](reports/m4/M4_VALIDATION.md).

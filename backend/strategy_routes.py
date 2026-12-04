@@ -1,22 +1,28 @@
 """M6 Strategy Lab and Execution & P&L API (Paper by default, Real through Kite once switched on the dashboard).
 
 Mutations need the same-origin header and a Kite browser session."""
+from datetime import date
 from typing import Literal
 from fastapi import HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from backend.charges import schedule
 from backend.execution_service import ExecutionError, ADJUST_MODES, STRADDLE_TYPES
+from backend.exit_supervisor import DLC, DLC_MAX_LOSS
+from backend.pbs_entry import PBS, expiry_closing_history
+from backend.pbs_engine import pbs_view
 from backend.live_broker import inr
 from backend.market_calendar import IST
 from backend.market_data import iso
 from backend.straddle_engine import PATTERNS, detect_patterns
 from backend.strategy_engine import ENGINE_VERSION, STRATEGIES, SCORABLE, DEFAULTS, WEIGHTS, MIN_WEIGHT_SHARE, condor_check, fill_price, leg_plan, preview, score_strategy
+from backend.theta_stall import theta_stall as compute_theta_stall
 from backend.exit_engine import SETTINGS as EXIT_SETTINGS
 
 Index = Literal['NIFTY', 'BANKNIFTY']
-Strategy = Literal['PLAIN_STRADDLE', 'IRON_CONDOR', 'DYNAMIC_LEG_CUTTING', 'POINT_TRACKER', 'PROGRESSIVE_BOUNDARY_STRADDLE']
+Strategy = Literal['PLAIN_STRADDLE', 'IRON_CONDOR', 'DYNAMIC_LEG_CUTTING', 'PROGRESSIVE_BOUNDARY_STRADDLE', 'DOUBLE_DIAGONAL']
 Mode = Literal['MANUAL', 'AUTO_CONFIRM', 'AUTO']
+PbsRisk = Literal['UNASSESSED', 'NONE', 'LOW', 'MEDIUM', 'HIGH']
 
 
 class ExecuteBody(BaseModel):
@@ -35,6 +41,7 @@ class ExecuteBody(BaseModel):
     buy_ce: float | None = Field(None, gt=0)
     sell_pe: float | None = Field(None, gt=0)
     buy_pe: float | None = Field(None, gt=0)
+    pbs_approval: str | None = Field(None, max_length=64)
 
 
 class Item(BaseModel):
@@ -56,7 +63,7 @@ class CloseLegsBody(BaseModel):
 
 
 class SettingsBody(BaseModel):
-    mode: Literal['PAPER', 'LIVE'] | None = None
+    mode: Literal['PAPER', 'LIVE', 'REPLAY'] | None = None
     confirm: str | None = Field(None, max_length=20)
     daily_loss_limit: float | None = Field(None, gt=0, le=10_000_000)
     max_open_runs: int | None = Field(None, ge=1, le=20)
@@ -80,6 +87,12 @@ def mount_strategy(app, market, premium, regime, indicators, execution):
 
     def fail(exc):
         return JSONResponse(status_code=exc.status, content={'schema_version': '1.0', 'error': {'code': exc.code, 'message': exc.code, 'detail': exc.detail}})
+
+    def theta_stall_data(index):
+        try:
+            return compute_theta_stall(premium, market, index)
+        except Exception:
+            return None
 
     def premium_rank(index):
         """Current rolling-ATM straddle percentile rank against validated EOD history (1Y, then 5Y)."""
@@ -161,9 +174,10 @@ def mount_strategy(app, market, premium, regime, indicators, execution):
         intraday, nxt = regime_latest(index, 'INTRADAY_2_4H'), regime_latest(index, 'NEXT_SESSION')
         patterns = market_patterns(index)
         stats = execution.stats() if execution.db is not None else {}
+        stall = theta_stall_data(index)
         ctx = dict(vix=vix['value'] if vix['data_status'] in ('LIVE', 'DELAYED', 'MARKET_CLOSED') else None, intraday=intraday, patterns=patterns,
                    premium_rank=rank if chosen and front and chosen['expiry'] == front['expiry'] else None,
-                   dte=chosen.get('trading_dte') if chosen else None, stats=stats)
+                   dte=chosen.get('trading_dte') if chosen else None, stats=stats, theta_stall=stall)
         params = DEFAULTS[index]
         account = execution.paper_account() if execution.db is not None and execution.mode == 'PAPER' else None
         available = account['available_rupees'] if account else None
@@ -172,8 +186,9 @@ def mount_strategy(app, market, premium, regime, indicators, execution):
             if key in SCORABLE:
                 s = score_strategy(key, ctx)
             else:
-                s = dict(key=key, **STRATEGIES[key], score=None, label=None, weight_used=None, weight_share=0, factors=[])
-            s['preview'] = build_preview(key, index, chosen['expiry'], lots, params, 5000 if key == 'DYNAMIC_LEG_CUTTING' else None, available) if chosen else dict(status='NO_EXPIRY', legs=[])
+                s = dict(key=key, **STRATEGIES[key], score=None, label=None, status='NOT_SCORED', factors=[], missing=[], note='This strategy does not use fit scoring.',
+                         weight_used=0, weight_share=0)
+            s['preview'] = build_preview(key, index, chosen['expiry'], lots, params, DLC_MAX_LOSS if key == DLC else None, available) if chosen else dict(status='NO_EXPIRY', legs=[])
             s['stats'] = stats.get(key)
             strategies.append(s)
         blockers = execution.blockers()
@@ -186,6 +201,7 @@ def mount_strategy(app, market, premium, regime, indicators, execution):
                     expiries=[dict(expiry=e['expiry'], trading_dte=e.get('trading_dte'), expiry_family=e.get('expiry_family'), roles=e['roles']) for e in tracked],
                     expiry=chosen['expiry'] if chosen else None, trading_dte=chosen.get('trading_dte') if chosen else None,
                     lots=lots, defaults=params, strategies=strategies, indicators=indicators.panel(index),
+                    theta_stall=dict(verdict=stall.get('verdict'), count=stall.get('count'), total=stall.get('total')) if stall and stall.get('status') == 'OK' else None,
                     execution=dict(mode=execution.mode, live_orders='ENABLED_ON_SERVER' if execution.broker.enabled else 'DISABLED_ON_SERVER',
                                    can_execute=not blockers, blockers=blockers, day=day, paper_account=account, limits=execution.limits()),
                     method=dict(weights=WEIGHTS, min_weight_share=MIN_WEIGHT_SHARE, patterns=list(PATTERNS),
@@ -195,13 +211,29 @@ def mount_strategy(app, market, premium, regime, indicators, execution):
                                 charges='Zerodha F&O charges (brokerage, STT, exchange, SEBI, stamp, GST) on every Paper and Real fill.',
                                 score_note='Fit scores are weighted rules, not probabilities of profit, and are not calibrated.'))
 
+    @app.post('/api/v1/strategy-lab/pbs-entry')
+    def pbs_entry(request: Request, index: Index = 'NIFTY', expiry: date = Query(...),
+                  lots: int = Query(1, ge=1, le=50), global_risk: PbsRisk = 'UNASSESSED',
+                  max_loss: float | None = Query(None, gt=0, le=10_000_000),
+                  gap_override: bool = False, entry_override: bool = False):
+        guard(request)
+        with execution.lock:
+            return execution.pbs_entry.issue(index, expiry.isoformat(), lots, global_risk, max_loss,
+                                             gap_override=gap_override, entry_override=entry_override)
+
+    @app.get('/api/v1/strategy-lab/pbs-expiry-history')
+    def pbs_expiry_history(family: Literal['weekly', 'monthly']):
+        snapshot = premium.history.current()
+        if snapshot is None:
+            return dict(as_of=None, source='NSE_EXPIRY_DAY_CONTROLS', reconciled=False,
+                        reason='EXPIRY_HISTORY_UNAVAILABLE', observations=[])
+        return expiry_closing_history(snapshot.as_of, family)
+
     @app.post('/api/v1/strategy-lab/execute')
     def execute(body: ExecuteBody, request: Request):
         guard(request)
-        if body.strategy not in ('DYNAMIC_LEG_CUTTING', 'POINT_TRACKER') and body.adjust_mode != 'MANUAL':
-            return fail(ExecutionError('AUTO_ONLY_FOR_DYNAMIC_LEG_CUTTING', 422))
-        if body.strategy == 'PROGRESSIVE_BOUNDARY_STRADDLE' and body.adjust_mode != 'MANUAL':
-            return fail(ExecutionError('PBS_MANUAL_ONLY', 422))
+        if body.strategy != 'DYNAMIC_LEG_CUTTING' and body.adjust_mode != 'MANUAL':
+            return fail(ExecutionError('PBS_MANUAL_ONLY' if body.strategy == PBS else 'AUTO_ONLY_FOR_DYNAMIC_LEG_CUTTING', 422))
         score = next((s for s in lab(body.index, body.expiry, body.lots)['strategies'] if s['key'] == body.strategy), None)
         config = dict(adjust_mode=body.adjust_mode, max_loss=body.max_loss, max_adjustments=body.max_adjustments, cooldown_minutes=body.cooldown_minutes,
                       patterns=[p for p in (body.patterns if body.patterns is not None else PATTERNS) if p in PATTERNS],
@@ -211,7 +243,8 @@ def mount_strategy(app, market, premium, regime, indicators, execution):
             config['strikes'] = chosen
         try:
             run = execution.execute(body.strategy, body.index, body.expiry, body.lots, config,
-                                    dict(score=score['score'], label=score['label'], factors=score['factors']) if score else None)
+                                    dict(score=score['score'], label=score['label'], factors=score['factors']) if score else None,
+                                    pbs_approval=body.pbs_approval)
         except ExecutionError as exc:
             return fail(exc)
         return execution.view(run)
@@ -233,6 +266,8 @@ def mount_strategy(app, market, premium, regime, indicators, execution):
             return dict(status='EXECUTION_STORAGE_UNAVAILABLE', items=[])
         out = []
         for r in execution.load_runs('OPEN', mode=None):
+            if r['strategy'] == DLC:
+                continue
             e = execution.pending_confirm(r['id'])
             if e:
                 v = execution.view(r)
@@ -256,22 +291,22 @@ def mount_strategy(app, market, premium, regime, indicators, execution):
         except ExecutionError as exc:
             return fail(exc)
         analysis = execution.analysis(run)
+        view = execution.view(run)
         pbs_data = None
-        if run['strategy'] == 'PROGRESSIVE_BOUNDARY_STRADDLE':
-            pbs_state = (run.get('config') or {}).get('pbs_state')
+        if run['strategy'] == PBS and run['status'] == 'OPEN':
+            config = run.get('config') or {}
+            pbs_state = config.get('pbs_state') or config.get('pbs')
             if pbs_state:
-                v = execution.view(run)
-                spot = v.get('spot')
-                qty = min((l['quantity'] for l in v['legs'] if l['status'] == 'OPEN'), default=1) or 1
-                net_pts = (v['totals']['pnl_rupees'] or 0) / qty if spot else 0
-                from backend.pbs_engine import pbs_view
-                pbs_data = pbs_view(pbs_state, spot or pbs_state['entry_spot'], net_pts)
-        return dict(execution.view(run), analysis=analysis, suggestions=execution.suggestions_for(run, analysis), exit=execution.exit_view(run),
+                spot = view['spot'] or pbs_state['entry_spot']
+                qty = min((leg['quantity'] for leg in view['legs'] if leg['status'] == 'OPEN'), default=1) or 1
+                pnl_points = (view['totals']['pnl_rupees'] or 0) / qty
+                pbs_data = pbs_view(pbs_state, spot, pnl_points)
+        return dict(view, analysis=analysis, suggestions=execution.suggestions_for(run, analysis), exit=execution.exit_view(run),
                     broker_activity=execution.broker_orders_for(run_id) if run['mode'] == 'LIVE' else [],
                     events=execution.events_for(run_id), adjustable=run['strategy'] in STRADDLE_TYPES or run['strategy'] == 'DOUBLE_DIAGONAL',
                     diagonal=execution.dd_view(run) if run['strategy'] == 'DOUBLE_DIAGONAL' else None,
                     pbs=pbs_data,
-                    auto_supported=run['strategy'] in ('DYNAMIC_LEG_CUTTING', 'POINT_TRACKER'), adjust_modes=list(ADJUST_MODES))
+                    auto_supported=False, adjust_modes=list(ADJUST_MODES))
 
     @app.get('/api/v1/execution/summary')
     def summary(index: Index = 'NIFTY') -> dict:
@@ -357,11 +392,13 @@ def mount_strategy(app, market, premium, regime, indicators, execution):
         else:
             a = execution.paper_account() if execution.db is not None else dict(status='EXECUTION_STORAGE_UNAVAILABLE')
             funds = dict(book='PAPER', label='PAPER FUNDS', status=a.get('status'), available_rupees=a.get('available_rupees'), equity_rupees=a.get('equity_rupees'))
+        open_runs = execution.load_runs('OPEN', limit=None) if execution.db is not None else []
         return dict(server_time=iso(now), indices=idx, vix=dict(value=vix['value'], change_pct=vix['change_pct'], data_status=vix['data_status']),
                     kite=dict(configured=market.settings.configured, authenticated=bool(market.authenticated), stream_status=market.stream_status,
                               error_code=market.error_code),
                     market=dict(open=bool(opened), session_type=session_type), mode=execution.mode, funds=funds,
-                    open_live_runs=sum(1 for r in execution.load_runs('OPEN', mode='LIVE')) if execution.db is not None else 0)
+                    open_live_runs=sum(r['mode'] == 'LIVE' for r in open_runs),
+                    square_off_pending=sum(execution.square_off_due(r, now) for r in open_runs))
 
     @app.get('/api/v1/session/checks')
     def session_checks(refresh: bool = False) -> dict:

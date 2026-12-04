@@ -19,7 +19,7 @@ def stamp(value):
 def iso(value): return value.isoformat() if value else None
 
 class MarketService:
-    def __init__(self, db=None, settings=None, adapter=None, calendar=None, clock=utcnow):
+    def __init__(self, db=None, settings=None, adapter=None, calendar=None, clock=utcnow, *, include_selected_options=True):
         self.db, self.settings = db, settings or Settings()
         self.adapter = adapter or KiteAdapter(self.settings)
         self.calendar, self.clock = calendar or Calendar(), clock
@@ -41,6 +41,7 @@ class MarketService:
         self.sequence = 0
         self.epoch = str(uuid4())
         self.stop_event = threading.Event()
+        self.include_selected_options = include_selected_options
         self.worker = None
         self.last_snapshot_minute = None
         self.last_reconcile = 0
@@ -59,8 +60,9 @@ class MarketService:
         self.ticks_rejected_old = 0
         # Read-only analytics (M3) reuse this collector: extra subscriptions plus a per-loop cycle.
         self.extensions = {}
-        # Per-tick listeners (M7 feed recorder). Called with self.lock held; they must be cheap and never raise.
+        # Listeners run with self.lock held and must do no I/O.
         self.tick_hooks = []
+        self.stream_tick_hooks = []
 
     def event(self, code):
         record = {'at':iso(self.clock()),'code':code}
@@ -194,12 +196,16 @@ class MarketService:
             if expiry not in [e['expiry'] for e in self.expiries(index)]: raise ValueError('EXPIRY_NOT_LISTED')
             self.selected[index], self.radii[index] = expiry, radius
 
-    def window(self,index,expiry,radius):
-        spot = self.quotes.get(self.spots.get(index),{}).get('ltp')
+    def option_pairs(self, index, expiry):
         rows={}
         for token,r in self.contracts.items():
             if r.get('name')==index and r.get('expiry')==expiry:
                 rows.setdefault(float(r['strike']),{})[r['instrument_type']]=token
+        return rows
+
+    def window(self,index,expiry,radius):
+        spot = self.quotes.get(self.spots.get(index),{}).get('ltp')
+        rows = self.option_pairs(index, expiry)
         if not spot or not rows: return None,[]
         strikes=sorted(rows)
         atm=min(strikes,key=lambda s:(abs(s-spot),s)) # exact tie -> lower listed strike
@@ -215,8 +221,11 @@ class MarketService:
                 self.ticks_received+=len(ticks)
             for tick in ticks:
                 token=tick.get('instrument_token')
-                if token not in self.contracts or tick.get('last_price') is None: continue
                 ts=stamp(tick.get('exchange_timestamp') or tick.get('timestamp'))
+                if stream:
+                    for hook in self.stream_tick_hooks:
+                        hook(token, tick, now, ts)
+                if token not in self.contracts or tick.get('last_price') is None: continue
                 previous=self.quotes.get(token)
                 if previous and previous['exchange_ts'] and (ts is None or ts<stamp(previous['exchange_ts'])):
                     if stream: self.ticks_rejected_old+=1
@@ -383,9 +392,10 @@ class MarketService:
     def reconcile(self):
         with self.lock:
             desired=set(self.spots.values())|({self.vix_token} if self.vix_token else set())
-            for i in INDICES:
-                _,window=self.window(i,self.selected[i],self.radii[i])
-                desired.update(t for _,pair in window for t in pair.values())
+            if self.include_selected_options:
+                for i in INDICES:
+                    _,window=self.window(i,self.selected[i],self.radii[i])
+                    desired.update(t for _,pair in window for t in pair.values())
             for extension in list(self.extensions.values()):
                 desired.update(t for t in extension.desired_tokens() if t in self.contracts)
             if not self.ticker or self.stream_status!='CONNECTED': return

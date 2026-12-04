@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Straddle Cockpit – Prototype v2</title>
+<style>
+/* ---- DESIGN TOKENS (from desk.css dark theme) ---- */
+:root {
+  --bg: #0A0D12; --bar: #0D1117; --surface: #10151C; --surface-2: #161C24; --inset: #0C1116;
+  --border: #1E2630; --line: #161C24; --control: #2A3440;
+  --text: #E6EAF0; --muted: #8F9BAB; --accent: #3DD6B5; --accent-ink: #04130F;
+  --link: #5FE0C4; --up: #3FCF8E; --dn: #F2707A; --warn: #E8C26A;
+  --real: #E5484D; --selected: #131B22; --seg-on: #222C38; --subtle: #161C24;
+  --chip: #161C24; --chip-border: #222C38;
+  color-scheme: dark;
+  --replay: #8b5cf6;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); font-family: Inter, system-ui, -apple-system, sans-serif; font-size: 13px; color: var(--text); min-height: 100vh; }
+.num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.up { color: var(--up); } .dn { color: var(--dn); } .muted { color: var(--muted); } .warn-t { color: var(--warn); }
+.lbl { font-size: 11px; color: var(--muted); font-weight: 500; }
+a { color: var(--link); }
+
+/* ---- BUTTONS & CONTROLS ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--control); background: var(--surface-2); color: var(--text); font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.danger { border-color: color-mix(in srgb, var(--dn) 55%, transparent); color: var(--dn); background: transparent; }
+.btn.real { background: var(--real); border-color: var(--real); color: #fff; }
+.btn.sm { min-height: 30px; padding: 0 10px; font-size: 12px; }
+.btn.wide { width: 100%; min-height: 44px; font-size: 14px; }
+.seg { display: inline-flex; border: 1px solid var(--control); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.seg button { background: transparent; border: 0; border-radius: 0; color: var(--muted); padding: 0 12px; min-height: 30px; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; }
+.seg button.on { background: var(--seg-on); color: var(--text); }
+.seg button.on.real { background: var(--real); color: #fff; }
+.seg button.on.replay { background: var(--replay); color: #fff; }
+select, input { background: var(--inset); border: 1px solid var(--control); border-radius: 6px; color: var(--text); font: 500 13px Inter, system-ui, sans-serif; min-height: 34px; padding: 0 10px; }
+input.num { font-family: 'JetBrains Mono', monospace; }
+.tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; letter-spacing: .4px; background: var(--seg-on); color: var(--muted); white-space: nowrap; }
+.tag.s { background: color-mix(in srgb, var(--dn) 14%, transparent); color: var(--dn); }
+.tag.b { background: color-mix(in srgb, var(--up) 14%, transparent); color: var(--up); }
+.tag.real { background: var(--real); color: #fff; }
+.tag.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.tag.replay { background: color-mix(in srgb, var(--replay) 18%, transparent); color: var(--replay); }
+
+/* ---- LAYOUT ---- */
+.page { max-width: 1400px; margin: 0 auto; padding: 12px 20px 40px; display: flex; flex-direction: column; gap: 10px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.panel.realb { border-color: color-mix(in srgb, var(--real) 60%, var(--border)); }
+.panel.replayb { border-color: color-mix(in srgb, var(--replay) 40%, var(--border)); }
+.panel.warnb { border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
+.ph { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.ph h2 { font-size: 13px; margin: 0; font-weight: 600; }
+.foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+.foot .note { margin-right: auto; font-size: 12px; color: var(--muted); }
+
+/* ---- TOP BAR ---- */
+.top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 0 20px; border-bottom: 1px solid var(--border); background: var(--bar); position: sticky; top: 0; z-index: 20; }
+.top.real-mode { box-shadow: inset 0 3px var(--real); }
+.top.replay-mode { box-shadow: inset 0 3px var(--replay); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+.brand .logo { width: 28px; height: 28px; border-radius: 6px; background: #1D4A41; color: #9CF0DD; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.brand strong { font-size: 14px; letter-spacing: .2px; }
+.top .right { display: flex; gap: 16px; align-items: center; margin-left: auto; flex-wrap: wrap; padding: 8px 0; }
+.kv { display: flex; flex-direction: column; }
+.kv > span:last-child { font-weight: 600; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: inline-block; }
+.dot.ok { background: var(--up); } .dot.bad { background: var(--dn); }
+
+/* ---- CONTEXT STRIP ---- */
+.strip { display: flex; flex-wrap: wrap; align-items: stretch; }
+.strip > .chip { display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; border-right: 1px solid var(--border); min-width: 0; justify-content: center; }
+.strip > :last-child { border-right: 0; }
+.strip .chip.grow { flex: 1; }
+.strip select, .strip input { min-height: 30px; padding: 0 8px; font-size: 12px; }
+
+/* ---- 2-MIN DELTA CHIP (prominent) ---- */
+.delta-chip { background: var(--inset); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.delta-chip .delta-hero { display: flex; flex-direction: column; gap: 2px; }
+.delta-chip .delta-hero .delta-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+.delta-chip .delta-hero .delta-val { font-size: 18px; font-weight: 700; }
+.delta-chip .delta-breakdown { display: flex; gap: 16px; flex-wrap: wrap; }
+.delta-chip .delta-breakdown .delta-item { display: flex; flex-direction: column; gap: 2px; }
+.delta-chip .delta-breakdown .delta-item span:first-child { font-size: 10px; color: var(--muted); }
+.delta-chip .delta-breakdown .delta-item span:last-child { font-size: 13px; font-weight: 600; }
+.delta-chip .delta-spark { display: flex; align-items: flex-end; gap: 2px; height: 24px; margin-left: auto; }
+.delta-chip .delta-spark i { width: 4px; border-radius: 2px 2px 0 0; min-height: 2px; }
+
+/* ---- RESEARCH CARDS ---- */
+.research { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.research-head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; flex-wrap: wrap; }
+.research-head h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.research-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--border); }
+@media (max-width: 900px) { .research-grid { grid-template-columns: minmax(0, 1fr); } }
+.rcard { border-radius: 0; border: 0; border-right: 1px solid var(--border); padding: 14px 16px; display: flex; flex-direction: column; gap: 5px; background: var(--surface); }
+.rcard:last-child { border-right: 0; }
+.rcard-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.rcard-head span:first-child { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+.rcard-metric { font-size: 20px; font-weight: 700; }
+.rcard-val { font-size: 13px; font-weight: 600; }
+.rcard-detail { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.rcard-spark { height: 32px; display: flex; align-items: flex-end; gap: 2px; margin-top: 4px; }
+.rcard-spark i { flex: 1; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--accent) 30%, var(--subtle)); min-height: 2px; }
+.rcard-spark i.now { background: var(--warn); }
+
+/* ---- STRATEGY SELECTOR ---- */
+.strats { overflow: hidden; }
+.strat-bar { display: flex; flex-wrap: wrap; gap: 0; border-top: 1px solid var(--border); }
+.strat-btn { flex: 1 1 160px; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; background: transparent; border: 0; border-right: 1px solid var(--border); border-bottom: 2px solid transparent; color: var(--text); cursor: pointer; text-align: left; font: inherit; }
+.strat-btn:last-of-type { border-right: 0; }
+.strat-btn:hover { background: var(--surface-2); }
+.strat-btn.on { background: var(--selected); border-bottom-color: var(--accent); }
+.strat-btn b { display: block; font-weight: 600; font-size: 13px; }
+.strat-btn small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.strat-icon { width: 28px; height: 28px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; font-size: 14px; flex-shrink: 0; }
+.build-btn { flex: 0 0 auto; margin: 8px 12px 8px auto; align-self: center; }
+
+/* ---- POSITION (ACTION ZONE) ---- */
+.pos-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 16px; flex-wrap: wrap; }
+.pos-right { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; flex-shrink: 0; }
+.net-box { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.t th { font-size: 11px; font-weight: 600; color: var(--muted); text-align: right; padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.t td { padding: 10px 14px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.t th:first-child, table.t td:first-child, table.t th.l, table.t td.l { text-align: left; }
+table.t tr.closed td { color: var(--muted); }
+table.t tfoot td { font-weight: 600; border-bottom: 0; }
+.tscroll { overflow-x: auto; }
+
+/* ---- SIDE-BY-SIDE PANELS ---- */
+.panels-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+@media (max-width: 900px) { .panels-row { grid-template-columns: minmax(0, 1fr); } }
+.health-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.health-metric { padding: 12px 14px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; }
+.health-metric:last-child { border-right: 0; }
+.health-notes { padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+.insight { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--muted); }
+.insight-icon { width: 18px; height: 18px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 10px; font-weight: 700; flex-shrink: 0; color: var(--muted); }
+.insight-icon.green { background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--up); }
+.insight-icon.red { background: color-mix(in srgb, var(--dn) 16%, transparent); color: var(--dn); }
+
+/* ---- EXIT PLAN ---- */
+.xp { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.xp-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.xp-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.xp-items .c { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--surface-2); color: var(--muted); }
+.xp-items .c b { color: var(--text); margin-left: 3px; }
+.bar2 { height: 6px; background: var(--subtle); border-radius: 3px; overflow: hidden; width: 72px; display: inline-block; }
+.bar2 i { display: block; height: 100%; border-radius: 3px; }
+.kvgrid { margin: 0; padding: 14px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.kvgrid dd { margin: 3px 0 0; font-weight: 600; font-size: 15px; }
+.kvgrid dt { margin: 0; }
+
+/* ---- BUILD OVERLAY ---- */
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 16px; z-index: 60; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; width: min(680px, 100%); max-height: 90vh; overflow: auto; box-shadow: 0 18px 60px rgba(0,0,0,.45); }
+.modal-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.formrow { padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.formrow label { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; font-size: 11px; color: var(--muted); font-weight: 500; }
+.chargebox { padding: 10px 12px; background: var(--inset); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; }
+.chargebox .r { display: flex; justify-content: space-between; gap: 10px; }
+.chargebox .r.t { border-top: 1px solid var(--line); padding-top: 6px; }
+
+/* ---- REPLAY CONTROLS ---- */
+.replay-strip { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; background: color-mix(in srgb, var(--replay) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--replay) 30%, var(--border)); border-radius: 8px; }
+.replay-strip .lbl { color: color-mix(in srgb, var(--replay) 70%, var(--muted)); }
+.replay-strip select, .replay-strip input { min-height: 30px; }
+
+/* ---- FOOTER ---- */
+.ck-footer { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; color: var(--muted); }
+
+/* ---- LOSS POPUP ---- */
+.loss-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 16px; z-index: 70; }
+.loss-modal { background: var(--surface); border: 1px solid color-mix(in srgb, var(--dn) 55%, var(--border)); border-radius: 10px; width: min(520px, 100%); max-height: 90vh; overflow: auto; box-shadow: 0 18px 60px rgba(0,0,0,.45); }
+.loss-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.loss-net { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px; background: var(--surface-2); border-radius: 6px; }
+
+/* ---- EMPTY STATE ---- */
+.empty-state { padding: 28px 16px; text-align: center; color: var(--muted); display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.empty-state b { color: var(--text); font-size: 14px; }
+
+/* ---- PROTO NAV (screen selector for prototype) ---- */
+.proto-nav { background: var(--bar); border-bottom: 1px solid var(--border); padding: 8px 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.proto-nav .proto-label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; margin-right: 6px; }
+.proto-nav button { background: transparent; border: 1px solid var(--control); border-radius: 6px; color: var(--muted); padding: 6px 12px; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; }
+.proto-nav button.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.proto-nav button:hover:not(.active) { border-color: var(--muted); color: var(--text); }
+.screen { display: none; }
+.screen.visible { display: block; }
+
+/* ---- ACTIVITY LOG ---- */
+.logl { list-style: none; }
+.logl li { display: flex; gap: 12px; padding: 9px 16px; border-bottom: 1px solid var(--line); align-items: baseline; }
+.logl li time { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; flex-shrink: 0; }
+
+/* ---- REVIEW PAGE ---- */
+.review-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.review-summary .rs { padding: 14px 16px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.review-summary .rs:last-child { border-right: 0; }
+.review-summary .rs .rval { font-size: 20px; font-weight: 700; }
+@media (max-width: 900px) { .review-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- MODE INDICATOR (monitor) ---- */
+.mode-only-paper, .mode-only-real, .mode-only-replay { display: none; }
+.monitor-paper .mode-only-paper { display: block; }
+.monitor-paper .mode-only-paper.inline { display: inline; }
+.monitor-paper .mode-only-paper.flex { display: flex; }
+.monitor-real .mode-only-real { display: block; }
+.monitor-real .mode-only-real.inline { display: inline; }
+.monitor-real .mode-only-real.flex { display: flex; }
+.monitor-replay .mode-only-replay { display: block; }
+.monitor-replay .mode-only-replay.inline { display: inline; }
+.monitor-replay .mode-only-replay.flex { display: flex; }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 720px) {
+  .top { gap: 10px; padding: 0 16px; position: static; }
+  .page { padding: 14px 16px 32px; }
+  .research-grid { grid-template-columns: minmax(0, 1fr); }
+  .panels-row { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- PROTOTYPE SCREEN SELECTOR                                     -->
+<!-- ============================================================ -->
+<div class="proto-nav">
+  <span class="proto-label">Prototype screen</span>
+  <button class="active" onclick="show('idle')">1. Idle / Research</button>
+  <button onclick="show('build')">2. Build Position</button>
+  <button onclick="show('monitor')">3. Monitor</button>
+  <button onclick="show('loss')">4. Loss Confirmation</button>
+  <button onclick="show('review')">5. Review / History</button>
+  <button onclick="show('journal')">6. Journal</button>
+  <button onclick="show('settings')">7. Settings</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 1: IDLE / RESEARCH (no position open)                  -->
+<!-- ============================================================ -->
+<div id="screen-idle" class="screen visible">
+
+<!-- Top bar -->
+<header class="top">
+  <div class="brand"><span class="logo">SC</span><strong>Straddle Cockpit</strong></div>
+  <div class="right">
+    <div class="kv"><span class="lbl">NIFTY</span><span class="num">24,180.50 <span class="up">+0.42%</span></span></div>
+    <div class="kv"><span class="lbl">BANKNIFTY</span><span class="num">52,340.75 <span class="dn">−0.18%</span></span></div>
+    <div class="kv"><span class="lbl">VIX</span><span class="num">13.82 <span class="dn">−2.1%</span></span></div>
+    <div class="kv"><span class="lbl">FEED</span><span style="display:flex;align-items:center;gap:6px"><span class="dot ok"></span> Live · 0s</span></div>
+    <div class="seg" role="group">
+      <button class="on">Paper</button>
+      <button>Real</button>
+      <button>Replay</button>
+    </div>
+    <div class="kv"><span class="lbl">FUNDS</span><span class="num">₹4,82,500</span></div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- Context strip -->
+  <section class="panel strip">
+    <div class="chip"><span class="lbl">Index</span>
+      <div class="seg"><button class="on">NIFTY</button><button>BANKNIFTY</button></div></div>
+    <div class="chip"><span class="lbl">Expiry</span>
+      <select><option>05 Dec · 4 DTE · Weekly</option><option>12 Dec · 9 DTE · Weekly</option><option>26 Dec · 19 DTE · Monthly</option></select></div>
+    <div class="chip"><span class="lbl">Lots × 75</span>
+      <input class="num" type="number" value="1" min="1" max="50" style="width:70px"></div>
+    <div class="chip"><span class="lbl">ATM straddle</span>
+      <span class="num" style="font-weight:600">72nd pct · 1.84%</span></div>
+    <div class="chip"><span class="lbl">2m Δ (₹)</span>
+      <span class="num up" style="font-weight:600">+₹225</span></div>
+    <div class="chip grow"><span class="lbl">Day P&L · Paper</span>
+      <span class="num muted" style="font-weight:600">₹0</span></div>
+  </section>
+
+  <!-- Research section (expanded, no position open) -->
+  <section class="research">
+    <div class="research-head">
+      <h2>Research &amp; context</h2>
+      <span class="lbl">4 DTE · same-time comparison</span>
+      <span style="flex:1"></span>
+      <button class="btn sm">Collapse ▴</button>
+    </div>
+    <div class="research-grid">
+      <!-- Card 1: HERO — ATM straddle premium vs history -->
+      <div class="rcard">
+        <div class="rcard-head"><span>ATM premium vs history</span><span class="tag b">HERO</span></div>
+        <div class="rcard-metric up">72nd pct</div>
+        <div class="rcard-val">1.84% of spot · 445 pts</div>
+        <div class="rcard-detail">vs 1Y EOD at 4 DTE · above median (1.62%) · below 90th (2.21%)</div>
+        <div class="rcard-spark">
+          <i style="height:20%"></i><i style="height:35%"></i><i style="height:28%"></i><i style="height:45%"></i>
+          <i style="height:52%"></i><i style="height:68%"></i><i style="height:72%"></i><i style="height:60%"></i>
+          <i style="height:48%"></i><i style="height:55%"></i><i style="height:78%"></i><i class="now" style="height:72%"></i>
+        </div>
+      </div>
+      <!-- Card 2: Movement corridor / realized range -->
+      <div class="rcard">
+        <div class="rcard-head"><span>Realized movement corridor</span><span class="tag">2</span></div>
+        <div class="rcard-metric">±0.82%</div>
+        <div class="rcard-val">198 pts realized today</div>
+        <div class="rcard-detail">Implied range ±1.84% (445 pts) · realized/implied 44% · tightening</div>
+        <div style="margin-top:6px;height:4px;background:var(--subtle);border-radius:2px;position:relative;overflow:visible">
+          <div style="position:absolute;left:28%;right:28%;top:0;height:100%;background:color-mix(in srgb, var(--accent) 40%, transparent);border-radius:2px"></div>
+          <div style="position:absolute;left:49%;top:-3px;width:3px;height:10px;background:var(--warn);border-radius:1px" title="Spot"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px"><span>−445</span><span>ATM</span><span>+445</span></div>
+      </div>
+      <!-- Card 3: Combined premium pressure (2-min) with ₹ delta -->
+      <div class="rcard">
+        <div class="rcard-head"><span>Premium pressure · 2 min Δ</span><span class="tag warn">SIGNAL</span></div>
+        <div style="display:flex;align-items:baseline;gap:12px">
+          <div class="rcard-metric up">+₹225</div>
+          <span class="num muted" style="font-size:13px">+3.0 pts · +0.7%</span>
+        </div>
+        <div class="rcard-val num">442 → 445 pts combined</div>
+        <div class="rcard-detail">Combined premium rising · healthy theta decay · no rapid deterioration signal</div>
+        <div class="rcard-spark">
+          <i style="height:62%"></i><i style="height:60%"></i><i style="height:58%"></i><i style="height:55%"></i>
+          <i style="height:54%"></i><i style="height:52%"></i><i style="height:50%"></i><i style="height:52%"></i>
+          <i style="height:54%"></i><i style="height:56%"></i><i style="height:58%"></i><i class="now" style="height:60%"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Strategy selector -->
+  <section class="panel strats">
+    <div class="ph">
+      <h2>Select a strategy</h2>
+      <span class="lbl">Selection prepares a new order; running positions are unaffected.</span>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center"><span class="tag b">5 available</span></div>
+    </div>
+    <div class="strat-bar">
+      <button class="strat-btn on">
+        <span class="strat-icon">◎</span>
+        <span><b>Plain Straddle</b><span class="tag b" style="margin-left:6px">BEST</span>
+          <small>Sell ATM CE + PE · whole-position exits</small>
+          <small class="num">Fit 82</small></span>
+      </button>
+      <button class="strat-btn">
+        <span class="strat-icon">✂</span>
+        <span><b>Dynamic Leg Cutting</b>
+          <small>Directional leg response · controlled re-entry</small>
+          <small class="num">Fit 71</small></span>
+      </button>
+      <button class="strat-btn">
+        <span class="strat-icon">⊞</span>
+        <span><b>PBS</b>
+          <small>ATM straddle · boundaries tighten as profit grows</small>
+          <small class="num">Fit 76</small></span>
+      </button>
+      <button class="strat-btn">
+        <span class="strat-icon">▱</span>
+        <span><b>Iron Condor</b>
+          <small>Four legs · limited payoff risk</small>
+          <small class="num">Fit 65</small></span>
+      </button>
+      <button class="strat-btn">
+        <span class="strat-icon">◇</span>
+        <span><b>Double Diagonal</b>
+          <small>Multi-week · rolling weekly shorts</small>
+          <small class="num">Fit 58</small></span>
+      </button>
+      <button class="btn pri build-btn">＋ Build Position</button>
+    </div>
+  </section>
+
+  <!-- Empty position state -->
+  <section class="panel">
+    <div class="empty-state">
+      <b>No open paper position</b>
+      <span>Select a strategy above and choose Build Position.</span>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div class="ck-footer">
+    <span>⏱ <strong>Intraday exit:</strong> start 15:10 · fully flat target 15:15 IST</span>
+    <span>✓ <strong>Automatic risk veto:</strong> monetary stop, boundary breach, hard square-off</span>
+    <span>◉ <strong>Entry:</strong> manual approval only</span>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 2: BUILD POSITION OVERLAY                              -->
+<!-- ============================================================ -->
+<div id="screen-build" class="screen">
+<header class="top">
+  <div class="brand"><span class="logo">SC</span><strong>Straddle Cockpit</strong></div>
+  <div class="right">
+    <div class="kv"><span class="lbl">NIFTY</span><span class="num">24,180.50 <span class="up">+0.42%</span></span></div>
+    <div class="kv"><span class="lbl">FEED</span><span style="display:flex;align-items:center;gap:6px"><span class="dot ok"></span> Live</span></div>
+    <div class="seg"><button class="on">Paper</button><button>Real</button><button>Replay</button></div>
+  </div>
+</header>
+<div class="page" style="filter:brightness(.4)">
+  <section class="panel strip"><div class="chip" style="padding:14px">…</div></section>
+</div>
+<div class="backdrop" style="display:grid">
+  <div class="modal">
+    <div class="ph">
+      <div>
+        <div class="lbl" style="margin-bottom:4px">Build position · Paper</div>
+        <h2 style="margin:0">Plain Straddle</h2>
+      </div>
+      <button class="btn sm">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="lbl">Legs</div>
+      <div class="tscroll"><table class="t">
+        <thead><tr><th>Leg</th><th class="l">Contract</th><th>Qty</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag s">SELL</span></td><td class="l">NIFTY 24200 CE · 05 Dec</td><td class="num">75</td><td class="num">228.50</td></tr>
+          <tr><td><span class="tag s">SELL</span></td><td class="l">NIFTY 24200 PE · 05 Dec</td><td class="num">75</td><td class="num">216.80</td></tr>
+        </tbody>
+      </table></div>
+
+      <dl class="kvgrid" style="padding:10px 0">
+        <div><dt class="lbl">Net credit</dt><dd class="num up">₹33,398</dd></div>
+        <div><dt class="lbl">Max loss</dt><dd class="num muted">Unlimited</dd></div>
+        <div><dt class="lbl">Margin (Kite basket)</dt><dd class="num">₹1,42,800</dd></div>
+        <div><dt class="lbl">Funds after</dt><dd class="num">₹3,39,700</dd></div>
+      </dl>
+
+      <div class="chargebox">
+        <div class="r"><span class="lbl">Entry charges (STT + brokerage + GST)</span><span class="num">−₹142</span></div>
+        <div class="r t"><span class="lbl">Credit after charges</span><span class="num up" style="font-weight:600">₹33,256</span></div>
+      </div>
+
+      <div class="formrow">
+        <label>Adjustments<select><option>Manual</option><option>Auto · confirm</option></select></label>
+        <label>Max loss exit (₹)<input class="num" type="number" value="5000"></label>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span class="note">Paper fills at bid/ask with real charges.</span>
+      <button class="btn pri wide" style="max-width:300px">Place 2 orders · Paper</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 3: UNIFIED MONITOR — adapts to Paper / Real / Replay   -->
+<!-- Mode toggle within the screen switches visual treatment       -->
+<!-- ============================================================ -->
+<div id="screen-monitor" class="screen">
+<header id="mon-top" class="top">
+  <div class="brand"><span class="logo">SC</span><strong>Straddle Cockpit</strong></div>
+  <div class="right">
+    <div class="kv"><span class="lbl">NIFTY</span><span class="num">24,210.30 <span class="up">+0.54%</span></span></div>
+    <div class="kv"><span class="lbl">VIX</span><span class="num">13.65</span></div>
+    <div class="kv"><span class="lbl">FEED</span><span style="display:flex;align-items:center;gap:6px"><span class="dot ok"></span> Live · 0s</span></div>
+    <div class="seg" id="mon-mode-seg">
+      <button class="on" onclick="setMonMode('paper')">Paper</button>
+      <button onclick="setMonMode('real')">Real</button>
+      <button onclick="setMonMode('replay')">Replay</button>
+    </div>
+    <div class="kv"><span class="lbl">DAY P&L</span><span class="num up" style="font-weight:600">+₹2,180</span></div>
+  </div>
+</header>
+
+<div class="page" id="mon-page">
+  <!-- Replay controls — only visible in replay mode -->
+  <div class="replay-strip mode-only-replay flex">
+    <span class="lbl">REPLAY</span>
+    <label class="lbl">Session<select style="margin-left:4px"><option>2024-11-28 (Thu)</option><option>2024-11-27 (Wed)</option></select></label>
+    <label class="lbl">DTE<select style="margin-left:4px"><option>4 DTE</option><option>3 DTE</option></select></label>
+    <label class="lbl">Regime<select style="margin-left:4px"><option>Any</option><option>Range-bound</option><option>Trending</option></select></label>
+    <label class="lbl">Speed<select style="margin-left:4px"><option>1×</option><option>2×</option><option>5×</option><option>10×</option></select></label>
+    <span style="flex:1"></span>
+    <button class="btn sm" style="background:var(--replay);border-color:var(--replay);color:#fff">▶ Play</button>
+    <button class="btn sm">⏸</button>
+    <button class="btn sm">⏹</button>
+    <span class="num lbl" style="font-size:13px;color:var(--replay)">09:15 → 11:42 IST</span>
+  </div>
+
+  <!-- Context strip -->
+  <section class="panel strip">
+    <div class="chip"><span class="lbl">Index</span><div class="seg"><button class="on">NIFTY</button><button>BANKNIFTY</button></div></div>
+    <div class="chip"><span class="lbl">Expiry</span><select><option>05 Dec · 4 DTE</option></select></div>
+    <div class="chip"><span class="lbl">Lots × 75</span><input class="num" type="number" value="1" style="width:70px"></div>
+    <div class="chip"><span class="lbl">ATM straddle</span><span class="num" style="font-weight:600">72nd pct · 1.84%</span></div>
+    <div class="chip"><span class="lbl">2m Δ (₹)</span>
+      <span class="num up" style="font-weight:600">+₹225</span></div>
+    <div class="chip grow"><span class="lbl" id="mon-pnl-label">Day P&L · Paper</span><span class="num up" style="font-weight:600">+₹2,180</span></div>
+  </section>
+
+  <!-- ===== 2-MIN DELTA STRIP — always visible during monitoring ===== -->
+  <div class="delta-chip">
+    <div class="delta-hero">
+      <span class="delta-label">2-min combined premium Δ</span>
+      <span class="delta-val num up">+₹225 <span class="muted" style="font-size:13px;font-weight:500">(+3.0 pts · +0.7%)</span></span>
+    </div>
+    <div class="delta-breakdown">
+      <div class="delta-item"><span>CE Δ</span><span class="num up">+₹120</span></div>
+      <div class="delta-item"><span>PE Δ</span><span class="num up">+₹105</span></div>
+      <div class="delta-item"><span>Combined</span><span class="num">442 → 445 pts</span></div>
+      <div class="delta-item"><span>Direction</span><span class="up">Favourable</span></div>
+    </div>
+    <div class="delta-spark">
+      <i style="height:12px;background:var(--up)"></i>
+      <i style="height:10px;background:var(--up)"></i>
+      <i style="height:8px;background:var(--up)"></i>
+      <i style="height:6px;background:color-mix(in srgb, var(--up) 50%, var(--subtle))"></i>
+      <i style="height:4px;background:var(--muted)"></i>
+      <i style="height:6px;background:color-mix(in srgb, var(--up) 50%, var(--subtle))"></i>
+      <i style="height:10px;background:var(--up)"></i>
+      <i style="height:14px;background:var(--up)"></i>
+      <i style="height:16px;background:var(--up)"></i>
+      <i style="height:14px;background:var(--up)"></i>
+      <i style="height:18px;background:var(--up)"></i>
+      <i style="height:20px;background:var(--warn)"></i>
+    </div>
+  </div>
+
+  <!-- Research section (collapsed when position is open) -->
+  <section class="research">
+    <div class="research-head">
+      <h2>Research &amp; context</h2>
+      <span class="lbl">4 DTE · 72nd pct premium · corridor ±0.82%</span>
+      <span style="flex:1"></span>
+      <button class="btn sm">Expand ▾</button>
+    </div>
+  </section>
+
+  <!-- Strategy selector (collapsed when monitoring) -->
+  <section class="panel strats">
+    <div class="ph">
+      <h2>Select a strategy</h2>
+      <span class="lbl">Running positions are unaffected.</span>
+      <div style="margin-left:auto"><button class="btn sm">＋ New position</button></div>
+    </div>
+  </section>
+
+  <!-- ===== ACTIVE POSITION (action zone, always above the fold) ===== -->
+  <section id="mon-pos" class="panel" style="overflow:hidden">
+    <div class="pos-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 style="margin:0;font-size:15px">PBS · NIFTY 05 Dec</h2>
+          <span id="mon-mode-tag" class="tag">PAPER</span>
+          <div class="seg" style="margin-left:4px"><button class="on" style="font-size:11px;padding:3px 9px">Manual</button><button style="font-size:11px;padding:3px 9px">Confirm</button><button style="font-size:11px;padding:3px 9px">Auto</button></div>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:4px">Opened 09:22 IST · spot 24,180.5 · entry credit ₹33,398 · adj 0 / 3</div>
+      </div>
+      <div class="pos-right">
+        <div class="net-box"><span class="lbl">Net if closed now · incl. charges</span>
+          <strong class="num up" style="font-size:22px">+₹2,180</strong></div>
+        <button id="mon-exit-btn" class="btn danger">Exit entire position</button>
+      </div>
+    </div>
+
+    <!-- Leg table -->
+    <div class="tscroll"><table class="t">
+      <thead><tr><th style="width:30px"><input type="checkbox"></th><th class="l">Instrument / strike</th><th>Side</th><th>Qty</th><th>Entry</th><th>Current</th><th>P&L (pts)</th><th>P&L (₹)</th><th>Charges</th></tr></thead>
+      <tbody>
+        <tr><td><input type="checkbox"></td><td class="l"><b>24200 CE</b><small>entry 09:22 IST</small></td><td><span class="tag s">SELL</span></td><td class="num">75</td><td class="num">228.50</td><td class="num">212.30</td><td class="num up">+16.2</td><td class="num up">+₹1,215</td><td class="num muted">−₹71</td></tr>
+        <tr><td><input type="checkbox"></td><td class="l"><b>24200 PE</b><small>entry 09:22 IST</small></td><td><span class="tag s">SELL</span></td><td class="num">75</td><td class="num">216.80</td><td class="num">201.60</td><td class="num up">+15.2</td><td class="num up">+₹1,140</td><td class="num muted">−₹71</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td></td><td class="l">Gross</td><td></td><td></td><td></td><td></td><td></td><td class="num up">+₹2,355</td><td class="num muted">−₹142</td></tr>
+        <tr><td></td><td class="l">Net <span class="lbl">(incl. est. exit ₹33)</span></td><td></td><td></td><td></td><td></td><td></td><td class="num up" style="font-size:14px">+₹2,180</td><td></td></tr>
+      </tfoot>
+    </table></div>
+    <div id="mon-foot-note" class="foot">
+      <span class="note">Paper exits fill at bid/ask with real charges.</span>
+      <button class="btn" disabled>Close selected (0)</button>
+    </div>
+  </section>
+
+  <!-- PBS + Exit + Health: side by side -->
+  <div class="panels-row">
+    <!-- PBS Boundaries panel -->
+    <div class="panel">
+      <div class="ph"><h2>PBS Boundaries</h2><span class="tag b">STAGE 1</span></div>
+      <div class="health-grid">
+        <div class="health-metric"><span class="lbl">Lower</span><strong class="num">23,780.00</strong><small class="muted">↕ 430.30</small></div>
+        <div class="health-metric"><span class="lbl">Upper</span><strong class="num">24,620.00</strong><small class="muted">↕ 409.70</small></div>
+        <div class="health-metric"><span class="lbl">Combined prem.</span><strong class="num">413.90</strong></div>
+      </div>
+      <div class="health-grid" style="grid-template-columns:repeat(3,1fr);border-top:0">
+        <div class="health-metric"><span class="lbl">P&L pts</span><strong class="num up">+31.4</strong></div>
+        <div class="health-metric"><span class="lbl">Profit %</span><strong class="num up">+7.1%</strong></div>
+        <div class="health-metric"><span class="lbl">Entry spot</span><strong class="num">24,180.50</strong></div>
+      </div>
+      <div class="health-notes">
+        <div class="insight"><span class="insight-icon">▶</span><span>Next milestone: M1 (need +55 pts profit)</span></div>
+        <div class="insight"><span class="insight-icon">○</span><span>Milestones hit: none yet</span></div>
+        <div class="insight"><span class="insight-icon green">✓</span><span>Spot within boundaries · no breach</span></div>
+      </div>
+    </div>
+
+    <!-- Exit plan + Health -->
+    <div class="panel">
+      <div class="ph"><h2>Exit plan</h2><span class="lbl">square-off 15:10 · flat by 15:15</span></div>
+      <div class="xp">
+        <div class="xp-row"><span class="lbl">Risk score</span><span style="display:flex;gap:8px;align-items:center"><span class="bar2"><i style="width:22%;background:var(--up)"></i></span><b class="num">22</b></span></div>
+        <dl class="kvgrid" style="padding:0">
+          <div><dt class="lbl">Profit target</dt><dd class="num">₹5,200</dd></div>
+          <div><dt class="lbl">Net now</dt><dd class="num up">+₹2,180</dd></div>
+          <div><dt class="lbl">Trailing floor</dt><dd class="num muted">not started</dd></div>
+          <div><dt class="lbl">Peak</dt><dd class="num">₹2,340</dd></div>
+        </dl>
+      </div>
+
+      <!-- Kite orders — only in Real mode -->
+      <div class="mode-only-real" style="border-top:1px solid var(--border)">
+        <div class="ph"><h2>Kite orders</h2><span class="tag">2 filled</span></div>
+        <div class="tscroll"><table class="t" style="font-size:12px">
+          <thead><tr><th>Time</th><th class="l">Contract</th><th>Side</th><th>Qty</th><th>Avg</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="num">09:22:03</td><td class="l">NIFTY 24200 CE</td><td><span class="tag s">SELL</span></td><td class="num">75</td><td class="num">228.50</td><td class="up">Complete</td></tr>
+            <tr><td class="num">09:22:04</td><td class="l">NIFTY 24200 PE</td><td><span class="tag s">SELL</span></td><td class="num">75</td><td class="num">216.80</td><td class="up">Complete</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div style="border-top:1px solid var(--border)">
+        <div class="ph"><h2>Position health</h2><span class="tag b">PROFITABLE</span></div>
+        <div class="health-notes" style="padding-top:8px">
+          <div class="insight"><span class="insight-icon">i</span><span>Open legs: 2 · Closed: 0 · Adjustments: 0</span></div>
+          <div class="insight"><span class="insight-icon green">✓</span><span>Risk engine overrides research. Square-off at 15:10 IST.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity (collapsed by default) -->
+  <section class="panel">
+    <div class="ph">
+      <h2>Activity</h2>
+      <button class="btn sm">Expand ▾</button>
+    </div>
+  </section>
+
+  <div class="ck-footer">
+    <span>⏱ <strong>Intraday exit:</strong> start 15:10 · fully flat target 15:15 IST</span>
+    <span>✓ <strong>Automatic risk veto:</strong> monetary stop, boundary breach, hard square-off</span>
+    <!-- Replay footer note -->
+    <span class="mode-only-replay inline" style="color:var(--replay)">◉ <strong>Replay mode</strong> — no real orders. Fills simulate at recorded bid/ask.</span>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 4: LOSS CONFIRMATION POPUP                             -->
+<!-- ============================================================ -->
+<div id="screen-loss" class="screen">
+<header class="top real-mode">
+  <div class="brand"><span class="logo">SC</span><strong>Straddle Cockpit</strong></div>
+  <div class="right">
+    <div class="kv"><span class="lbl">NIFTY</span><span class="num">24,320.80 <span class="up">+0.58%</span></span></div>
+    <div class="kv"><span class="lbl">FEED</span><span style="display:flex;align-items:center;gap:6px"><span class="dot ok"></span> Live</span></div>
+    <div class="seg"><button>Paper</button><button class="on real">Real</button><button>Replay</button></div>
+  </div>
+</header>
+<div class="page" style="filter:brightness(.4)">
+  <section class="panel strip"><div class="chip" style="padding:14px">…</div></section>
+</div>
+<div class="loss-bg" style="display:grid">
+  <div class="loss-modal">
+    <div class="ph"><h2>Close at a loss?</h2><span class="tag real">REAL · ZERODHA</span></div>
+    <div class="loss-body">
+      <div style="font-weight:600">Plain Straddle · NIFTY 05 Dec</div>
+      <p style="font-size:14px;line-height:1.5;color:var(--text)">Combined premium rose 18% in 8 minutes — the CE leg is 95% above entry, approaching the fixed leg stop.</p>
+
+      <!-- 2-min delta shown in loss context too -->
+      <div style="display:flex;gap:12px;padding:8px 10px;background:color-mix(in srgb, var(--dn) 8%, var(--surface-2));border:1px solid color-mix(in srgb, var(--dn) 25%, var(--border));border-radius:6px;align-items:center">
+        <span class="lbl">2m Δ (₹)</span>
+        <span class="num dn" style="font-size:16px;font-weight:700">−₹1,480</span>
+        <span class="num muted" style="font-size:12px">−18.2 pts combined · accelerating</span>
+      </div>
+
+      <div class="loss-net"><span class="lbl">Net P&L if closed now (live)</span><span class="num dn" style="font-size:20px;font-weight:700">−₹3,850</span></div>
+      <table class="t"><thead><tr><th class="l">Leg to close</th><th>Qty</th><th>LTP</th></tr></thead>
+        <tbody>
+          <tr><td class="l"><span class="tag s">SELL</span> NIFTY 24200 CE</td><td class="num">150</td><td class="num">445.80</td></tr>
+          <tr><td class="l"><span class="tag s">SELL</span> NIFTY 24200 PE</td><td class="num">150</td><td class="num">148.20</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:12px">Hold keeps the position. It asks again in 5 minutes, or sooner if the loss grows by a quarter. The max-loss stop and the 3:10 PM square-off never ask.</p>
+    </div>
+    <div class="foot">
+      <button class="btn">Hold</button>
+      <button class="btn real">Confirm close at Kite</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 5: REVIEW / HISTORY — log of all previous runs         -->
+<!-- ============================================================ -->
+<div id="screen-review" class="screen">
+<header class="top">
+  <div class="brand"><span class="logo">SC</span><strong>Straddle Cockpit</strong></div>
+  <div class="right">
+    <div class="kv"><span class="lbl">NIFTY</span><span class="num">24,180.50 <span class="up">+0.42%</span></span></div>
+    <div class="kv"><span class="lbl">FEED</span><span style="display:flex;align-items:center;gap:6px"><span class="dot ok"></span> Live</span></div>
+    <div class="seg"><button class="on">Paper</button><button>Real</button><button>Replay</button></div>
+  </div>
+</header>
+
+<div class="page">
+  <!-- Filters -->
+  <section class="panel">
+    <div class="ph">
+      <h2>Run History</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select><option>All modes</option><option>Paper</option><option>Real</option><option>Replay</option></select>
+        <select><option>All strategies</option><option>Plain Straddle</option><option>DLC</option><option>PBS</option><option>Iron Condor</option><option>Double Diagonal</option></select>
+        <select><option>All indices</option><option>NIFTY</option><option>BANKNIFTY</option></select>
+        <select><option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option><option>All time</option></select>
+      </div>
+    </div>
+
+    <!-- Summary stats -->
+    <div class="review-summary">
+      <div class="rs"><span class="lbl">Total runs</span><span class="rval num">47</span><span class="lbl">28 paper · 12 real · 7 replay</span></div>
+      <div class="rs"><span class="lbl">Win rate</span><span class="rval num up">68%</span><span class="lbl">32 wins · 15 losses</span></div>
+      <div class="rs"><span class="lbl">Cumulative P&L</span><span class="rval num up">+₹1,24,350</span><span class="lbl">Paper ₹82k · Real ₹42k</span></div>
+      <div class="rs"><span class="lbl">Avg per run</span><span class="rval num up">+₹2,646</span><span class="lbl">Best +₹12,400 · Worst −₹8,200</span></div>
+    </div>
+
+    <!-- Run table -->
+    <div class="tscroll"><table class="t">
+      <thead>
+        <tr>
+          <th class="l">Date</th>
+          <th class="l">Strategy</th>
+          <th>Mode</th>
+          <th>Index</th>
+          <th>DTE</th>
+          <th>Entry premium</th>
+          <th>Entry (₹)</th>
+          <th>Exit (₹)</th>
+          <th>Net P&L</th>
+          <th>Duration</th>
+          <th>Adj</th>
+          <th class="l">Exit reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="l num">29 Nov</td>
+          <td class="l">PBS</td>
+          <td><span class="tag">PAPER</span></td>
+          <td>NIFTY</td>
+          <td class="num">4</td>
+          <td class="num">72nd pct</td>
+          <td class="num">33,398</td>
+          <td class="num">31,218</td>
+          <td class="num up">+₹2,180</td>
+          <td class="num">5h 48m</td>
+          <td class="num">0</td>
+          <td class="l">Square-off 15:10</td>
+        </tr>
+        <tr>
+          <td class="l num">28 Nov</td>
+          <td class="l">Plain Straddle</td>
+          <td><span class="tag">PAPER</span></td>
+          <td>NIFTY</td>
+          <td class="num">5</td>
+          <td class="num">65th pct</td>
+          <td class="num">28,650</td>
+          <td class="num">24,100</td>
+          <td class="num up">+₹4,550</td>
+          <td class="num">5h 52m</td>
+          <td class="num">0</td>
+          <td class="l">Profit target</td>
+        </tr>
+        <tr>
+          <td class="l num">27 Nov</td>
+          <td class="l">DLC</td>
+          <td><span class="tag real">REAL</span></td>
+          <td>NIFTY</td>
+          <td class="num">6</td>
+          <td class="num">58th pct</td>
+          <td class="num">66,795</td>
+          <td class="num">68,215</td>
+          <td class="num dn">−₹1,420</td>
+          <td class="num">4h 12m</td>
+          <td class="num">1</td>
+          <td class="l">Square-off 15:10</td>
+        </tr>
+        <tr>
+          <td class="l num">26 Nov</td>
+          <td class="l">Iron Condor</td>
+          <td><span class="tag">PAPER</span></td>
+          <td>BANKNIFTY</td>
+          <td class="num">4</td>
+          <td class="num">71st pct</td>
+          <td class="num">24,200</td>
+          <td class="num">19,850</td>
+          <td class="num up">+₹4,350</td>
+          <td class="num">5h 50m</td>
+          <td class="num">0</td>
+          <td class="l">Profit target</td>
+        </tr>
+        <tr>
+          <td class="l num">25 Nov</td>
+          <td class="l">PBS</td>
+          <td><span class="tag real">REAL</span></td>
+          <td>NIFTY</td>
+          <td class="num">3</td>
+          <td class="num">78th pct</td>
+          <td class="num">38,100</td>
+          <td class="num">26,500</td>
+          <td class="num up">+₹11,600</td>
+          <td class="num">5h 45m</td>
+          <td class="num">0</td>
+          <td class="l">Profit target</td>
+        </tr>
+        <tr>
+          <td class="l num">22 Nov</td>
+          <td class="l">DLC</td>
+          <td><span class="tag">PAPER</span></td>
+          <td>NIFTY</td>
+          <td class="num">4</td>
+          <td class="num">55th pct</td>
+          <td class="num">30,200</td>
+          <td class="num">38,400</td>
+          <td class="num dn">−₹8,200</td>
+          <td class="num">3h 20m</td>
+          <td class="num">2</td>
+          <td class="l">Max loss stop</td>
+        </tr>
+        <tr>
+          <td class="l num">21 Nov</td>
+          <td class="l">Plain Straddle</td>
+          <td><span class="tag real">REAL</span></td>
+          <td>NIFTY</td>
+          <td class="num">5</td>
+          <td class="num">81st pct</td>
+          <td class="num">42,300</td>
+          <td class="num">35,100</td>
+          <td class="num up">+₹7,200</td>
+          <td class="num">5h 50m</td>
+          <td class="num">0</td>
+          <td class="l">Square-off 15:10</td>
+        </tr>
+        <tr>
+          <td class="l num">20 Nov</td>
+          <td class="l">Double Diagonal</td>
+          <td><span class="tag">PAPER</span></td>
+          <td>NIFTY</td>
+          <td class="num">8</td>
+          <td class="num">62nd pct</td>
+          <td class="num">18,400</td>
+          <td class="num">15,200</td>
+          <td class="num up">+₹3,200</td>
+          <td class="num">3d 4h</td>
+          <td class="num">1</td>
+          <td class="l">Roll complete</td>
+        </tr>
+        <tr>
+          <td class="l num">18 Nov</td>
+          <td class="l">Iron Condor</td>
+          <td><span class="tag replay">REPLAY</span></td>
+          <td>NIFTY</td>
+          <td class="num">4</td>
+          <td class="num">70th pct</td>
+          <td class="num">22,800</td>
+          <td class="num">20,950</td>
+          <td class="num up">+₹1,850</td>
+          <td class="num">2h 27m</td>
+          <td class="num">0</td>
+          <td class="l">Replay stopped</td>
+        </tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- Per-run detail (expandable — shown as example) -->
+  <section class="panel">
+    <div class="ph">
+      <h2>Run detail — 25 Nov · PBS · Real</h2>
+      <span class="tag real">REAL</span>
+      <span style="flex:1"></span>
+      <button class="btn sm">Replay this session</button>
+    </div>
+    <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+      <dl class="kvgrid" style="padding:0">
+        <div><dt class="lbl">Entry credit</dt><dd class="num">₹38,100</dd></div>
+        <div><dt class="lbl">Exit cost</dt><dd class="num">₹26,500</dd></div>
+        <div><dt class="lbl">Net P&L</dt><dd class="num up">+₹11,600</dd></div>
+        <div><dt class="lbl">Charges</dt><dd class="num muted">−₹284</dd></div>
+        <div><dt class="lbl">Entry premium pct</dt><dd class="num">78th</dd></div>
+        <div><dt class="lbl">Peak P&L</dt><dd class="num up">+₹12,400</dd></div>
+        <div><dt class="lbl">PBS milestones hit</dt><dd class="num">M1, M2</dd></div>
+        <div><dt class="lbl">Boundary breaches</dt><dd class="num">0</dd></div>
+      </dl>
+
+      <div class="lbl">Activity log</div>
+      <ul class="logl">
+        <li><time>09:18</time><span>Opened PBS · NIFTY 24200 CE + PE · credit ₹38,100 · Real</span></li>
+        <li><time>10:05</time><span>PBS M1 hit · boundaries tightened</span></li>
+        <li><time>11:30</time><span>PBS M2 hit · boundaries tightened further</span></li>
+        <li><time>14:20</time><span>Trailing floor activated at ₹9,800</span></li>
+        <li><time>15:10</time><span>Square-off triggered · both legs closed · net +₹11,600</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="ck-footer">
+    <span>📊 <strong>Review mode</strong> — browse past runs, filter by strategy/mode, replay any session</span>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 6: JOURNAL (kept as-is from current app)               -->
+<!-- ============================================================ -->
+<div id="screen-journal" class="screen">
+<header class="top">
+  <div class="brand"><span class="logo">SC</span><strong>Straddle Cockpit</strong></div>
+  <div class="right">
+    <div class="kv"><span class="lbl">NIFTY</span><span class="num">24,180.50 <span class="up">+0.42%</span></span></div>
+    <div class="kv"><span class="lbl">FEED</span><span style="display:flex;align-items:center;gap:6px"><span class="dot ok"></span> Live</span></div>
+    <div class="seg"><button class="on">Paper</button><button>Real</button><button>Replay</button></div>
+  </div>
+</header>
+
+<div class="page">
+  <!-- Book tabs -->
+  <div style="display:flex;gap:26px;border-bottom:1px solid var(--border);padding:0 0 0 2px">
+    <button style="background:none;border:0;color:var(--text);font:600 13px Inter,system-ui,sans-serif;padding:10px 0;border-bottom:2px solid var(--accent);cursor:pointer">Paper journal</button>
+    <button style="background:none;border:0;color:var(--muted);font:600 13px Inter,system-ui,sans-serif;padding:10px 0;border-bottom:2px solid transparent;cursor:pointer">Real journal</button>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;padding:6px 0">
+      <select><option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option><option>All time</option></select>
+      <select><option>All indices</option><option>NIFTY</option><option>BANKNIFTY</option></select>
+      <button class="btn sm">Export paper (JSON)</button>
+    </div>
+  </div>
+
+  <!-- Summary strip -->
+  <section class="panel strip">
+    <div class="chip"><span class="lbl">Paper equity</span><span class="num" style="font-weight:700;font-size:16px">₹5,06,850</span>
+      <span class="lbl">started with ₹5,00,000 on 01 Nov</span></div>
+    <div class="chip"><span class="lbl">Net P&L after charges</span><span class="num up" style="font-weight:700;font-size:16px">+₹6,850</span></div>
+    <div class="chip"><span class="lbl">Gross · charges</span><span class="num">+₹8,420 · <span class="dn">−₹1,570</span></span></div>
+    <div class="chip grow"><span class="lbl">Closed · won</span><span class="num">28 · 19 (68%)</span><span class="lbl">3 still open</span></div>
+  </section>
+
+  <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px">
+    <!-- Closed positions table -->
+    <section class="panel">
+      <div class="ph"><h2>Closed positions · Paper</h2><span class="lbl">Gross P&L minus Zerodha charges on every fill</span></div>
+      <div class="tscroll"><table class="t">
+        <thead><tr><th>Date</th><th class="l">Strategy</th><th>Lots</th><th>Held</th><th>Adj.</th><th>Gross</th><th>Charges</th><th>Net</th></tr></thead>
+        <tbody>
+          <tr><td class="num">29 Nov</td><td class="l"><b>PBS</b> <span class="muted">NIFTY</span></td><td class="num">1</td><td class="num">5h 48m</td><td class="num">0</td><td class="num up">+₹2,355</td><td class="num muted">−₹175</td><td class="num up" style="font-weight:600">+₹2,180</td></tr>
+          <tr><td class="num">28 Nov</td><td class="l"><b>Plain Straddle</b> <span class="muted">NIFTY</span></td><td class="num">1</td><td class="num">5h 52m</td><td class="num">0</td><td class="num up">+₹4,710</td><td class="num muted">−₹160</td><td class="num up" style="font-weight:600">+₹4,550</td></tr>
+          <tr><td class="num">27 Nov</td><td class="l"><b>DLC</b> <span class="muted">NIFTY</span></td><td class="num">2</td><td class="num">4h 12m</td><td class="num">1</td><td class="num dn">−₹1,136</td><td class="num muted">−₹284</td><td class="num dn" style="font-weight:600">−₹1,420</td></tr>
+          <tr><td class="num">26 Nov</td><td class="l"><b>Iron Condor</b> <span class="muted">BANKNIFTY</span></td><td class="num">1</td><td class="num">5h 50m</td><td class="num">0</td><td class="num up">+₹4,520</td><td class="num muted">−₹170</td><td class="num up" style="font-weight:600">+₹4,350</td></tr>
+          <tr><td class="num">25 Nov</td><td class="l"><b>PBS</b> <span class="muted">NIFTY</span></td><td class="num">1</td><td class="num">5h 45m</td><td class="num">0</td><td class="num up">+₹11,790</td><td class="num muted">−₹190</td><td class="num up" style="font-weight:600">+₹11,600</td></tr>
+          <tr><td class="num">22 Nov</td><td class="l"><b>DLC</b> <span class="muted">NIFTY</span></td><td class="num">1</td><td class="num">3h 20m</td><td class="num">2</td><td class="num dn">−₹7,920</td><td class="num muted">−₹280</td><td class="num dn" style="font-weight:600">−₹8,200</td></tr>
+          <tr><td class="num">21 Nov</td><td class="l"><b>Plain Straddle</b> <span class="muted">NIFTY</span></td><td class="num">1</td><td class="num">5h 50m</td><td class="num">0</td><td class="num up">+₹7,380</td><td class="num muted">−₹180</td><td class="num up" style="font-weight:600">+₹7,200</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- Sidebar -->
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <!-- By strategy -->
+      <section class="panel">
+        <div class="ph"><h2>By strategy · Paper</h2></div>
+        <div class="tscroll"><table class="t">
+          <thead><tr><th>Strategy</th><th>Closed</th><th>Win</th><th>Net</th></tr></thead>
+          <tbody>
+            <tr><td>Plain Straddle</td><td class="num">10</td><td class="num">80%</td><td class="num up">+₹28,400</td></tr>
+            <tr><td>DLC</td><td class="num">8</td><td class="num">50%</td><td class="num dn">−₹4,200</td></tr>
+            <tr><td>PBS</td><td class="num">6</td><td class="num">83%</td><td class="num up">+₹32,100</td></tr>
+            <tr><td>Iron Condor</td><td class="num">3</td><td class="num">67%</td><td class="num up">+₹8,750</td></tr>
+            <tr><td>Double Diagonal</td><td class="num">1</td><td class="num">100%</td><td class="num up">+₹3,200</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <!-- Feed recorder -->
+      <section class="panel">
+        <div class="ph"><h2>Recorded feed for backtests</h2><span class="up" style="font-weight:600">Recording</span></div>
+        <div class="tscroll"><table class="t">
+          <thead><tr><th>Session</th><th>Bars</th><th>Download</th></tr></thead>
+          <tbody>
+            <tr><td class="num">29 Nov</td><td class="num">4,820</td><td><button class="btn sm">NIFTY</button> <button class="btn sm">BANKNIFTY</button></td></tr>
+            <tr><td class="num">28 Nov</td><td class="num">6,120</td><td><button class="btn sm">NIFTY</button> <button class="btn sm">BANKNIFTY</button></td></tr>
+            <tr><td class="num">27 Nov</td><td class="num">6,090</td><td><button class="btn sm">NIFTY</button> <button class="btn sm">BANKNIFTY</button></td></tr>
+          </tbody>
+        </table></div>
+        <p class="muted" style="padding:10px 16px;font-size:12px">Shared by both books · 1-minute bars of spot, VIX and 2 expiries × ATM ±15</p>
+      </section>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 7: SETTINGS (kept as-is from current app)              -->
+<!-- ============================================================ -->
+<div id="screen-settings" class="screen">
+<header class="top">
+  <div class="brand"><span class="logo">SC</span><strong>Straddle Cockpit</strong></div>
+  <div class="right">
+    <div class="kv"><span class="lbl">NIFTY</span><span class="num">24,180.50 <span class="up">+0.42%</span></span></div>
+    <div class="kv"><span class="lbl">FEED</span><span style="display:flex;align-items:center;gap:6px"><span class="dot ok"></span> Live</span></div>
+    <div class="seg"><button class="on">Paper</button><button>Real</button><button>Replay</button></div>
+  </div>
+</header>
+
+<div class="page" style="max-width:1200px">
+  <div style="display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px">
+    <!-- Side navigation -->
+    <nav style="display:flex;flex-direction:column;gap:2px;padding-top:4px">
+      <a href="#" style="display:block;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;background:var(--seg-on);color:var(--text)">Paper account</a>
+      <a href="#" style="display:block;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;color:var(--muted)">Charges</a>
+      <a href="#" style="display:block;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;color:var(--muted)">Real orders</a>
+      <a href="#" style="display:block;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;color:var(--muted)">Risk limits</a>
+      <a href="#" style="display:block;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;color:var(--muted)">Data & system</a>
+      <a href="#" style="display:block;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;color:var(--muted)">Display</a>
+    </nav>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <!-- Paper account -->
+      <section class="panel">
+        <div class="ph"><h2>Paper account</h2><span class="muted">Separate journal from Real</span></div>
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center"><span>Starting virtual funds</span><span class="num">₹5,00,000 <span class="muted">· since 01 Nov</span></span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center"><span>Paper equity now</span><span class="num" style="font-weight:600">₹5,06,850 <span class="muted" style="font-weight:400">· margin blocked ₹1,42,800 · available ₹3,64,050</span></span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center"><span>Realized since start</span><span class="num">+₹8,420 gross · <span class="dn">−₹1,570</span> charges · <b>+₹6,850 net</b></span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center"><span>Margin model</span><span class="muted">Kite basket-margin API (hedge benefit counted)</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;align-items:center"><span>Start a fresh paper account</span><button class="btn danger">Reset paper journal…</button></div>
+        </div>
+      </section>
+
+      <!-- Charges -->
+      <section class="panel">
+        <div class="ph"><h2>Charges · Zerodha F&O options</h2><span class="muted">Applied to Paper and Real alike</span></div>
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>Brokerage</span><span class="num muted">₹20 per executed order</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>STT/CTT</span><span class="num muted">0.0625% on sell side (options)</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>Transaction charges</span><span class="num muted">NSE 0.0495%</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>GST</span><span class="num muted">18% on (brokerage + transaction charges)</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>SEBI charges</span><span class="num muted">₹10 per crore</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px"><span>Stamp duty</span><span class="num muted">0.003% on buy side</span></div>
+        </div>
+      </section>
+
+      <!-- Real orders -->
+      <section class="panel">
+        <div class="ph"><h2>Real orders</h2><span class="muted">Kite checks run on the sign-in page</span></div>
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>Order type</span><span class="num muted">LIMIT · MIS · 0.5% through touch · cancel after 8s</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>Real orders on the server</span><span class="up">Enabled (KITE_LIVE_ORDERS_ENABLED)</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>Static IP</span><span class="up">Match · server 103.x.x.x</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>Full auto adjustments with real money</span><span class="muted">Off (Auto · confirm allowed)</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;align-items:center"><span>Kite session</span><span style="display:flex;gap:8px;align-items:center"><span class="up">Logged in · expires 06:00 IST</span><button class="btn sm">Log out</button></span></div>
+        </div>
+      </section>
+
+      <!-- Risk limits -->
+      <section class="panel">
+        <div class="ph"><h2>Risk limits</h2><span class="muted">Per book · saved on the server</span></div>
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center"><label>Daily loss limit (₹, after charges)</label><input class="num" value="15000" style="width:120px;text-align:right"></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center"><label>Max open positions</label><input class="num" value="3" style="width:120px;text-align:right"></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center"><label>Margin safety buffer (%)</label><input class="num" value="10" style="width:120px;text-align:right"></div>
+        </div>
+        <div class="foot"><button class="btn pri">Save limits</button></div>
+      </section>
+
+      <!-- Data & system -->
+      <section class="panel">
+        <div class="ph"><h2>Data & system</h2><span class="up" style="font-weight:600">All healthy</span></div>
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>Live feed</span><span class="muted">Connected · market open</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>Feed recorder</span><span class="muted">Recording · 4,820 bars today · last write 13:38 IST</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span>Historical archive (NSE EOD)</span><span class="muted">As of 2024-11-28 · 1,240 sessions validated</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px"><span>Engines</span><span class="muted">Premium · Regime · Indicators · Execution running</span></div>
+        </div>
+      </section>
+
+      <!-- Display -->
+      <section class="panel">
+        <div class="ph"><h2>Display</h2></div>
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center"><span>Theme</span><div class="seg"><button>Light</button><button class="on">Dark</button><button>System</button></div></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 16px"><span>Time zone</span><span class="muted">Asia/Kolkata (IST)</span></div>
+        </div>
+      </section>
+
+      <p class="muted" style="font-size:12px;padding:4px 0">Fit scores and regime labels are rule-based evidence, not probabilities. Live premiums are compared against end-of-day history. Paper trading simulates fills against live quotes; real results can differ.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PROTOTYPE LOGIC                                               -->
+<!-- ============================================================ -->
+<script>
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+  document.getElementById('screen-' + id).classList.add('visible');
+  document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function setMonMode(mode) {
+  var page = document.getElementById('mon-page');
+  var top = document.getElementById('mon-top');
+  var pos = document.getElementById('mon-pos');
+  var tag = document.getElementById('mon-mode-tag');
+  var exitBtn = document.getElementById('mon-exit-btn');
+  var pnlLabel = document.getElementById('mon-pnl-label');
+  var footNote = document.getElementById('mon-foot-note');
+
+  page.classList.remove('monitor-paper','monitor-real','monitor-replay');
+  top.classList.remove('real-mode','replay-mode');
+  pos.classList.remove('realb','replayb');
+  exitBtn.className = 'btn danger';
+
+  var seg = document.getElementById('mon-mode-seg');
+  seg.querySelectorAll('button').forEach(function(b){ b.className = ''; });
+
+  if (mode === 'paper') {
+    page.classList.add('monitor-paper');
+    tag.className = 'tag'; tag.textContent = 'PAPER';
+    seg.children[0].className = 'on';
+    pnlLabel.textContent = 'Day P&L · Paper';
+    footNote.querySelector('.note').textContent = 'Paper exits fill at bid/ask with real charges.';
+  } else if (mode === 'real') {
+    page.classList.add('monitor-real');
+    top.classList.add('real-mode');
+    pos.classList.add('realb');
+    tag.className = 'tag real'; tag.textContent = 'REAL · ZERODHA';
+    exitBtn.className = 'btn real';
+    seg.children[1].className = 'on real';
+    pnlLabel.textContent = 'Day P&L · Real';
+    footNote.querySelector('.note').textContent = 'Closing a Real position sends Kite orders.';
+  } else {
+    page.classList.add('monitor-replay');
+    top.classList.add('replay-mode');
+    pos.classList.add('replayb');
+    tag.className = 'tag replay'; tag.textContent = 'REPLAY';
+    seg.children[2].className = 'on replay';
+    pnlLabel.textContent = 'Replay P&L';
+    footNote.querySelector('.note').textContent = 'Replay fills simulate at recorded bid/ask prices.';
+  }
+}
+
+// Initialize monitor in paper mode
+document.addEventListener('DOMContentLoaded', function() {
+  setMonMode('paper');
+});
+</script>
+</body>
+</html>

@@ -18,3 +18,14 @@ backend/.env.*
 
 # Local synchronization snapshots
 .claude_sync/
+
+# Local captures, generated analysis and working copies
+/backend/synth/nifty_today_feed/
+/backend/synth/real_feeds/
+/backend/synth/today_feed/
+/frontend/ui-backup/
+/frontend/src/cockpit-css-temp.css
+/output/
+/tmp/
+/theta_decay_analysis.csv
+/theta_decay_analysis.json

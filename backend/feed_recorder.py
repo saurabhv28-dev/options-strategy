@@ -1,4 +1,4 @@
-"""M7 feed recorder: every streamed tick folded into 1-minute bars and stored for backtesting.
+"""Archive WebSocket ticks and keep the minute bars used by existing backtests.
 
 Covers both index spots, India VIX and a wide option window (nearest FEED_EXPIRIES expiries plus the next monthly, ATM ± FEED_STRIKE_RADIUS
 strikes, for NIFTY and BANKNIFTY), plus anything else the app subscribes (open positions, previews). A strike that
@@ -6,13 +6,22 @@ enters the window stays recorded for the rest of the session, so a moving market
 Each bar keeps LTP open/high/low/close, the last best bid/ask, cumulative and per-minute volume, OI and tick count.
 """
 import os
-from datetime import date, timedelta
+from collections import deque
+from datetime import date, datetime, timedelta, timezone
+from itertools import islice
+from threading import Event, Thread
+from uuid import uuid4
 import sqlalchemy as sa
-from backend.feed_storage import feed_bars, feed_instruments
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from backend.feed_storage import feed_bars, feed_instruments, feed_ticks
 from backend.market_calendar import IST
 from backend.market_data import INDICES, iso, stamp
 
 GRACE_SECONDS = 5
+TICK_BATCH_SIZE = 2000
+MAX_PENDING_TICKS = 100_000
+UNIX_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 class FeedRecorder:
@@ -32,11 +41,83 @@ class FeedRecorder:
         self.bars_written = self.late_ticks = self.dropped = 0
         self.session_bars = 0
         self.last_flush_at = self.error_code = None
+        self.pending_ticks = deque()
+        self.tick_instruments = set()
+        self.ticks_written = self.dropped_ticks = 0
+        self.last_tick_flush_at = self.tick_error_code = None
+        self.tick_stop = Event()
+        self.tick_worker = None
 
     def attach(self):
         self.market.extensions['feed'] = self
         self.market.tick_hooks.append(self.on_tick)
+        self.market.stream_tick_hooks.append(self.on_stream_tick)
         return self
+
+    def start(self):
+        if self.enabled and not (self.tick_worker and self.tick_worker.is_alive()):
+            self.tick_stop.clear()
+            self.tick_worker = Thread(target=self.run_ticks, name='feed-tick-writer', daemon=True)
+            self.tick_worker.start()
+
+    def stop(self):
+        if self.tick_worker:
+            self.tick_stop.set()
+            self.tick_worker.join()
+
+    def run_ticks(self):
+        while not self.tick_stop.wait(1):
+            self.flush_ticks()
+        self.flush_ticks()
+
+    def on_stream_tick(self, token, packet, received_at, exchange_ts):
+        """Queue one decoded WebSocket packet while the collector lock is held."""
+        if not self.enabled or token is None:
+            return
+        if len(self.pending_ticks) >= MAX_PENDING_TICKS:
+            self.dropped_ticks += 1
+            return
+        # Kite sends a zero exchange timestamp on some initial option packets.
+        if exchange_ts == UNIX_EPOCH:
+            exchange_ts = None
+        session = (exchange_ts or received_at).astimezone(IST).date()
+        self.pending_ticks.append(dict(event_id=uuid4(), session_date=session, instrument_token=token,
+                                       received_at=received_at, exchange_ts=exchange_ts, packet=packet))
+
+    def flush_ticks(self):
+        """Flush the current backlog in order, keeping uncommitted packets for retry."""
+        with self.market.lock:
+            remaining = len(self.pending_ticks)
+        while remaining:
+            with self.market.lock:
+                batch = list(islice(self.pending_ticks, min(remaining, TICK_BATCH_SIZE)))
+                new = {}
+                for row in batch:
+                    token, session = row['instrument_token'], row['session_date']
+                    key = session, token
+                    if key not in self.tick_instruments and key not in new and token in self.market.contracts:
+                        new[key] = self.instrument(token, session)
+            rows = [dict(row, packet={k: iso(stamp(v)) if isinstance(v, datetime) else v
+                                      for k, v in row['packet'].items()}) for row in batch]
+            try:
+                with self.db.begin() as con:
+                    insert = pg_insert if con.dialect.name == 'postgresql' else sqlite_insert
+                    if new:
+                        con.execute(insert(feed_instruments).on_conflict_do_nothing(
+                            index_elements=['session_date', 'instrument_token']), list(new.values()))
+                    con.execute(insert(feed_ticks).on_conflict_do_nothing(index_elements=['event_id']), rows)
+            except sa.exc.SQLAlchemyError:
+                with self.market.lock:
+                    self.tick_error_code = 'TICK_STORAGE_UNAVAILABLE'
+                return
+            with self.market.lock:
+                for _ in batch:
+                    self.pending_ticks.popleft()
+                self.tick_instruments.update(new)
+                self.ticks_written += len(batch)
+                self.last_tick_flush_at = iso(self.market.clock())
+                self.tick_error_code = None
+            remaining -= len(batch)
 
     # ------------------------------------------------------------ subscription
     def chain(self, index):
@@ -179,9 +260,25 @@ class FeedRecorder:
     def status(self):
         with self.market.lock:
             open_bars, tracked = len(self.bars), len(self.sticky)
+            ticks = dict(enabled=self.enabled, ticks_written=self.ticks_written, pending_ticks=len(self.pending_ticks),
+                         dropped_ticks=self.dropped_ticks, last_flush_at=self.last_tick_flush_at, error_code=self.tick_error_code)
         return dict(enabled=self.enabled, interval='1m', expiries=self.expiry_count, strike_radius=self.radius, tracked_tokens=tracked,
                     open_bars=open_bars, bars_written=self.bars_written, session_bars=self.session_bars, late_ticks=self.late_ticks,
-                    dropped_bars=self.dropped, last_flush_at=self.last_flush_at, error_code=self.error_code)
+                    dropped_bars=self.dropped, last_flush_at=self.last_flush_at, error_code=self.error_code, tick_archive=ticks)
+
+    def query_ticks(self, session, instrument_token=None, after_id=0, limit=10_000):
+        t, i = feed_ticks, feed_instruments
+        q = (sa.select(t.c.id, t.c.instrument_token, t.c.received_at, t.c.exchange_ts, t.c.packet,
+                       i.c.tradingsymbol, i.c.name, i.c.kind, i.c.expiry, i.c.strike, i.c.lot_size)
+             .select_from(t.outerjoin(i, sa.and_(i.c.session_date == t.c.session_date, i.c.instrument_token == t.c.instrument_token)))
+             .where(t.c.session_date == session, t.c.id > after_id))
+        if instrument_token is not None:
+            q = q.where(t.c.instrument_token == instrument_token)
+        with self.db.connect() as con:
+            rows = con.execute(q.order_by(t.c.id).limit(limit + 1)).mappings().all()
+        return [dict(r, received_at=iso(_utc(r['received_at'])), exchange_ts=iso(_utc(r['exchange_ts'])),
+                     expiry=r['expiry'].isoformat() if r['expiry'] else None,
+                     strike=float(r['strike']) if r['strike'] is not None else None) for r in rows[:limit]], len(rows) > limit
 
     def sessions(self, limit=60):
         with self.db.connect() as con:

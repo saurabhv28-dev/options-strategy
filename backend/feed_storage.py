@@ -1,4 +1,4 @@
-"""Backtest feed storage: one row per instrument per minute, plus the contract list of each session."""
+"""Backtest storage for streamed packets, minute bars and per-session contracts."""
 import sqlalchemy as sa
 from backend.db import metadata
 
@@ -39,3 +39,16 @@ feed_bars = sa.Table(
 )
 
 FEED_TABLES = (feed_instruments, feed_bars)
+
+feed_ticks = sa.Table(
+    'feed_ticks', metadata,
+    sa.Column('id', sa.BigInteger().with_variant(sa.Integer(), 'sqlite'), primary_key=True),
+    sa.Column('event_id', sa.Uuid, nullable=False, unique=True),
+    sa.Column('session_date', sa.Date, nullable=False),
+    sa.Column('instrument_token', sa.BigInteger, nullable=False),
+    sa.Column('received_at', UTCDT, nullable=False),
+    sa.Column('exchange_ts', UTCDT),
+    sa.Column('packet', sa.JSON, nullable=False),
+    sa.Index('ix_feed_ticks_session_id', 'session_date', 'id'),
+    sa.Index('ix_feed_ticks_session_token_id', 'session_date', 'instrument_token', 'id'),
+)

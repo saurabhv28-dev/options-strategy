@@ -69,9 +69,15 @@ class KiteAdapter:
 
     def exchange(self, request_token):
         result = self.client.generate_session(request_token, api_secret=self.settings.secret)
-        self._token = result['access_token']
-        self.client.set_access_token(self._token)
-        # Identity, tokens and the full broker response never leave this boundary.
+        self.use_access_token(result['access_token'])
+
+    @property
+    def access_token(self):
+        return self._token
+
+    def use_access_token(self, token):
+        self.client.set_access_token(token)
+        self._token = token
 
     def instruments(self):
         return self.client.instruments('NSE') + self.client.instruments('NFO')
@@ -106,6 +112,39 @@ class KiteAdapter:
     def ticker(self):
         from kiteconnect import KiteTicker
         return KiteTicker(self.settings.key, self._token, reconnect=True, reconnect_max_tries=10, reconnect_max_delay=30)
+
+    # ---- Cash (equity) segment
+    def holdings(self):
+        return self.client.holdings()
+
+    def orders(self):
+        return self.client.orders()
+
+    def place_equity(self, tradingsymbol, side, quantity, order_type, product, price=None, trigger_price=None, exchange='NSE'):
+        c = self.client
+        exchange_const = c.EXCHANGE_NSE if exchange == 'NSE' else c.EXCHANGE_BSE
+        ot = {'LIMIT': c.ORDER_TYPE_LIMIT, 'MARKET': c.ORDER_TYPE_MARKET, 'SL': c.ORDER_TYPE_SL, 'SL-M': c.ORDER_TYPE_SLM}[order_type]
+        kwargs = dict(variety=c.VARIETY_REGULAR, exchange=exchange_const, tradingsymbol=tradingsymbol, transaction_type=side,
+                      quantity=int(quantity), product=product, order_type=ot, validity=c.VALIDITY_DAY)
+        if price is not None:
+            kwargs['price'] = float(price)
+        if trigger_price is not None:
+            kwargs['trigger_price'] = float(trigger_price)
+        return c.place_order(**kwargs)
+
+    def modify_equity(self, order_id, **kwargs):
+        c = self.client
+        mod = dict(variety=c.VARIETY_REGULAR, order_id=order_id)
+        if 'quantity' in kwargs:
+            mod['quantity'] = int(kwargs['quantity'])
+        if 'price' in kwargs:
+            mod['price'] = float(kwargs['price'])
+        if 'trigger_price' in kwargs:
+            mod['trigger_price'] = float(kwargs['trigger_price'])
+        if 'order_type' in kwargs:
+            ot = {'LIMIT': c.ORDER_TYPE_LIMIT, 'MARKET': c.ORDER_TYPE_MARKET, 'SL': c.ORDER_TYPE_SL, 'SL-M': c.ORDER_TYPE_SLM}[kwargs['order_type']]
+            mod['order_type'] = ot
+        return c.modify_order(**mod)
 
     def clear(self):
         self._token = None

@@ -1,4 +1,4 @@
-"""M7 backtest data API: stored 1-minute feed bars and the full execution record. Read-only."""
+"""Read-only backtest API for WebSocket ticks, minute bars and execution records."""
 import csv
 import io
 from datetime import date
@@ -23,6 +23,15 @@ def mount_feed(app, recorder, execution):
     def feed_sessions(limit: int = Query(60, ge=1, le=1000)) -> dict:
         need_db()
         return dict(sessions=recorder.sessions(limit))
+
+    @app.get('/api/v1/feed/ticks')
+    def tick_history(session: date, instrument_token: int | None = Query(None, ge=1),
+                     after_id: int = Query(0, ge=0, le=2**63 - 1),
+                     limit: int = Query(10_000, ge=1, le=50_000)) -> dict:
+        need_db()
+        rows, has_more = recorder.query_ticks(session, instrument_token, after_id, limit)
+        return dict(session=str(session), count=len(rows), rows=rows,
+                    next_after_id=rows[-1]['id'] if has_more else None)
 
     @app.get('/api/v1/feed/bars')
     def feed_bars(session: date, index: Literal['NIFTY', 'BANKNIFTY'] | None = None, expiry: date | None = None,

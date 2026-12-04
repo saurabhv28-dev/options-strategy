@@ -6,7 +6,7 @@ Approach:
 1. Learn empirical patterns from real data per (DTE, regime) bucket
 2. For well-covered buckets: use real day as seed, resample spot path with regime-appropriate noise
 3. For gaps: blend patterns from adjacent buckets
-4. Premium pricing: empirical premium-vs-spot-move relationship (no Black-Scholes)
+4. Premium pricing: normal-price model with consistent forward/vol ensuring put-call parity
 
 Slippage assumption: 0.5 points per side (1 point round-trip) on Bank Nifty options.
 """
@@ -187,74 +187,119 @@ def generate_spot_path(pattern: dict, regime: str, rng: random.Random) -> list[f
     return [round(s, 2) for s in spots]
 
 
-def generate_premium_paths(spots: list[float], pattern: dict, dte_bucket: str, regime: str, rng: random.Random) -> tuple[list[float], list[float], float]:
-    """Generate call and put LTP paths from spot path and learned premium behaviour.
+# Realistic intraday theta decay for weekly Bank Nifty options (% of combined
+# straddle premium lost over a full trading session).
+THETA_DECAY_PCT = {
+    "DTE5": {"calm": 11, "whipsaw": 8, "trending": 6, "volatile": 4},
+    "DTE4": {"calm": 16, "whipsaw": 12, "trending": 8, "volatile": 5},
+    "DTE3": {"calm": 15, "whipsaw": 11, "trending": 8, "volatile": 5},
+    "DTE2": {"calm": 12, "whipsaw": 8, "trending": 5, "volatile": 3},
+    "DTE1": {"calm": 5, "whipsaw": 3, "trending": 2, "volatile": 1},
+}
 
-    Returns (call_ltps, put_ltps, atm_strike).
+_SQRT_2PI = math.sqrt(2 * math.pi)
+
+
+def _normal_pdf(x: float) -> float:
+    return math.exp(-0.5 * x * x) / _SQRT_2PI
+
+
+def _normal_cdf(x: float) -> float:
+    return 0.5 * (1 + math.erf(x / math.sqrt(2)))
+
+
+def _normal_call(forward: float, strike: float, sd: float) -> float:
+    """Bachelier (normal) call price: C = (F-K)*N(d) + sd*n(d)."""
+    if sd <= 0:
+        return max(forward - strike, 0.0)
+    d = (forward - strike) / sd
+    return (forward - strike) * _normal_cdf(d) + sd * _normal_pdf(d)
+
+
+def _normal_put(forward: float, strike: float, sd: float) -> float:
+    """Bachelier (normal) put price: P = (K-F)*N(-d) + sd*n(d).  Satisfies C - P = F - K."""
+    if sd <= 0:
+        return max(strike - forward, 0.0)
+    d = (forward - strike) / sd
+    return (strike - forward) * _normal_cdf(-d) + sd * _normal_pdf(d)
+
+
+def _solve_sd_for_straddle(forward: float, strike: float, target_straddle: float) -> float:
+    """Find the normal-model sd that produces a given ATM straddle premium."""
+    lo, hi = 0.01, max(500, target_straddle * 3)
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        straddle = _normal_call(forward, strike, mid) + _normal_put(forward, strike, mid)
+        if straddle > target_straddle:
+            hi = mid
+        else:
+            lo = mid
+    return (lo + hi) / 2
+
+
+def generate_premium_paths(spots: list[float], pattern: dict, dte_bucket: str, regime: str, rng: random.Random) -> tuple[list[float], list[float], float]:
+    """Generate parity-consistent CE/PE paths using a normal pricing model.
+
+    At every tick, CE and PE are priced from the same (forward, strike, vol),
+    guaranteeing CE - PE = Forward - Strike (put-call parity).
     """
     n = len(spots)
     spot0 = spots[0]
+    dte_num = int(dte_bucket[-1])
 
-    # ATM strike: round to nearest 100 for Bank Nifty
     atm_strike = round(spot0 / 100) * 100
 
-    # Initial premiums: split combined premium roughly 50/50 adjusted for spot vs strike
+    # Forward = spot + basis. Basis is small (cost of carry minus dividends),
+    # typically a few points for BN weeklies, decaying to 0 at expiry.
+    # Positive basis means forward > spot (normal for equity index).
+    initial_basis = rng.uniform(1.0, 5.0) * (dte_num / 5)
+
     combined = pattern["premium_level"]
-    # Call slightly higher if spot > strike, put slightly higher if spot < strike
-    skew = (spot0 - atm_strike) / 100
-    call0 = combined / 2 + skew * 2
-    put0 = combined / 2 - skew * 2
-    call0 = max(call0, 5)
-    put0 = max(put0, 5)
+    forward0 = spot0 + initial_basis
+    sd0 = _solve_sd_for_straddle(forward0, atm_strike, combined)
 
-    # Intraday time decay profile: front-loaded for DTE1, more linear for DTE5
-    dte_num = int(dte_bucket[-1])
-    decay_total = pattern["decay_pct"] / 100  # fraction of premium that decays
+    # Theta decay: sd² decays proportionally (vol decays as sqrt of remaining time value)
+    decay_total = THETA_DECAY_PCT[dte_bucket][regime] / 100
+    decay_total *= (1 + rng.uniform(-0.15, 0.15))
 
-    call_ltps = [round(call0, 2)]
-    put_ltps = [round(put0, 2)]
+    # Convex decay curve exponent
+    alpha = 1.0 + 0.4 * (6 - dte_num)
 
-    # Premium sensitivity to spot: empirical delta-like behaviour
-    # ATM options have delta ~0.5, so premium changes ~0.5 per point of spot move
-    # But with vol and time, this varies
-    base_delta = 0.45 + 0.05 * rng.random()
+    # Mean-reverting vol noise (perturbation to sd, not to prices)
+    vol_noise_amp = {"calm": 0.3, "whipsaw": 1.0, "trending": 0.7, "volatile": 1.5}[regime]
+    vol_noise_revert = 0.02
+    vol_noise_state = 0.0
 
-    for i in range(1, n):
+    call_ltps = []
+    put_ltps = []
+
+    for i in range(n):
         t_frac = i / n
-        spot_move = spots[i] - spots[i - 1]
-        spot_from_strike = spots[i] - atm_strike
 
-        # Time decay: exponential for DTE1, linear for DTE5
-        if dte_num <= 2:
-            # Accelerating decay, especially in last 2 hours
-            if t_frac > 0.75:
-                decay_rate = decay_total * 3.0 / n
-            elif t_frac > 0.5:
-                decay_rate = decay_total * 1.5 / n
-            else:
-                decay_rate = decay_total * 0.5 / n
-        else:
-            decay_rate = decay_total / n
+        # Basis decays linearly toward 0 at session end
+        basis = initial_basis * (1 - t_frac)
+        forward = spots[i] + basis
 
-        # Delta: how much option price changes per point of spot
-        call_delta = base_delta + 0.0005 * spot_from_strike
-        call_delta = max(0.1, min(0.9, call_delta))
-        put_delta = call_delta - 1  # put delta = call delta - 1
+        # For ATM normal model: straddle ≈ 0.798 * sd, so sd decays
+        # proportionally to straddle premium target
+        cum_decay = decay_total * (t_frac ** alpha)
+        sd_ratio = max(1 - cum_decay, 0.01)
+        sd_clean = sd0 * sd_ratio
 
-        noise_scale = 0.1 if regime == "calm" else (0.3 if regime == "volatile" else 0.15)
+        # Add mean-reverting vol noise
+        if i > 0:
+            vol_noise_state += rng.gauss(0, vol_noise_amp) - vol_noise_revert * vol_noise_state
+        sd = max(sd_clean + vol_noise_state, 1.0)
 
-        call_change = call_delta * spot_move - decay_rate * call_ltps[-1] + rng.gauss(0, noise_scale)
-        put_change = put_delta * spot_move - decay_rate * put_ltps[-1] + rng.gauss(0, noise_scale)
+        ce = _normal_call(forward, atm_strike, sd)
+        pe = _normal_put(forward, atm_strike, sd)
 
-        new_call = max(call_ltps[-1] + call_change, 0.05)
-        new_put = max(put_ltps[-1] + put_change, 0.05)
+        # Floor at tick size, round to 0.05
+        ce = round(max(round(ce / 0.05) * 0.05, 0.05), 2)
+        pe = round(max(round(pe / 0.05) * 0.05, 0.05), 2)
 
-        # Round to tick size (0.05 for Bank Nifty options)
-        new_call = round(round(new_call / 0.05) * 0.05, 2)
-        new_put = round(round(new_put / 0.05) * 0.05, 2)
-
-        call_ltps.append(new_call)
-        put_ltps.append(new_put)
+        call_ltps.append(ce)
+        put_ltps.append(pe)
 
     return call_ltps, put_ltps, atm_strike
 
@@ -341,12 +386,22 @@ def main():
             exit_prem = rows[-1]["call_ltp"] + rows[-1]["put_ltp"]
             decay = (entry_prem - exit_prem) / entry_prem * 100 if entry_prem > 0 else 0
 
+            # Parity check: CE - PE should equal Forward - Strike within bid-ask
+            parity_residuals = []
+            for r in rows:
+                # Forward ≈ spot + basis; we check CE - PE vs spot - strike as proxy
+                parity_gap = (r["call_ltp"] - r["put_ltp"]) - (r["spot"] - r["call_strike"])
+                parity_residuals.append(abs(parity_gap))
+            max_parity_gap = max(parity_residuals)
+            median_parity_gap = sorted(parity_residuals)[len(parity_residuals) // 2]
+
             entry = dict(
                 feed_id=feed_id,
                 filename=fname,
+                source_type="SYNTHETIC",
                 dte_bucket=dte,
                 regime=regime,
-                source=pattern["source"],
+                pattern_source=pattern["source"],
                 n_real_days=pattern["n_real_days"],
                 n_rows=len(rows),
                 trade_date=SYNTH_DATES[dte].isoformat(),
@@ -358,12 +413,15 @@ def main():
                 entry_premium=round(entry_prem, 2),
                 exit_premium=round(exit_prem, 2),
                 decay_pct=round(decay, 2),
+                max_parity_gap=round(max_parity_gap, 2),
+                median_parity_gap=round(median_parity_gap, 2),
                 lot_size=LOT_SIZE,
                 slippage_per_side=SLIPPAGE_PER_SIDE,
             )
             manifest.append(entry)
             print(f"    -> {len(rows)} rows, spot range={spot_range:.0f} pts, "
-                  f"premium {entry_prem:.0f}->{exit_prem:.0f} ({decay:.1f}% decay)")
+                  f"premium {entry_prem:.0f}->{exit_prem:.0f} ({decay:.1f}% decay), "
+                  f"parity gap: median={median_parity_gap:.2f} max={max_parity_gap:.2f}")
 
     # Write manifest
     manifest_path = OUT_DIR / "manifest.json"
@@ -376,8 +434,9 @@ def main():
     print(f"{'ID':>3} {'Bucket':>12} {'Source':>12} {'Rows':>7} {'Spot Range':>12} {'Entry Prem':>12} {'Decay%':>8}")
     print("-" * 70)
     for e in manifest:
-        print(f"{e['feed_id']:>3} {e['dte_bucket']+'_'+e['regime']:>12} {e['source']:>12} "
-              f"{e['n_rows']:>7} {e['spot_range']:>12.0f} {e['entry_premium']:>12.0f} {e['decay_pct']:>7.1f}%")
+        print(f"{e['feed_id']:>3} {e['dte_bucket']+'_'+e['regime']:>12} {e['source_type']:>10} "
+              f"{e['n_rows']:>7} {e['spot_range']:>10.0f} {e['entry_premium']:>10.0f} {e['decay_pct']:>7.1f}% "
+              f"parity:{e['median_parity_gap']:>5.2f}/{e['max_parity_gap']:.2f}")
 
 
 if __name__ == "__main__":

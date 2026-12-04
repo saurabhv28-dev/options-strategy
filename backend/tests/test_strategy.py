@@ -50,13 +50,15 @@ def test_resample_and_summary_labels():
 
 # ------------------------------------------------------------ scoring
 CTX = dict(vix=14.8, intraday=dict(direction='SIDEWAYS', conviction='LOW', volatility_trend='STABLE'),
-           premium_rank=dict(percentile_rank=62, window='1Y'), dte=3, stats={})
+           premium_rank=dict(percentile_rank=62, window='1Y'), dte=3, stats={},
+           theta_stall=dict(status='OK', verdict='CLEAR', count=0, total=3))
 
 
 def test_scores_drop_missing_factors_and_withhold_when_thin():
     s = score_strategy('PLAIN_STRADDLE', CTX)
-    assert s['status'] == 'SCORED' and s['missing'] == ['history'] and s['weight_used'] == 85
-    assert s['score'] == round(100 * (20 * .8 + 25 * .9 + 20 * .7 + 20 * .5) / 85)
+    assert s['status'] == 'SCORED' and s['missing'] == ['history']
+    assert s['weight_used'] == 85
+    assert s['score'] == round(100 * (15 * .8 + 25 * .9 + 15 * .7 + 15 * .8 + 15 * .5) / 85)
     thin = score_strategy('PLAIN_STRADDLE', dict(dte=3))
     assert thin['score'] is None and thin['status'] == 'INSUFFICIENT_EVIDENCE'
     assert 'not a probability' in s['note']
@@ -113,9 +115,9 @@ def lab(db):
 def test_overview_scores_previews_and_reports_paper_mode(lab):
     m, app, ex, c = lab
     body = c.get('/api/v1/strategy-lab/overview?index=NIFTY').json()
-    assert body['expiry'] == EXPIRY and body['execution']['mode'] == 'PAPER' and body['execution']['live_orders'] == 'DISABLED_ON_SERVER'
+    assert body['expiry'] in {e['expiry'] for e in body['expiries']} and body['execution']['mode'] == 'PAPER' and body['execution']['live_orders'] == 'DISABLED_ON_SERVER'
     keys = [s['key'] for s in body['strategies']]
-    assert keys == ['PLAIN_STRADDLE', 'IRON_CONDOR', 'DYNAMIC_LEG_CUTTING']
+    assert keys == ['PLAIN_STRADDLE', 'IRON_CONDOR', 'DYNAMIC_LEG_CUTTING', 'PROGRESSIVE_BOUNDARY_STRADDLE', 'DOUBLE_DIAGONAL']
     straddle = body['strategies'][0]['preview']
     assert straddle['status'] == 'OK' and straddle['atm'] == 25600.0 and straddle['lot_size'] == 65
     assert [l['price_basis'] for l in straddle['legs']] == ['BID', 'BID']
@@ -140,12 +142,9 @@ def test_execute_mark_adjust_and_close_in_rupees(lab):
     pe = next(l for l in d['legs'] if l['option_type'] == 'PE')
     assert pe['pnl_rupees'] < 0 < next(l for l in d['legs'] if l['option_type'] == 'CE')['pnl_rupees']
     assert d['totals']['pnl_rupees'] == pytest.approx(sum(l['pnl_rupees'] for l in d['legs']))
-    assert {s['source'] for s in d['suggestions']} >= {'ADD_WINGS', 'CLOSE_ALL'} and d['auto_supported']
-    wings = next(s for s in d['suggestions'] if s['source'] == 'ADD_WINGS')
-    assert all(i['action'] == 'BUY' and i['quantity'] == 130 for i in wings['items']) and wings['net_cash_rupees'] < 0
-    # Execute only the call wing from the suggestion.
-    item = {k: wings['items'][0][k] for k in ('action', 'option_type', 'strike', 'lots')}
-    d = c.post(f"/api/v1/execution/runs/{run['id']}/apply", json=dict(items=[item], source='SUGGESTION:ADD_WINGS')).json()
+    assert not d['suggestions'] and not d['auto_supported']
+    item = dict(action='BUY', option_type='CE', strike=25800, lots=2)
+    d = c.post(f"/api/v1/execution/runs/{run['id']}/apply", json=dict(items=[item])).json()
     assert len(d['legs']) == 3 and d['totals']['adjustments'] == 1 and d['events'][0]['kind'] == 'ADJUSTMENT'
     # Close one leg, then the rest; realized P&L equals the sum of the closed legs.
     d = c.post(f"/api/v1/execution/runs/{run['id']}/legs/close", json=dict(leg_ids=[pe['id']])).json()
@@ -173,27 +172,20 @@ def test_fills_refuse_stale_quotes_and_respect_limits(lab, monkeypatch):
     assert 'MARKET_CLOSED' in c.get('/api/v1/strategy-lab/overview').json()['execution']['blockers']
 
 
-def test_auto_mode_stop_loss_and_pending_confirmation(lab):
+def test_dynamic_position_stop_is_strict_and_ignores_legacy_settings(lab, monkeypatch):
     m, app, ex, c = lab
     run = c.post('/api/v1/strategy-lab/execute', json=dict(strategy='DYNAMIC_LEG_CUTTING', index='NIFTY', expiry=EXPIRY, max_loss=100000,
                                                            adjust_mode='AUTO_CONFIRM')).json()
-    # A pending action is created from an M5 pattern and only filled after confirmation.
-    pattern = dict(pattern='VOL_EXPANSION', urgency='HIGH', confidence=0.8, signals={}, adjustment=dict(description='d', risk='r'))
-    ex.analysis = lambda r: dict(status='OK', patterns=[pattern])
-    ex.supervise(run['id'])
-    d = c.get('/api/v1/execution/runs/' + run['id']).json()
-    action = next(e for e in d['events'] if e['kind'] == 'ACTION')
-    assert action['status'] == 'PENDING' and len(d['legs']) == 2
-    ex.supervise(run['id'])     # no duplicate while one is pending
-    assert sum(1 for e in c.get('/api/v1/execution/runs/' + run['id']).json()['events'] if e['kind'] == 'ACTION') == 1
-    d = c.post(f"/api/v1/execution/runs/{run['id']}/actions/{action['id']}/confirm").json()
-    assert 'legs' in d, d
-    assert len(d['legs']) == 4 and next(e for e in d['events'] if e['id'] == action['id'])['status'] == 'APPLIED'
-    # Max-loss stop: in auto modes the position is closed at market.
-    c.put(f"/api/v1/execution/runs/{run['id']}/mode", json=dict(adjust_mode='AUTO', max_loss=1))
-    m.clock.now += timedelta(minutes=1)
-    tick_all(m, {'NIFTY': 25311.7, 'BANKNIFTY': 63425.9})
-    ex.supervise(run['id'])
+    assert run['config']['max_loss'] == 10_000 and run['config']['adjust_mode'] == 'MANUAL'
+    current = ex.run(run['id'])
+    current['config'].update(max_loss=5000, adjust_mode='AUTO')
+    net = -10_000
+    with monkeypatch.context() as patch:
+        patch.setattr(ex, 'view', lambda run: {'totals': {'net_pnl_rupees': net}})
+        ex.fast(current, m.clock())
+        assert ex.run(run['id'])['status'] == 'OPEN'
+        net = -10_000.01
+        ex.fast(current, m.clock())
     d = c.get('/api/v1/execution/runs/' + run['id']).json()
     assert d['status'] == 'CLOSED' and any(e['kind'] == 'CLOSED' and e.get('source') == 'STOP_LOSS' for e in d['events'])
 

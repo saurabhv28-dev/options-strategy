@@ -40,3 +40,25 @@ def mount_replay(app, replay: ReplayManager):
     @app.post("/api/v1/replay/stop")
     def stop_replay():
         return replay.stop()
+
+    @app.get("/api/v1/replay/active")
+    def replay_active():
+        return replay.replay_status()
+
+    @app.get("/api/v1/replay/runs")
+    def replay_runs():
+        """Return the active replay as a Run list, compatible with the Positions page."""
+        run = replay.as_run()
+        if not run:
+            return {"status": "OK", "runs": [], "book": "REPLAY"}
+        return {"status": "OK", "runs": [run], "book": "REPLAY"}
+
+    @app.get("/api/v1/replay/runs/{run_id}")
+    def replay_run_detail(run_id: str):
+        """Return replay RunDetail, compatible with the Positions page RunView."""
+        if run_id != "replay-live":
+            raise HTTPException(status_code=404, detail="Not a replay run")
+        detail = replay.as_run_detail()
+        if not detail:
+            raise HTTPException(status_code=404, detail="No active replay")
+        return detail

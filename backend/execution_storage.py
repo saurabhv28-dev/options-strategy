@@ -40,7 +40,7 @@ legs = sa.Table(
     sa.Column('entry_basis', sa.String(4), nullable=False),
     sa.Column('entry_at', UTCDT, nullable=False),
     sa.Column('exit_price', PRICE),
-    sa.Column('exit_basis', sa.String(4)),
+    sa.Column('exit_basis', sa.String(32)),
     sa.Column('exit_at', UTCDT),
     sa.Column('status', sa.String(8), nullable=False),
     sa.Column('segment', sa.Integer, nullable=False),

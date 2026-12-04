@@ -1,10 +1,10 @@
-"""M6 Strategy Lab: market-fit scores, leg construction and adjustment suggestions (pure functions, no I/O).
+"""M8 Strategy Lab: market-fit scores, leg construction and adjustment suggestions (pure functions, no I/O).
 
 A fit score is a weighted rule score (0-100) of how well the current market suits a strategy. It is NOT a
 probability of profit and has not been calibrated. Factors without inputs are listed as missing and their
 weight is removed, never guessed; below half the total weight the score is withheld.
 """
-ENGINE_VERSION = 'm6-strategy-1.0'
+ENGINE_VERSION = 'm8-strategy-1.0'
 
 STRATEGIES = {
     'PLAIN_STRADDLE': dict(name='Plain Straddle', structure='Sell ATM call and ATM put at the same strike.',
@@ -13,20 +13,20 @@ STRATEGIES = {
     'IRON_CONDOR': dict(name='Iron Condor', structure='Sell an OTM call and put, buy further OTM wings.',
                         risk='DEFINED', adjustable=False,
                         description='Less premium, but the wings cap the loss. Suits range-bound markets with some directional risk.'),
-    'DYNAMIC_LEG_CUTTING': dict(name='Dynamic Leg Cutting', structure='Sell ATM straddle; M5 patterns roll, hedge or cut legs.',
+    'DYNAMIC_LEG_CUTTING': dict(name='Dynamic Leg Cutting', structure='Sell an ATM call and put at the same strike.',
                                 risk='CAPPED_BY_STOP', adjustable=True,
-                                description='Straddle monitored by the six M5 loss patterns. Adjustments follow the detected pattern; a max-loss stop exits.'),
-    'POINT_TRACKER': dict(name='Point Tracker', structure='straddle',
-                          risk='moderate', adjustable=True,
-                          description='Simple point-based straddle with flat thresholds'),
-    'PROGRESSIVE_BOUNDARY_STRADDLE': dict(name='Progressive Boundary Straddle',
-                          structure='Sell ATM call and ATM put; boundaries tighten as profit grows.',
-                          risk='UNLIMITED', adjustable=False,
-                          description='Captures premium decay with progressive boundary tightening. Exits both legs when NIFTY breaches a boundary.'),
+                                description='Closes both legs on the position loss stop or at the 15:15 IST square-off.'),
+    'PROGRESSIVE_BOUNDARY_STRADDLE': dict(name='Progressive Boundary Straddle', structure='Sell ATM straddle; boundaries tighten as profit grows.',
+                                          risk='BOUNDED_BY_BREACH', adjustable=False,
+                                          description='Sells ATM CE + PE, sets price boundaries at ±30% of premium. Milestones tighten the range; a breach exits both legs.'),
+    'DOUBLE_DIAGONAL': dict(name='Double Diagonal', structure='Buy monthly OTM hedges; sell weekly OTM shorts, every week.',
+                            risk='DEFINED_BY_HEDGES', adjustable=True,
+                            description='Weekly premium income on top of monthly protection. Held overnight; weekly shorts are booked and sold again each week.'),
 }
-SCORABLE = ('PLAIN_STRADDLE', 'IRON_CONDOR', 'DYNAMIC_LEG_CUTTING')
-WEIGHTS = dict(vix=20, regime=25, premium=20, structure=20, history=15)
-FACTOR_LABEL = dict(vix='India VIX level', regime='Regime alignment', premium='Premium richness', structure='Risk / structure', history='Paper track record')
+SCORABLE = ('PLAIN_STRADDLE', 'IRON_CONDOR', 'DYNAMIC_LEG_CUTTING', 'PROGRESSIVE_BOUNDARY_STRADDLE', 'DOUBLE_DIAGONAL')
+WEIGHTS = dict(vix=15, regime=25, premium=15, theta_stall=15, structure=15, history=15)
+FACTOR_LABEL = dict(vix='India VIX level', regime='Regime alignment', premium='Premium richness',
+                    theta_stall='Theta stall risk', structure='Risk / structure', history='Paper track record')
 MIN_WEIGHT_SHARE = 0.5
 MIN_HISTORY_RUNS = 5
 DEFAULTS = {'NIFTY': dict(short_offset=150, wing_width=150), 'BANKNIFTY': dict(short_offset=400, wing_width=400)}
@@ -40,18 +40,22 @@ def _clamp(x, lo=0.0, hi=10.0):
 def factor_vix(key, vix):
     if vix is None:
         return None, 'India VIX unavailable'
+    _VIX = {
+        'PLAIN_STRADDLE':                dict(low=4, normal=8, elevated=5, high=2),
+        'IRON_CONDOR':                   dict(low=3, normal=8, elevated=7, high=5),
+        'DYNAMIC_LEG_CUTTING':           dict(low=4, normal=9, elevated=7, high=4),
+        'PROGRESSIVE_BOUNDARY_STRADDLE': dict(low=5, normal=8, elevated=4, high=2),
+        'DOUBLE_DIAGONAL':               dict(low=4, normal=8, elevated=6, high=3),
+    }
+    t = _VIX[key]
     if vix < 11:
-        s = dict(PLAIN_STRADDLE=4, IRON_CONDOR=3, DYNAMIC_LEG_CUTTING=4)[key]
-        note = 'VIX %.2f is low: thin premium for sellers' % vix
+        s, note = t['low'], 'VIX %.2f is low: thin premium for sellers' % vix
     elif vix <= 18:
-        s = dict(PLAIN_STRADDLE=8, IRON_CONDOR=8, DYNAMIC_LEG_CUTTING=9)[key]
-        note = 'VIX %.2f is in the normal selling range' % vix
+        s, note = t['normal'], 'VIX %.2f is in the normal selling range' % vix
     elif vix <= 24:
-        s = dict(PLAIN_STRADDLE=5, IRON_CONDOR=7, DYNAMIC_LEG_CUTTING=7)[key]
-        note = 'VIX %.2f is elevated: rich premium but larger swings' % vix
+        s, note = t['elevated'], 'VIX %.2f is elevated: rich premium but larger swings' % vix
     else:
-        s = dict(PLAIN_STRADDLE=2, IRON_CONDOR=5, DYNAMIC_LEG_CUTTING=4)[key]
-        note = 'VIX %.2f is high: naked short premium is dangerous' % vix
+        s, note = t['high'], 'VIX %.2f is high: naked short premium is dangerous' % vix
     return s, note
 
 
@@ -59,19 +63,28 @@ def factor_regime(key, intraday, patterns=()):
     if not intraday or intraday.get('direction') in (None, 'INSUFFICIENT_EVIDENCE'):
         return None, 'Intraday regime has insufficient evidence'
     d, c, trend = intraday['direction'], intraday.get('conviction'), intraday.get('volatility_trend')
+    _SIDEWAYS = dict(PLAIN_STRADDLE=9, IRON_CONDOR=9, DYNAMIC_LEG_CUTTING=9, PROGRESSIVE_BOUNDARY_STRADDLE=9, DOUBLE_DIAGONAL=8)
+    _DIRECTIONAL = {
+        'LOW':      dict(PLAIN_STRADDLE=6, IRON_CONDOR=7, DYNAMIC_LEG_CUTTING=8, PROGRESSIVE_BOUNDARY_STRADDLE=6, DOUBLE_DIAGONAL=7),
+        'MODERATE': dict(PLAIN_STRADDLE=4, IRON_CONDOR=6, DYNAMIC_LEG_CUTTING=8, PROGRESSIVE_BOUNDARY_STRADDLE=5, DOUBLE_DIAGONAL=5),
+        'HIGH':     dict(PLAIN_STRADDLE=2, IRON_CONDOR=4, DYNAMIC_LEG_CUTTING=6, PROGRESSIVE_BOUNDARY_STRADDLE=3, DOUBLE_DIAGONAL=3),
+    }
+    _VOL_EXPAND = dict(PLAIN_STRADDLE=2, IRON_CONDOR=1, DYNAMIC_LEG_CUTTING=1, PROGRESSIVE_BOUNDARY_STRADDLE=2, DOUBLE_DIAGONAL=1)
+    _PATTERN_HIT = dict(PLAIN_STRADDLE=2, IRON_CONDOR=1, DYNAMIC_LEG_CUTTING=1, PROGRESSIVE_BOUNDARY_STRADDLE=2, DOUBLE_DIAGONAL=1)
+
     if d == 'SIDEWAYS':
-        s = dict(PLAIN_STRADDLE=9, IRON_CONDOR=9, DYNAMIC_LEG_CUTTING=9)[key]
+        s = _SIDEWAYS[key]
         note = 'Intraday regime is sideways'
     else:
-        table = dict(LOW=(6, 7, 8), MODERATE=(4, 6, 8), HIGH=(2, 4, 6))
-        s = table.get(c, table['MODERATE'])[list(STRATEGIES).index(key)]
+        row = _DIRECTIONAL.get(c, _DIRECTIONAL['MODERATE'])
+        s = row[key]
         note = 'Intraday regime is %s (%s conviction)' % (d.lower(), (c or 'unknown').lower())
     if trend == 'EXPANDING':
-        s -= dict(PLAIN_STRADDLE=2, IRON_CONDOR=1, DYNAMIC_LEG_CUTTING=1)[key]
+        s -= _VOL_EXPAND[key]
         note += '; volatility expanding'
     active = {p['pattern'] for p in patterns or ()}
     if active & {'SUDDEN_MOVE', 'VOL_EXPANSION', 'GAMMA_SQUEEZE'}:
-        s -= dict(PLAIN_STRADDLE=2, IRON_CONDOR=1, DYNAMIC_LEG_CUTTING=1)[key]
+        s -= _PATTERN_HIT[key]
         note += '; M5 sees ' + ', '.join(sorted(p.replace('_', ' ').lower() for p in active))
     return _clamp(s), note
 
@@ -82,7 +95,9 @@ def factor_premium(key, rank):
     pct, window = rank['percentile_rank'], rank.get('window', '1Y')
     s = 9 if pct >= 75 else 7 if pct >= 50 else 5 if pct >= 25 else 3
     if key == 'IRON_CONDOR':
-        s = min(9, s + 1) if pct < 50 else s   # wings make thin premium less costly to hold
+        s = min(9, s + 1) if pct < 50 else s
+    if key == 'DOUBLE_DIAGONAL':
+        s = min(9, s + 1) if pct >= 50 else max(1, s - 1)
     return s, 'ATM straddle at the %.0fth percentile of %s history for this DTE' % (pct, window)
 
 
@@ -95,9 +110,18 @@ def factor_structure(key, dte):
     elif key == 'IRON_CONDOR':
         s = 7 if dte <= 1 else 9
         note = 'Loss capped by the wings'
-    else:
+    elif key == 'DYNAMIC_LEG_CUTTING':
         s = 6 if dte <= 1 else 8
         note = 'Unlimited legs, but managed by patterns and a max-loss stop'
+    elif key == 'PROGRESSIVE_BOUNDARY_STRADDLE':
+        s = 5 if dte <= 1 else 7 if dte <= 5 else 6
+        note = 'Unlimited legs, but breach exits both legs together'
+    elif key == 'DOUBLE_DIAGONAL':
+        s = 4 if dte <= 1 else 8 if dte >= 3 else 6
+        note = 'Defined risk (hedges cap loss); held overnight'
+    else:
+        s = 5
+        note = 'Unknown structure'
     if dte <= 1:
         note += '; %d DTE gamma risk' % dte
     return s, note
@@ -111,10 +135,34 @@ def factor_history(key, stats):
     return _clamp(10 * rate), '%.0f%% of %d closed paper runs were profitable' % (100 * rate, stats['closed'])
 
 
+def factor_theta_stall(key, stall):
+    """stall: theta_stall() result dict with verdict (CLEAR/CAUTION/STALL) and count."""
+    if stall is None or stall.get('status') != 'OK':
+        return None, 'Theta stall data unavailable'
+    verdict = stall.get('verdict', 'WAIT')
+    count = stall.get('count', 0)
+    if verdict == 'WAIT':
+        return None, 'Theta stall not yet assessable'
+    _CLEAR = dict(PLAIN_STRADDLE=8, IRON_CONDOR=7, DYNAMIC_LEG_CUTTING=8, PROGRESSIVE_BOUNDARY_STRADDLE=8, DOUBLE_DIAGONAL=7)
+    _CAUTION = dict(PLAIN_STRADDLE=5, IRON_CONDOR=6, DYNAMIC_LEG_CUTTING=7, PROGRESSIVE_BOUNDARY_STRADDLE=4, DOUBLE_DIAGONAL=7)
+    _STALL = dict(PLAIN_STRADDLE=2, IRON_CONDOR=4, DYNAMIC_LEG_CUTTING=5, PROGRESSIVE_BOUNDARY_STRADDLE=2, DOUBLE_DIAGONAL=8)
+    if verdict == 'CLEAR':
+        s = _CLEAR[key]
+        note = 'Theta decay is normal (%d/3 stall signals)' % count
+    elif verdict == 'CAUTION':
+        s = _CAUTION[key]
+        note = 'Theta stall caution (%d/3 signals firing)' % count
+    else:
+        s = _STALL[key]
+        note = 'Theta stall detected (%d/3 signals firing) — premium not decaying' % count
+    return s, note
+
+
 def score_strategy(key, ctx):
-    """ctx: vix, intraday (M4 assessment), patterns (M5), premium_rank, dte, stats {key: {closed, wins}}."""
+    """ctx: vix, intraday (M4 assessment), patterns (M5), premium_rank, dte, stats {key: {closed, wins}}, theta_stall."""
     computed = dict(vix=factor_vix(key, ctx.get('vix')), regime=factor_regime(key, ctx.get('intraday'), ctx.get('patterns')),
-                    premium=factor_premium(key, ctx.get('premium_rank')), structure=factor_structure(key, ctx.get('dte')),
+                    premium=factor_premium(key, ctx.get('premium_rank')), theta_stall=factor_theta_stall(key, ctx.get('theta_stall')),
+                    structure=factor_structure(key, ctx.get('dte')),
                     history=factor_history(key, (ctx.get('stats') or {}).get(key)))
     factors, used, total = [], 0, 0.0
     for name, (s, note) in computed.items():
@@ -138,7 +186,7 @@ def snap(strikes, target):
 
 def leg_plan(key, atm, strikes, params):
     """[(action, option_type, strike)] for a new position."""
-    if key in ('PLAIN_STRADDLE', 'DYNAMIC_LEG_CUTTING', 'POINT_TRACKER', 'PROGRESSIVE_BOUNDARY_STRADDLE'):
+    if key in ('PLAIN_STRADDLE', 'DYNAMIC_LEG_CUTTING', 'PROGRESSIVE_BOUNDARY_STRADDLE'):
         return [('SELL', 'CE', atm), ('SELL', 'PE', atm)]
     off, wing = params['short_offset'], params['wing_width']
     sc, sp = snap(strikes, atm + off), snap(strikes, atm - off)
@@ -187,7 +235,7 @@ def preview(key, legs, lot_size, lots, max_loss=None):
         out['max_loss_basis'] = 'Widest wing minus net credit'
     elif key == 'DYNAMIC_LEG_CUTTING' and max_loss:
         out['max_loss_rupees'] = float(max_loss)
-        out['max_loss_basis'] = 'Max-loss stop (exit at market, slippage not included)'
+        out['max_loss_basis'] = 'Whole-position net loss trigger before slippage'
     else:
         out['max_loss_rupees'] = None
         out['max_loss_basis'] = 'Unlimited'

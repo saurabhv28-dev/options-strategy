@@ -8,3 +8,6 @@ backend/.env
 backend/.env.*
 backend/env
 backend/*.log
+backend/synth/nifty_today_feed/
+backend/synth/real_feeds/
+backend/synth/today_feed/

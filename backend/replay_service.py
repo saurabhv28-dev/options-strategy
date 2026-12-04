@@ -90,6 +90,21 @@ class ReplaySession:
         with self.lock:
             self.speed = speed
 
+    def _delta_2m(self):
+        """Seller-view rupee change of each leg over the last 2 minutes of replay time (falling premium is positive)."""
+        cur = self._cur
+        ts = cur["timestamp"]
+        if not isinstance(ts, datetime):
+            return None, None
+        j = min(self.tick, len(self.rows) - 1)
+        while j > 0 and (ts - self.rows[j]["timestamp"]).total_seconds() < 120:
+            j -= 1
+        old = self.rows[j]
+        if (ts - old["timestamp"]).total_seconds() < 120:
+            return None, None
+        return (round((old["call_ltp"] - cur["call_ltp"]) * self.lot_size, 2),
+                round((old["put_ltp"] - cur["put_ltp"]) * self.lot_size, 2))
+
     def state_snapshot(self) -> dict:
         """Current state in shapes the frontend PbsPanel and leg table expect."""
         with self.lock:
@@ -102,6 +117,7 @@ class ReplaySession:
 
             # pbs_view — REAL pbs_engine function
             pbs = pbs_view(self.pbs, spot, pnl_pts)
+            ce_d2, pe_d2 = self._delta_2m()
 
             # Legs in the same shape as RunDetail.legs
             legs = [
@@ -121,7 +137,7 @@ class ReplaySession:
                     "entry_at": self.rows[0]["timestamp"].isoformat() if isinstance(self.rows[0]["timestamp"], datetime) else self.rows[0]["timestamp"],
                     "entry_basis": "REPLAY",
                     "quote_status": "REPLAY",
-                    "premium_delta": None,
+                    "premium_delta": ce_d2,
                     "exit_price": round(call_ltp + SLIPPAGE_PER_SIDE, 2) if self.status == "FINISHED" else None,
                 },
                 {
@@ -140,7 +156,7 @@ class ReplaySession:
                     "entry_at": self.rows[0]["timestamp"].isoformat() if isinstance(self.rows[0]["timestamp"], datetime) else self.rows[0]["timestamp"],
                     "entry_basis": "REPLAY",
                     "quote_status": "REPLAY",
-                    "premium_delta": None,
+                    "premium_delta": pe_d2,
                     "exit_price": round(put_ltp + SLIPPAGE_PER_SIDE, 2) if self.status == "FINISHED" else None,
                 },
             ]
@@ -178,6 +194,7 @@ class ReplaySession:
                     "combined_premium": round(self.combined_premium, 2),
                     "slippage_total": round(SLIPPAGE_PER_SIDE * 4, 2),
                     "complete": True,
+                    "premium_change_rupees": round(ce_d2 + pe_d2, 2) if ce_d2 is not None and pe_d2 is not None else None,
                 },
                 "entry": {
                     "spot": self.entry_spot,
@@ -340,3 +357,88 @@ class ReplayManager:
                 return {"status": "NO_SESSION"}
             self.session.stop()
             return self.session.state_snapshot()
+
+    def is_active(self) -> bool:
+        with self.lock:
+            return self.session is not None and self.session.status == "RUNNING"
+
+    def replay_status(self) -> dict:
+        with self.lock:
+            if not self.session:
+                return {"active": False}
+            return {
+                "active": self.session.status == "RUNNING",
+                "feed_id": self.session.feed_id,
+                "status": self.session.status,
+                "spot": round(self.session._cur["spot"], 2) if self.session._cur else None,
+            }
+
+    def as_run(self) -> dict | None:
+        """Return replay position in the same shape as the Run type the positions page expects."""
+        with self.lock:
+            if not self.session:
+                return None
+            s = self.session
+            snap = s.state_snapshot()
+            is_open = s.status == "RUNNING"
+            pnl_pts = snap["totals"]["pnl_points"]
+            pnl_rs = snap["totals"]["pnl_rupees"]
+            return {
+                "id": "replay-live",
+                "strategy": "PROGRESSIVE_BOUNDARY_STRADDLE",
+                "index_symbol": "BANKNIFTY",
+                "expiry": "REPLAY",
+                "mode": "REPLAY",
+                "status": "OPEN" if is_open else "CLOSED",
+                "config": {"pbs_state": s.pbs, "feed_id": s.feed_id},
+                "opened_at": s.rows[0]["timestamp"].isoformat() if isinstance(s.rows[0]["timestamp"], datetime) else str(s.rows[0]["timestamp"]),
+                "closed_at": None if is_open else (s._cur["timestamp"].isoformat() if isinstance(s._cur["timestamp"], datetime) else str(s._cur["timestamp"])),
+                "realized_pnl": round(pnl_pts * s.lot_size, 2) if not is_open else None,
+                "charges_rupees": 0,
+                "net_pnl": round(pnl_pts * s.lot_size, 2) if not is_open else None,
+                "legs": snap["legs"],
+                "spot": snap["spot"],
+                "totals": {
+                    "pnl_rupees": pnl_rs,
+                    "partial_pnl_rupees": pnl_rs,
+                    "complete": not is_open,
+                    "entry_credit_rupees": round(snap["entry"]["credit"] * s.lot_size, 2),
+                    "pnl_pct_of_credit": round(100 * pnl_pts / snap["entry"]["credit"], 1) if snap["entry"]["credit"] else None,
+                    "open_legs": 2 if is_open else 0,
+                    "closed_legs": 0 if is_open else 2,
+                    "adjustments": 0,
+                    "charges_paid_rupees": 0,
+                    "est_exit_charges_rupees": 0,
+                    "net_pnl_rupees": pnl_rs,
+                    "partial_net_pnl_rupees": pnl_rs,
+                    "momentum_pct": None,
+                    "nifty_change_pts": None,
+                    "premium_change_pts": None,
+                    "momentum_samples": None,
+                },
+            }
+
+    def as_run_detail(self) -> dict | None:
+        """Return replay position in RunDetail shape (Run + extras)."""
+        run = self.as_run()
+        if not run:
+            return None
+        with self.lock:
+            if not self.session:
+                return None
+            snap = self.session.state_snapshot()
+        run["broker_activity"] = []
+        run["analysis"] = {"status": "NOT_AVAILABLE", "patterns": []}
+        run["suggestions"] = []
+        run["events"] = [
+            {"id": "replay-entry", "at": run["opened_at"], "kind": "ENTRY", "status": "FILLED", "message": f"Replay entry from feed {snap['feed_id']}"},
+        ]
+        if snap.get("exit_reason"):
+            run["events"].append({"id": "replay-exit", "at": run.get("closed_at") or run["opened_at"], "kind": "EXIT", "status": "FILLED", "message": snap["exit_reason"]})
+        run["adjustable"] = False
+        run["auto_supported"] = False
+        run["adjust_modes"] = []
+        run["exit"] = None
+        run["pbs"] = snap.get("pbs")
+        run["diagonal"] = None
+        return run

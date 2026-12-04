@@ -1,173 +1,319 @@
 import React from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { act, get, ist, istDate, num, rs, stratName, tone, words } from './api';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { get, ist, num, pts, rs, shortExpiry, stratName, tone, useDesk, words, type Run } from './api';
+import { PBS } from './pbs-entry';
 
-type Change = { where: string; param: string; current: unknown; proposed: unknown } | null;
-type Decision = { status: 'IMPLEMENTED' | 'DISMISSED'; note: string | null; at: string; session_date: string | null } | null;
-type Finding = { key: string; area: string; severity: 'ACTION' | 'WATCH' | 'INFO'; title: string; detail: string; recommendation: string; change: Change;
-  sample: number | null; seen: number; sessions: string[]; status: 'READY' | 'BACK_AFTER_CHANGE' | 'REPEATING' | 'NEW' | 'DISMISSED'; decision?: Decision };
-type DecisionRow = { category: string; confirmed: boolean; leg: string; side: string; at: string; exit_price: number; end_price: number | null; effect_rupees?: number; worst_avoided_rupees?: number | null; reversed?: boolean };
-type RunReview = { id: string; strategy: string; index: string; mode: string; status: string; realized_net: number | null; hold_to_close_net: number | null; exits_vs_hold: number | null;
-  peak_gross: number | null; fit_score: number | null; decisions: DecisionRow[]; reentries: { leg: string; result_rupees: number | null; cut_again: boolean }[];
-  holds: { at: string; net_at_hold: number | null; final_net: number | null; effect_rupees: number | null }[]; loss_prompts: number };
-type HorizonReview = { label: string; small_sample: boolean; today: { assessments: number; called: number; scored: number; hits: number; pending: number; high_conviction_misses: unknown[] };
-  window: { scored: number; hits: number; accuracy: number | null; naive_class: string | null; naive_accuracy: number | null; by_conviction: Record<string, { n: number; accuracy: number | null }>;
-    vol_trend: { n: number; accuracy: number | null }; items: Record<string, { weight: number; calls: number; accuracy: number | null }> } };
-type PatternReview = { status: string; expiry?: string; minutes: number; patterns?: Record<string, { alarms: number; right: number; false: number; mixed: number; precision: number | null }>;
-  spikes?: { at: string; rise_pct: number; caught: boolean }[]; benchmark?: { seller_points: number; worst_points: number; start_points: number; anchor_strike: number } };
-type Report = { id: string; session_date: string; created_at: string; trigger: string; status: string; engine_version: string;
-  summary: { net_rupees: number; runs: number; exits_vs_hold: number | null; decisions: number; benchmark_points: number | null; regime_hits: number; regime_scored: number; regime_pending: number;
-    alarms_right: number; alarms_false: number; findings: number; ready: number; repeating: number };
-  record: { regime: Record<string, HorizonReview>; patterns: Record<string, PatternReview>; runs: RunReview[]; data: Record<string, number | null>;
-    calibration: { samples: number; buckets: { range: string; n: number; mean_forward_rupees: number | null }[] }; entry: { runs: number; high_fit: { n: number; mean_net: number | null }; low_fit: { n: number; mean_net: number | null } };
-    notes: string[]; window_sessions: string[] };
-  findings: Finding[] };
-type ReportRow = { session_date: string; created_at: string; trigger: string; status: string; summary: Report['summary'] };
-type Recurring = { window: string[]; rule: string; items: (Omit<Finding, 'status' | 'sessions'> & { sessions: string[]; seen: number; window: number; ready: boolean; decision: Decision })[] };
+const CUTTER = 'DYNAMIC_LEG_CUTTING';
+const STRADDLES = [PBS, CUTTER, 'PLAIN_STRADDLE'];
+const BOOKS = { PAPER: 'Paper', LIVE: 'Real' } as const;
+type Book = keyof typeof BOOKS;
+type PremiumSession = { session_date: string; expiry: string; basis: string; valid: number };
+type FeedBar = { minute: string; kind: string; name: string; strike: number | null; close: number | null; ticks: number };
+type PricePoint = { time: number; premium: number | null; call: number | null; put: number | null; spot: number | null };
+type Execution = Run & { events: { kind: string; record: { source?: string } }[] };
+type ReviewReport = { status: string; record: { runs: { id: string; hold_to_close_net: number | null }[]; parameters?: { exit?: { square_off?: string } } } };
+type Rise = { from: number; to: number; points: number; percent: number; call: number | null; put: number | null; spot: number | null };
+type ThetaSignal = { name: string; label: string; fired: boolean; ready: boolean; value: number | null; display: string; threshold: string; detail: string };
+type ThetaPremiumMove = { window: string; start_premium: number; end_premium: number; premium_rise: number; rise_pct: number; call_delta: number | null; put_delta: number | null };
+type ThetaStallData = { status: string; reason?: string; signals: ThetaSignal[]; verdict: string; count: number; total: number;
+  premium_moves: ThetaPremiumMove[]; strike: number | null; strikes: number[]; data_through: string | null;
+  first_minute: string | null; expected_minutes: number; valid_minutes: number };
 
-const fmt = (v: unknown) => Array.isArray(v) ? v.join(' / ') : String(v);
-const pct = (v: number | null | undefined) => v == null ? '—' : Math.round(100 * v) + '%';
-const day = (d: string) => istDate(d + 'T06:00:00Z');
-const STATUS: Record<string, [string, string]> = { READY: ['Ready to implement', 'real'], BACK_AFTER_CHANGE: ['Back after a change', 'warn'], REPEATING: ['Repeating', 'warn'], NEW: ['New today', ''], DISMISSED: ['Dismissed', ''] };
-const RULE: Record<string, string> = { TARGET: 'Profit target', TRAIL: 'Trailing floor', DANGER: 'Danger exit', TRIGGER: 'Instant trigger', HALF_BOOK: 'Half booking', MAX_LOSS: 'Max loss',
-  LEG_STOP: 'Fixed leg stop', LEG_JUMP: 'Leg premium jump', LEG_SUDDEN: 'Sudden move', LEG_THREAT: 'Leg threat score', LEG_CUT: 'Leg cut', MANUAL: 'Your close' };
-const ruleName = (c: string) => RULE[c] || (c.startsWith('PATTERN:') ? words(c.slice(8)) : words(c));
+function sessionDate(value: Date) {
+  return value.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+}
 
-function FindingCard({ f, session, onDecide }: { f: Finding; session: string; onDecide: (key: string, status: string) => Promise<void> }) {
-  const [busy, setBusy] = React.useState(false);
-  const [label, cls] = STATUS[f.status] || [f.status, ''];
-  const go = async (s: string) => { setBusy(true); try { await onDecide(f.key, s); } finally { setBusy(false); } };
-  return <li className={'rv-f ' + f.severity.toLowerCase() + (f.status === 'DISMISSED' ? ' muted-f' : '')}>
-    <div className="rv-fh"><span className="tag">{words(f.area)}</span><span className={'tag ' + (f.severity === 'ACTION' ? 'real' : f.severity === 'WATCH' ? 'warn' : '')}>{words(f.severity)}</span>
-      <span className={'tag ' + cls}>{label}</span><span className="lbl">seen {f.seen} of last 5{f.sample != null ? ` · sample ${f.sample}` : ''}</span></div>
-    <b className="rv-ft">{f.title}</b>
-    <p>{f.detail}</p>
-    <p className="rv-rec"><span className="lbl">Recommendation</span> {f.recommendation}</p>
-    {f.change && <p className="rv-chg"><code>{f.change.param}</code> in <code>{f.change.where}</code>: {fmt(f.change.current)} → <b>{fmt(f.change.proposed)}</b></p>}
-    <div className="rv-act">
-      {f.decision ? <><span className="lbl">{words(f.decision.status)} {istDate(f.decision.at)}{f.decision.note ? ' · ' + f.decision.note : ''}</span><button className="btn sm" disabled={busy} onClick={() => go('CLEAR')}>Undo</button></>
-        : <>{f.change && f.severity !== 'INFO' && <button className="btn sm" disabled={busy} onClick={() => go('IMPLEMENTED')}>Mark implemented</button>}
-          <button className="btn sm" disabled={busy} onClick={() => go('DISMISSED')}>Dismiss</button></>}
-      <span className="lbl" style={{ marginLeft: 'auto' }}>{f.key}</span>
+function entryPair(run: Execution) {
+  const legs = run.legs.filter(l => l.opened_by === 'ENTRY');
+  const call = legs.find(l => l.side === 'SELL' && l.option_type === 'CE');
+  const put = legs.find(l => l.side === 'SELL' && l.option_type === 'PE');
+  if (legs.length !== 2 || !call || !put || call.strike !== put.strike || call.quantity !== put.quantity || call.quantity <= 0) return null;
+  return { strike: call.strike, quantity: call.quantity };
+}
+
+function premiumPath(rows: FeedBar[], index: string, strike: number, from: string, through: string): PricePoint[] {
+  const byMinute = new Map<number, PricePoint>();
+  const start = Date.parse(from), end = Date.parse(through);
+  for (let time = start; time <= end; time += 60_000) {
+    byMinute.set(time, { time, premium: null, call: null, put: null, spot: null });
+  }
+  for (const row of rows) {
+    const point = byMinute.get(Date.parse(row.minute));
+    if (!point || row.name !== index || row.close == null || row.close <= 0 || row.ticks <= 0) continue;
+    if (row.kind === 'INDEX') point.spot = row.close;
+    if (row.strike === strike && row.kind === 'CE') point.call = row.close;
+    if (row.strike === strike && row.kind === 'PE') point.put = row.close;
+  }
+  for (const point of byMinute.values()) {
+    if (point.call != null && point.put != null) point.premium = point.call + point.put;
+  }
+  return [...byMinute.values()];
+}
+
+const change = (from: number | null, to: number | null) => from == null || to == null ? null : to - from;
+
+function largestRises(path: PricePoint[], minutes: number) {
+  const candidates: Rise[] = [];
+  let consecutive = 0;
+  for (let i = 0; i < path.length; i++) {
+    const end = path[i];
+    consecutive = end.premium == null ? 0 : consecutive + 1;
+    if (consecutive <= minutes || end.premium == null) continue;
+    const start = path[i - minutes];
+    if (start.premium == null || start.premium <= 0 || end.premium <= start.premium) continue;
+    const points = end.premium - start.premium;
+    candidates.push({ from: start.time, to: end.time, points, percent: 100 * points / start.premium,
+      call: change(start.call, end.call), put: change(start.put, end.put), spot: change(start.spot, end.spot) });
+  }
+  const selected: Rise[] = [];
+  for (const item of candidates.sort((a, b) => b.points - a.points || a.from - b.from)) {
+    if (selected.every(r => item.to <= r.from || item.from >= r.to)) selected.push(item);
+    if (selected.length === 5) break;
+  }
+  return selected;
+}
+
+const clock = (time: number) => ist(new Date(time).toISOString());
+
+function ThetaStallPanel({ expiry, live, stall, chosenStrike, setStrike }: { expiry: string; live: boolean;
+  stall: UseQueryResult<ThetaStallData>; chosenStrike?: number; setStrike: (strike: number | undefined) => void }) {
+  const d = stall.data;
+  const waiting = stall.isPending || stall.isPlaceholderData;
+  const loaded = !waiting && !stall.isError && d;
+  const vc = d?.verdict === 'STALL' ? 'r' : d?.verdict === 'CLEAR' ? 'g' : 'w';
+  const strikeLabel = loaded && loaded.status === 'OK' ? `${num(loaded.strike, 0)} CE+PE` : '';
+  return <section className="ts-panel" aria-label="Theta stall detection">
+    <div className="ts-header">
+      <span className="ts-title">Theta stall {strikeLabel && <span className="muted"> {strikeLabel}</span>}</span>
+      <div className="ts-header-right">
+        <select aria-label="Straddle strike" className="ts-strike-sel" value={chosenStrike ?? ''} onChange={e => setStrike(e.target.value ? Number(e.target.value) : undefined)}>
+          <option value="">ATM at latest recorded spot</option>
+          {(d?.strikes ?? []).map(s => <option key={s} value={s}>{num(s, 0)}</option>)}
+        </select>
+        {loaded && loaded.status === 'OK' && <span className={`ts-verdict ${vc}`}>{loaded.verdict} {loaded.count}/{loaded.total}</span>}
+      </div>
     </div>
-  </li>;
+    {waiting ? <p className="ts-row muted" role="status">Loading recorded strike data…</p> :
+      stall.isError ? <p className="ts-row" role="alert">Recorded strike data could not be loaded. <button className="btn sm" onClick={() => stall.refetch()}>Retry</button></p> :
+      loaded && loaded.status !== 'OK' ? <p className="ts-row muted">{loaded.reason}</p> : null}
+    {loaded && loaded.status === 'OK' && <>
+      <p className="ts-row muted">
+        {shortExpiry(expiry)} expiry · {loaded.valid_minutes} / {loaded.expected_minutes} session minutes with both legs · {ist(loaded.first_minute)}–{ist(loaded.data_through)} IST
+        {live && ' · Refreshes every minute'}
+      </p>
+      {loaded.signals.map(s => <div key={s.name} className="ts-row">
+      <span className={`ts-dot ${s.fired ? 'r' : s.ready ? 'g' : 'off'}`} />
+      <span className="ts-rname">{s.label} <small className="muted">· {s.detail}</small></span>
+      <span className="ts-rval">{s.display}</span>
+      <span className="ts-rthresh">{s.ready ? s.threshold : 'waiting'}</span>
+      </div>)}
+      <div className="ts-moves">
+        <div className="ts-row ts-moves-head">
+          <span className="ts-rname">Largest 5-minute rises (IST)</span><span className="ts-rval">Points</span><span className="ts-rthresh">%</span>
+        </div>
+        <p className="ts-row muted">Each row compares CE + PE minute closes for the same strike. Windows with missing minutes are skipped.</p>
+        {loaded.premium_moves.length === 0 && <p className="ts-row muted">No rise found across consecutive five-minute windows.</p>}
+        {loaded.premium_moves.map(m => <div key={m.window} className="ts-row">
+          <span className="ts-rname">{m.window} <small className="muted">· {num(m.start_premium, 2)} → {num(m.end_premium, 2)} · CE {pts(m.call_delta)} · PE {pts(m.put_delta)}</small></span>
+          <span className="ts-rval dn">+{num(m.premium_rise, 2)}</span>
+          <span className="ts-rthresh dn">+{num(m.rise_pct, 2)}%</span>
+        </div>)}
+      </div>
+    </>}
+  </section>;
 }
 
 export function ReviewPage() {
-  const client = useQueryClient();
-  const list = useQuery({ queryKey: ['review-list'], queryFn: () => get<{ reports: ReportRow[] }>('review/reports'), refetchInterval: 60000 });
-  const [pick, setPick] = React.useState('');
-  const session = pick || list.data?.reports[0]?.session_date || '';
-  const rep = useQuery({ queryKey: ['review', session], queryFn: () => get<Report>('review/reports/' + session), enabled: !!session });
-  const rec = useQuery({ queryKey: ['review-recurring'], queryFn: () => get<Recurring>('review/recurring'), refetchInterval: 60000 });
-  const repeats = (rec.data?.items || []).filter(x => x.seen >= 2);
-  const status = useQuery({ queryKey: ['review-status'], queryFn: () => get<{ auto: boolean; auto_at: string; error_code: string | null }>('review/status'), refetchInterval: 60000 });
-  const [busy, setBusy] = React.useState(false); const [error, setError] = React.useState('');
-  const [filter, setFilter] = React.useState('ALL');
-  const refresh = () => Promise.all(['review-list', 'review', 'review-recurring'].map(k => client.invalidateQueries({ queryKey: [k] })));
-  async function runNow() {
-    setBusy(true); setError('');
-    try { const r = await act<Report>('review/run' + (session ? '?session=' + session : ''), 'POST'); setPick(r.session_date); await refresh(); }
-    catch (e) { setError((e as Error).message); } finally { setBusy(false); }
-  }
-  async function decide(key: string, s: string) {
-    try { await act('review/decisions', 'POST', { key, status: s, session_date: session || undefined }); await refresh(); } catch (e) { setError((e as Error).message); }
-  }
-  const r = rep.data; const s = r?.summary;
-  const findings = (r?.findings || []).filter(f => filter === 'ALL' || (filter === 'READY' ? ['READY', 'BACK_AFTER_CHANGE'].includes(f.status) : f.area === filter));
-  const areas = Array.from(new Set((r?.findings || []).map(f => f.area)));
+  const desk = useDesk().data;
+  const today = sessionDate(desk?.server_time ? new Date(desk.server_time) : new Date());
+  const [selectedDate, setDate] = React.useState('');
+  const [index, setIndex] = React.useState('NIFTY');
+  const [chosenExpiry, setExpiry] = React.useState('');
+  const [chosenBook, setBook] = React.useState<Book>();
+  const [strikeChoice, setStrikeChoice] = React.useState<{ scope: string; strike?: number }>();
+  const session = selectedDate || today;
+  const book = chosenBook ?? (desk?.mode === 'LIVE' ? 'LIVE' : 'PAPER');
+  const recorded = useQuery({ queryKey: ['review-premium-sessions', index], refetchInterval: 60_000,
+    queryFn: () => get<{ sessions: PremiumSession[] }>(`premiums/sessions?index=${index}&limit=200`) });
+  const reports = useQuery({ queryKey: ['review-list'], refetchInterval: 60_000,
+    queryFn: () => get<{ reports: { session_date: string }[] }>('review/reports') });
+  const reportExists = !!reports.data?.reports.some(r => r.session_date === session);
+  const report = useQuery({ queryKey: ['review', session], enabled: reportExists,
+    queryFn: () => get<ReviewReport>('review/reports/' + session) });
+  const executions = useQuery({ queryKey: ['runs', 'session-review', session, book], refetchInterval: session === today ? 60_000 : false,
+    queryFn: () => get<{ runs: Execution[] }>(`execution/export?start=${session}&end=${session}&book=${book}`) });
+
+  const validPremium = (recorded.data?.sessions ?? []).filter(r => r.basis === 'FIXED_STRIKE' && r.valid > 0);
+  const dates = [...new Set([today, session, ...validPremium.map(r => r.session_date), ...(reports.data?.reports.map(r => r.session_date) ?? [])])].sort().reverse();
+  const straddles = (executions.data?.runs ?? []).filter(r => r.index_symbol === index && STRADDLES.includes(r.strategy));
+  const expiries = [...new Set([...validPremium.filter(r => r.session_date === session).map(r => r.expiry), ...straddles.map(r => r.expiry)])].sort();
+  const expiry = expiries.includes(chosenExpiry) ? chosenExpiry : straddles.at(-1)?.expiry ?? expiries.find(e => e > session) ?? expiries[0];
+  const positions = straddles.filter(r => r.expiry === expiry);
+  const scope = `${index}/${session}/${expiry ?? ''}`;
+  const strike = strikeChoice?.scope === scope ? strikeChoice.strike : undefined;
+  const strikeParam = strike != null ? `&strike=${strike}` : '';
+  const theta = useQuery({ queryKey: ['theta-stall', scope, strike], enabled: !!expiry, refetchInterval: session === today ? 60_000 : false,
+    placeholderData: (previous, previousQuery) => previousQuery?.queryKey[1] === scope ? previous : undefined,
+    queryFn: () => get<ThetaStallData>(`premiums/theta-stall?index=${index}&session=${session}&expiry=${expiry}${strikeParam}`) });
+  const setSession = (value: string) => { setDate(value); setExpiry(''); };
+
   return <div className="page2" style={{ paddingTop: 0 }}>
     <div className="mhead">
-      <div><h1 className="rv-h">Performance review</h1><span className="lbl">End-of-day hindsight check of every rule and decision{status.data?.auto ? ` · runs on its own at ${status.data.auto_at} IST` : ''}</span></div>
+      <h1 className="rv-h">Straddle session review</h1>
       <div className="ctl">
-        {(list.data?.reports.length || 0) > 0 && <select aria-label="Session" value={session} onChange={e => setPick(e.target.value)}>
-          {list.data!.reports.map(x => <option key={x.session_date} value={x.session_date}>{day(x.session_date)} · {x.summary.findings} findings{x.summary.ready ? ` · ${x.summary.ready} ready` : ''}</option>)}</select>}
-        <button className="btn" disabled={busy} onClick={runNow}>{busy ? 'Reviewing…' : session ? 'Re-run review' : 'Run review now'}</button>
-        {session && <a className="btn" href={`/api/v1/review/reports/${session}/markdown`}>Download report (.md)</a>}
+        <select aria-label="Session" value={session} onChange={e => setSession(e.target.value)}>
+          {dates.map(d => <option key={d} value={d}>{d === today ? `Today · ${d}` : d}</option>)}
+        </select>
+        <select aria-label="Index" value={index} onChange={e => { setIndex(e.target.value); setExpiry(''); }}>
+          <option value="NIFTY">NIFTY</option><option value="BANKNIFTY">BANKNIFTY</option>
+        </select>
+        <select aria-label="Expiry" value={expiry ?? ''} onChange={e => setExpiry(e.target.value)} disabled={!expiry}>
+          {expiries.length ? expiries.map(e => <option key={e} value={e}>{shortExpiry(e)} · {e.slice(0, 4)}</option>) : <option value="">No recorded expiry</option>}
+        </select>
+        <select aria-label="Book" value={book} onChange={e => setBook(e.target.value as Book)}>
+          <option value="PAPER">Paper</option><option value="LIVE">Real</option>
+        </select>
       </div>
     </div>
-    {error && <div className="alert flat" role="alert">{error}</div>}
-    {status.data?.error_code && <div className="alert w flat">The last automatic review failed: {words(status.data.error_code)}.</div>}
-    {!session ? <section className="panel"><div className="empty2"><b>No review yet</b><span>The first report is written after today's close. You can also run one now for the latest session.</span></div></section>
-      : !r ? <section className="panel"><p className="muted" style={{ padding: 16 }}>{rep.isError ? rep.error.message : 'Loading…'}</p></section> : <>
-      {r.status === 'PARTIAL' && <div className="alert w flat">This review ran before the session closed. Re-run it after 3:30 PM for the full day.</div>}
-      <section className="panel strip" aria-label="Summary">
-        <div className="stat"><span className="lbl">Net P&amp;L · {s!.runs} run{s!.runs === 1 ? '' : 's'}</span><span className={'num big ' + tone(s!.net_rupees)}>{rs(s!.net_rupees, true)}</span></div>
-        <div className="stat"><span className="lbl">Exits &amp; adjustments vs holding to 3:15</span><span className={'num mid ' + tone(s!.exits_vs_hold)}>{s!.exits_vs_hold == null ? '—' : rs(s!.exits_vs_hold, true)}</span><span className="lbl">{s!.decisions} decision{s!.decisions === 1 ? '' : 's'} checked</span></div>
-        <div className="stat"><span className="lbl">Plain ATM straddle (seller)</span><span className={'num mid ' + tone(s!.benchmark_points)}>{s!.benchmark_points == null ? '—' : (s!.benchmark_points > 0 ? '+' : '') + num(s!.benchmark_points, 1) + ' pts'}</span><span className="lbl">sold 9:20, bought 3:15</span></div>
-        <div className="stat"><span className="lbl">Regime calls right today</span><span className="num mid">{s!.regime_hits} / {s!.regime_scored}</span><span className="lbl">{s!.regime_pending} still resolving</span></div>
-        <div className="stat"><span className="lbl">Pattern alarms right / false</span><span className="num mid">{s!.alarms_right} / {s!.alarms_false}</span></div>
-        <div className="stat"><span className="lbl">Findings</span><span className="num mid">{s!.findings}</span><span className="lbl">{s!.ready} ready · {s!.repeating} repeating</span></div>
-      </section>
-      <div className="cols">
-        <div className="main" style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
-          <section className="panel" aria-label="Findings">
-            <div className="ph"><h2>Findings and recommendations</h2>
-              <div className="seg sm" role="group" aria-label="Filter findings">{['ALL', 'READY', ...areas].map(a => <button key={a} className={filter === a ? 'on' : ''} onClick={() => setFilter(a)}>{a === 'ALL' ? 'All' : a === 'READY' ? 'Ready' : words(a)}</button>)}</div></div>
-            {!findings.length ? <div className="empty2"><b>Nothing to flag</b><span>Every rule behaved within its limits for this session.</span></div> :
-              <ul className="rv-list">{findings.map(f => <FindingCard key={f.key} f={f} session={session} onDecide={decide} />)}</ul>}
-          </section>
-          <section className="panel" aria-label="Decisions with hindsight">
-            <div className="ph"><h2>Every exit and leg decision, with hindsight</h2><span className="lbl">Effect = what the rule did versus holding that leg to 3:15. Positive means the rule helped.</span></div>
-            {!r.record.runs.length ? <p className="muted" style={{ padding: 16 }}>No positions this session.</p> : r.record.runs.map(x => <div key={x.id} className="rv-run">
-              <div className="rv-runh"><b>{stratName(x.strategy)}</b> <span className="muted">{x.index} · {x.mode === 'LIVE' ? 'Real' : 'Paper'}{x.fit_score != null ? ` · fit ${x.fit_score}` : ''}</span>
-                <span className="lbl" style={{ marginLeft: 'auto' }}>Net <b className={tone(x.realized_net)}>{rs(x.realized_net, true)}</b> · held to 3:15 <b className={tone(x.hold_to_close_net)}>{rs(x.hold_to_close_net, true)}</b>{x.peak_gross != null && x.peak_gross > 0 ? ` · peak ${rs(x.peak_gross)}` : ''}</span></div>
-              {x.decisions.length > 0 && <div className="tscroll"><table className="t"><thead><tr><th className="l">Rule</th><th className="l">Leg</th><th>At</th><th>Closed</th><th>3:15</th><th>Effect</th><th>Worst avoided</th></tr></thead>
-                <tbody>{x.decisions.map((d, i) => <tr key={i}><td className="l">{ruleName(d.category)}{d.confirmed ? ' (you confirmed)' : ''}{d.reversed && <span className="tag warn" style={{ marginLeft: 6 }}>reversed</span>}</td>
-                  <td className="l"><span className={'tag ' + (d.side === 'SELL' ? 's' : 'b')}>{d.side}</span> {d.leg}</td><td className="num">{ist(d.at)}</td><td className="num">{num(d.exit_price)}</td><td className="num">{num(d.end_price)}</td>
-                  <td className={'num ' + tone(d.effect_rupees)}>{rs(d.effect_rupees, true)}</td><td className="num muted">{d.worst_avoided_rupees == null ? '—' : rs(d.worst_avoided_rupees)}</td></tr>)}</tbody></table></div>}
-              {(x.holds.length > 0 || x.reentries.length > 0) && <ul className="rv-notes">
-                {x.holds.map((h, i) => <li key={'h' + i}>You chose Hold at {ist(h.at)} with net {rs(h.net_at_hold, true)}; it closed at {rs(h.final_net, true)} (<span className={tone(h.effect_rupees)}>{rs(h.effect_rupees, true)}</span>).</li>)}
-                {x.reentries.map((e, i) => <li key={'e' + i}>Took back {e.leg}: {rs(e.result_rupees, true)}{e.cut_again ? ', then cut again' : ''}.</li>)}</ul>}
-            </div>)}
-          </section>
-          <section className="panel" aria-label="Regime review">
-            <div className="ph"><h2>Regime calls</h2><span className="lbl">Today, and the last {r.record.window_sessions.length} sessions against always calling the most common outcome</span></div>
-            <div className="tscroll"><table className="t"><thead><tr><th className="l">Horizon</th><th>Today right</th><th>Window right</th><th>Naive</th><th>Low conv.</th><th>High conv.</th><th>Vol trend</th></tr></thead>
-              <tbody>{Object.entries(r.record.regime).map(([h, x]) => <tr key={h}><td className="l">{words(x.label)}{x.small_sample && <span className="lbl"> · small sample</span>}</td>
-                <td className="num">{x.today.hits} / {x.today.scored}{x.today.pending ? ` (+${x.today.pending})` : ''}</td><td className="num">{pct(x.window.accuracy)} <span className="muted">of {x.window.scored}</span></td>
-                <td className="num">{pct(x.window.naive_accuracy)} <span className="muted">{x.window.naive_class ? words(x.window.naive_class) : ''}</span></td>
-                <td className="num">{pct(x.window.by_conviction.LOW?.accuracy)}</td><td className="num">{pct(x.window.by_conviction.HIGH?.accuracy)}</td><td className="num">{pct(x.window.vol_trend.accuracy)}</td></tr>)}</tbody></table></div>
-          </section>
-        </div>
-        <div className="side">
-          <section className="panel" aria-label="Repeating findings">
-            <div className="ph"><h2>Keeps coming back</h2><span className="lbl">{rec.data?.rule}</span></div>
-            {!repeats.length ? <p className="muted" style={{ padding: 16, fontSize: 12 }}>Findings seen in two or more of the last five reviewed sessions collect here.</p> :
-              <ul className="rv-rep">{repeats.slice(0, 12).map(x => <li key={x.key}><div className="rv-row"><b>{x.title}</b><span className={'tag ' + (x.ready ? 'real' : '')}>{x.seen}/{x.window}</span></div>
-                <span className="lbl">{x.ready ? 'Ready to implement' : x.decision ? words(x.decision.status) : 'Watching'} · last {day(x.sessions[x.sessions.length - 1])}</span>
-                {x.change && <span className="lbl"><code>{x.change.param}</code> {fmt(x.change.current)} → {fmt(x.change.proposed)}</span>}</li>)}</ul>}
-          </section>
-          <section className="panel" aria-label="Pattern alarms">
-            <div className="ph"><h2>Loss-pattern alarms</h2><span className="lbl">Right = straddle rose 3%+ in 30 min</span></div>
-            {Object.entries(r.record.patterns).map(([i, p]) => <div key={i} style={{ padding: '8px 16px' }}>
-              <div className="lbl">{i}{p.expiry ? ' · ' + p.expiry : ''} · {p.minutes} minutes replayed</div>
-              {p.status !== 'OK' ? <p className="muted" style={{ fontSize: 12 }}>{words(p.status)}</p> : <>
-                <table className="t"><thead><tr><th className="l">Pattern</th><th>Alarms</th><th>Right</th><th>False</th></tr></thead>
-                  <tbody>{Object.entries(p.patterns || {}).map(([k, v]) => <tr key={k}><td className="l">{words(k)}</td><td className="num">{v.alarms}</td><td className="num up">{v.right}</td><td className="num dn">{v.false}</td></tr>)}
-                    {!Object.keys(p.patterns || {}).length && <tr><td className="l muted" colSpan={4}>No alarms</td></tr>}</tbody></table>
-                {(p.spikes || []).map((x, k) => <div key={k} className="lbl" style={{ marginTop: 4 }}>Spike at {ist(x.at)}: +{num(x.rise_pct, 1)}% · {x.caught ? 'warned' : <span className="dn">no warning</span>}</div>)}</>}
-            </div>)}
-            {!Object.keys(r.record.patterns).length && <p className="muted" style={{ padding: 16, fontSize: 12 }}>No minute premiums were recorded for this session.</p>}
-          </section>
-          <section className="panel" aria-label="Exit score check">
-            <div className="ph"><h2>Exit score check</h2><span className="lbl">P&amp;L change 30 min after each reading</span></div>
-            <table className="t"><thead><tr><th className="l">Score</th><th>Readings</th><th>Next 30 min</th></tr></thead>
-              <tbody>{r.record.calibration.buckets.map(b => <tr key={b.range}><td className="l">{b.range}</td><td className="num">{b.n}</td><td className={'num ' + tone(b.mean_forward_rupees)}>{rs(b.mean_forward_rupees, true)}</td></tr>)}</tbody></table>
-            <p className="muted" style={{ padding: '8px 16px', fontSize: 11 }}>A useful score shows worse P&amp;L after higher readings. Needs {30}+ readings per band before it is judged.</p>
-          </section>
-          <section className="panel" aria-label="Data quality">
-            <div className="ph"><h2>Data behind this review</h2></div>
-            <dl className="kvgrid">
-              <div><dt className="lbl">Valid minute premiums</dt><dd className="num">{pct(r.record.data.premium_valid_share as number | null)}</dd></div>
-              <div><dt className="lbl">Feed bars recorded</dt><dd className="num">{(r.record.data.feed_bars || 0).toLocaleString('en-IN')}</dd></div>
-              <div><dt className="lbl">Regime assessments</dt><dd className="num">{r.record.data.regime_assessments ?? 0}</dd></div>
-              <div><dt className="lbl">Decision minutes logged</dt><dd className="num">{r.record.data.decision_minutes ?? 0}</dd></div>
-            </dl>
-            <ul className="rv-notes" style={{ padding: '0 16px 12px 32px' }}>{r.record.notes.map(n => <li key={n}>{n}</li>)}</ul>
-            <p className="muted" style={{ padding: '0 16px 12px', fontSize: 11 }}>Written {istDate(r.created_at)} {ist(r.created_at)} · {words(r.trigger)} · {r.engine_version}</p>
-          </section>
-        </div>
-      </div></>}
+    {expiry && <ThetaStallPanel expiry={expiry} live={session === today} stall={theta} chosenStrike={strike}
+      setStrike={value => setStrikeChoice({ scope, strike: value })} />}
+    <StrategyResults positions={positions} loading={executions.isPending} error={executions.error?.message} />
+    {recorded.isError ? <div className="panel pad" role="alert">Premium sessions unavailable. {recorded.error.message}</div> :
+      <PremiumReview index={index} session={session} expiry={expiry} theta={theta} waiting={recorded.isPending} />}
+    <TradeReview positions={positions} report={report.data?.status === 'OK' ? report.data : undefined} loading={executions.isPending} />
   </div>;
+}
+
+function StrategyResults({ positions, loading, error }: { positions: Execution[]; loading: boolean; error?: string }) {
+  const closed = positions.filter(r => r.status === 'CLOSED' && r.net_pnl != null);
+  const stats = STRADDLES.map(strategy => {
+    const runs = closed.filter(r => r.strategy === strategy);
+    const measured = runs.flatMap(r => {
+      const pair = entryPair(r);
+      return pair ? [r.net_pnl! / pair.quantity] : [];
+    });
+    return { strategy, closed: runs.length, open: positions.filter(r => r.status === 'OPEN' && r.strategy === strategy).length,
+      net: runs.length ? runs.reduce((sum, r) => sum + r.net_pnl!, 0) : null,
+      average: measured.length && measured.length === runs.length ? measured.reduce((sum, n) => sum + n, 0) / measured.length : null };
+  });
+  const [pbs, cutter] = stats;
+  const delta = cutter.average != null && pbs.average != null ? cutter.average - pbs.average : null;
+  return <section className="panel" aria-label="Strategy outcomes">
+    <div className="ph"><h2>Strategy outcomes</h2><span className="lbl">Executed trades · net after charges</span></div>
+    {error ? <p className="pad" role="alert">{error}</p> : loading ? <p className="pad muted" role="status">Loading fills…</p> : <>
+      <div className="tscroll"><table className="t">
+        <thead><tr><th className="l">Strategy</th><th>Closed</th><th>Open</th><th>Total net P&amp;L</th>
+          <th title="Net rupees divided by the original quantity of one straddle leg, averaged across closed trades.">Avg net points per trade</th></tr></thead>
+        <tbody>{stats.map(s => <tr key={s.strategy}>
+          <td className="l">{stratName(s.strategy)}</td><td className="num">{s.closed}</td><td className="num">{s.open}</td>
+          <td className={'num ' + tone(s.net)}>{rs(s.net, true)}</td><td className={'num ' + tone(s.average)}>{pts(s.average)}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <p className="pad muted">{delta == null ? 'PBS vs Dynamic Leg Cutting needs closed trades with a measurable entry pair for both strategies.' : <>
+        Dynamic Leg Cutting averaged <strong className={tone(delta)}>{pts(delta)} pts vs PBS</strong> on executed entries. Entry timing and fills can differ.
+      </>}</p>
+    </>}
+  </section>;
+}
+
+function PremiumReview({ index, session, expiry, theta, waiting }: { index: string; session: string; expiry?: string;
+  theta: UseQueryResult<ThetaStallData>; waiting: boolean }) {
+  const [window, setWindow] = React.useState(15);
+  const selected = !theta.isPlaceholderData && !theta.isError && theta.data?.status === 'OK' ? theta.data : undefined;
+  const strike = selected?.strike;
+  const from = selected?.first_minute, through = selected?.data_through;
+  const hasSelection = !!expiry && strike != null && !!from && !!through;
+  const bars = useQuery({ queryKey: ['review-straddle-bars', session, index, expiry, strike, from, through, selected?.valid_minutes], enabled: hasSelection,
+    queryFn: () => get<{ rows: FeedBar[] }>(`feed/bars?session=${session}&index=${index}&expiry=${expiry}&strike=${strike}`) });
+  const path = hasSelection ? premiumPath(bars.data?.rows ?? [], index, strike, from, through) : [];
+  const paired = path.filter(p => p.premium != null);
+  const matched = paired.filter(p => p.spot != null);
+  const compare = matched.length >= 2 ? matched : paired;
+  const first = compare[0], last = compare.at(-1);
+  const rises = largestRises(path, window);
+  const series = [
+    { key: 'premium', delta: 'premiumDelta', label: 'CE + PE', stroke: 'var(--accent)', width: 2.5 },
+    { key: 'call', delta: 'callDelta', label: 'Call (CE)', stroke: 'var(--warn)', width: 1.5 },
+    { key: 'put', delta: 'putDelta', label: 'Put (PE)', stroke: 'var(--dn)', width: 1.5 },
+    { key: 'spot', delta: 'spotDelta', label: `${index} spot`, stroke: '#848ee4', width: 2, dash: '5 3' },
+  ] as const;
+  const chart = first && last ? path.filter(p => p.time >= first.time && p.time <= last.time).map(p => ({ ...p,
+    premiumDelta: change(first.premium, p.premium), callDelta: change(first.call, p.call), putDelta: change(first.put, p.put),
+    spotDelta: matched.length >= 2 ? change(first.spot, p.spot) : null,
+  })) : [];
+
+  return <section className="panel" aria-label="Intraday premium pattern">
+    <div className="ph"><h2>Intraday premium pattern</h2>{strike != null && <span className="lbl">{num(strike, 0)} CE + PE · fixed strike</span>}</div>
+    {theta.isError || bars.isError ? <p className="pad" role="alert">{theta.error?.message ?? bars.error?.message}</p> :
+      waiting || (!!expiry && (theta.isPending || theta.isPlaceholderData)) || (hasSelection && bars.isPending) ?
+        <p className="pad muted" role="status">Loading the selected strike’s recorded prices…</p> : !first || !last ?
+        <p className="pad muted">{theta.data?.reason ?? 'No paired call and put prices for this selection.'}</p> : <>
+          <div className="strip rv-premium-stats">
+            {series.map(({key, label, stroke}) => {
+              const delta = key === 'spot' && matched.length < 2 ? null : change(first[key], last[key]);
+              return <div key={key} className="stat" aria-label={`${label} summary`}>
+                <span className="lbl"><span className="rv-price-swatch" style={{ background: stroke }} />{label}</span>
+                <span className="num mid">{delta == null ? '—' : `${pts(delta)} pts`}</span>
+                <span className="lbl num">{num(first[key])} → {num(last[key])}</span>
+              </div>;
+            })}
+          </div>
+          <p className="pad rv-chart-caption muted">Recorded minute closes · {clock(first.time)}–{clock(last.time)} IST · change from the first plotted minute.
+            {matched.length < 2 && ` ${index} spot has insufficient matching minutes for comparison.`}</p>
+          {chart.length > 1 && <div className="rv-chart" role="img" aria-label={`Change in ${index} spot, call, put and combined premium in points by time in IST`}>
+            <ResponsiveContainer width="100%" height="100%"><LineChart data={chart} margin={{ top: 8, right: 22, bottom: 4, left: 4 }}>
+              <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--border)" />
+              <XAxis dataKey="time" tickFormatter={clock} minTickGap={40} stroke="var(--muted)" />
+              <YAxis domain={['auto', 'auto']} tickFormatter={v => pts(Number(v), 0)} width={52} stroke="var(--muted)" />
+              <ReferenceLine y={0} stroke="var(--muted)" />
+              <Tooltip labelFormatter={v => `${clock(Number(v))} IST`} formatter={(v, name, item) => {
+                const price = series.find(line => line.delta === item.dataKey)?.key;
+                const level = price ? item.payload[price] : null;
+                return [`${pts(Number(v))} pts · ${num(level)}`, name];
+              }}
+                contentStyle={{ background: 'var(--surface)', borderColor: 'var(--border)' }} />
+              <Legend />
+              {series.map(line => <Line key={line.key} dataKey={line.delta} name={line.label} type="linear" stroke={line.stroke}
+                strokeWidth={line.width} strokeDasharray={'dash' in line ? line.dash : undefined} dot={false} connectNulls={false} isAnimationActive={false} />)}
+            </LineChart></ResponsiveContainer>
+          </div>}
+          <div className="ph"><h3>Largest premium rises</h3>
+            <label className="lbl">Window <select value={window} onChange={e => setWindow(Number(e.target.value))}>
+              {[5, 15, 30].map(n => <option key={n} value={n}>{n} min</option>)}</select></label></div>
+          {!rises.length ? <p className="pad muted">No {window}-minute rise with continuous recorded quotes.</p> : <div className="tscroll"><table className="t">
+            <thead><tr><th className="l">Window (IST)</th><th>{index} Δ (pts)</th><th>Call Δ (pts)</th><th>Put Δ (pts)</th><th>Premium rise</th><th>Rise %</th></tr></thead>
+            <tbody>{rises.map(r => <tr key={r.from}><td className="l num">{clock(r.from)}–{clock(r.to)}</td>
+              <td className="num">{pts(r.spot)}</td><td className="num">{pts(r.call)}</td><td className="num">{pts(r.put)}</td>
+              <td className="num dn">{pts(r.points)} pts</td><td className="num dn">{pts(r.percent, 1)}%</td></tr>)}</tbody>
+          </table></div>}
+        </>}
+  </section>;
+}
+
+function TradeReview({ positions, report, loading }: { positions: Execution[]; report?: ReviewReport; loading: boolean }) {
+  const holdByRun = new Map(report?.record.runs.map(r => [r.id, r.hold_to_close_net]));
+  const squareOff = report?.record.parameters?.exit?.square_off?.slice(0, 5);
+  const hasHold = !!squareOff && positions.some(r => holdByRun.get(r.id) != null);
+  return <section className="panel" aria-label="Straddle trades">
+    <div className="ph"><h2>Straddle trades</h2><span className="lbl">Entry and exit in IST</span></div>
+    {loading ? <p className="pad muted" role="status">Loading trades…</p> : !positions.length ? <p className="pad muted">No straddles opened for this selection.</p> :
+      <div className="tscroll"><table className="t">
+        <thead><tr><th className="l">Strategy</th><th>Strike</th><th>Entry</th><th>Exit</th><th className="l">Exit reason</th>
+          <th>Net points</th><th>Net P&amp;L</th>{hasHold && <th>Vs holding to {squareOff}</th>}</tr></thead>
+        <tbody>{positions.map(r => {
+          const pair = entryPair(r);
+          const hold = holdByRun.get(r.id);
+          const difference = hold != null && r.net_pnl != null ? r.net_pnl - hold : null;
+          const reason = r.events.find(e => e.kind === 'CLOSED')?.record.source;
+          return <tr key={r.id}>
+            <td className="l">{stratName(r.strategy)}</td><td className="num">{num(pair?.strike, 0)}</td><td className="num">{ist(r.opened_at)}</td>
+            <td className="num">{r.closed_at ? ist(r.closed_at) : 'Open'}</td><td className="l">{words(reason)}</td>
+            <td className={'num ' + tone(r.net_pnl)}>{pts(pair && r.net_pnl != null ? r.net_pnl / pair.quantity : null)}</td>
+            <td className={'num ' + tone(r.net_pnl)}>{rs(r.net_pnl, true)}</td>
+            {hasHold && <td className={'num ' + tone(difference)}>{rs(difference, true)}</td>}
+          </tr>;
+        })}</tbody>
+      </table></div>}
+  </section>;
 }

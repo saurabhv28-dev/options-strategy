@@ -2,7 +2,13 @@
 and taken back on a reversal, nothing is carried overnight, and iron-condor strikes are chosen by hand.
 All quotes are TEST_FIXTURE / SIMULATED."""
 from datetime import datetime, timedelta, timezone
+from importlib import import_module
 import pytest
+import sqlalchemy as sa
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
+from backend.execution_service import ExecutionError
+from backend.execution_storage import runs
 from backend.exit_engine import SETTINGS, curves, exit_score, leg_decay, leg_reversal, leg_threat, settle_score, trail
 from backend.market_calendar import IST
 from backend.tests.test_foundation import db  # noqa: F401  (fixture)
@@ -97,7 +103,8 @@ def test_achievable_decay_shrinks_with_days_to_expiry():
     d0, b0 = leg_decay('CE', 120.0, 25600, 25600, 0, nine30)
     d7, b7 = leg_decay('CE', 240.0, 25600, 25600, 7, nine30)
     assert b0 == b7 == 'BLACK_SCHOLES_IV' and d0 / 120 > 0.6 and d7 / 240 < 0.1
-    assert leg_decay('CE', 120.0, 25600, 25600, 0, datetime(2026, 11, 23, 15, 12, tzinfo=IST))[0] == 0.0
+    square_off = datetime.combine(nine30.date(), SETTINGS['square_off'], IST)
+    assert leg_decay('CE', 120.0, 25600, 25600, 0, square_off)[0] == 0.0
 
 
 def test_leg_threat_and_reversal_scores():
@@ -123,6 +130,63 @@ def test_square_off_at_3_15_closes_even_at_a_loss(lab):
     assert not c.get('/api/v1/execution/confirmations').json()['items']
 
 
+def test_square_off_persists_delayed_quote_basis(lab):
+    m, _, ex, c = lab
+    run = place(c, 'DYNAMIC_LEG_CUTTING')
+    m.clock.now = datetime(2026, 11, 23, 9, 45, 5, tzinfo=UTC)
+    tick_all(m, SPOTS)
+    for leg in run['legs']:
+        m.quotes[leg['instrument_token']]['exchange_ts'] = (m.clock() - timedelta(seconds=30)).isoformat()
+        assert m.quote_status(m.quotes[leg['instrument_token']]) == 'DELAYED'
+    ex.cycle()
+    closed = detail(c, run)
+    assert closed['status'] == 'CLOSED'
+    assert all(leg['closed_by'] == 'SQUARE_OFF' and leg['exit_basis'] == 'ASK_DELAYED' for leg in closed['legs'])
+
+
+def test_legacy_exit_basis_migration_preserves_existing_values():
+    engine = sa.create_engine('sqlite://')
+    migration = import_module('backend.migrations.versions.0013_exit_basis')
+    with engine.begin() as connection:
+        connection.exec_driver_sql('CREATE TABLE strategy_legs (exit_basis VARCHAR(4))')
+        connection.exec_driver_sql("INSERT INTO strategy_legs VALUES ('ASK')")
+        with Operations.context(MigrationContext.configure(connection)):
+            migration.upgrade()
+        assert sa.inspect(connection).get_columns('strategy_legs')[0]['type'].length == 16
+        assert connection.exec_driver_sql('SELECT exit_basis FROM strategy_legs').scalar_one() == 'ASK'
+    engine.dispose()
+
+
+def test_square_off_retries_without_the_market_collector(lab):
+    m, _, ex, client = lab
+    run = place(client, 'DYNAMIC_LEG_CUTTING')
+    m.clock.now = datetime(2026, 11, 23, 9, 44, 59, tzinfo=UTC)
+    ex.square_off_cycle(m.clock())
+    assert ex.run(run['id'])['status'] == 'OPEN'
+    m.clock.now += timedelta(seconds=1)
+    ex.square_off_cycle(m.clock())
+    assert any(event.get('code') == 'EXIT_FAILED_SQUARE_OFF' for event in ex.events_for(run['id']))
+    assert client.get('/api/v1/desk/status').json()['square_off_pending'] == 1
+    m.clock.now += timedelta(seconds=15)
+    tick_all(m, SPOTS)
+    ex.square_off_cycle(m.clock())
+    assert ex.run(run['id'])['status'] == 'CLOSED'
+    assert client.get('/api/v1/desk/status').json()['square_off_pending'] == 0
+
+
+def test_square_off_catches_previous_session_carry_at_next_open(lab):
+    m, _, ex, client = lab
+    run = place(client)
+    m.clock.now += timedelta(days=1)
+    ex.square_off_cycle(m.clock())  # November 24 is an exchange holiday.
+    assert ex.run(run['id'])['status'] == 'OPEN'
+    m.clock.now += timedelta(days=1)
+    tick_all(m, SPOTS)
+    ex.square_off_cycle(m.clock())
+    assert ex.run(run['id'])['status'] == 'CLOSED'
+    assert all(leg['closed_by'] == 'SQUARE_OFF' for leg in ex.run(run['id'])['legs'])
+
+
 def test_no_new_risk_after_2_45(lab):
     m, app, ex, c = lab
     run = place(c, 'DYNAMIC_LEG_CUTTING')
@@ -132,7 +196,7 @@ def test_no_new_risk_after_2_45(lab):
     assert r.status_code == 409 and r.json()['error']['code'] == 'ENTRY_CUTOFF'
     r = c.post(f"/api/v1/execution/runs/{run['id']}/apply", json=dict(items=[dict(action='BUY', option_type='CE', strike=25800, lots=2)]))
     assert r.json()['error']['code'] == 'RISK_CUTOFF'
-    r = c.post(f"/api/v1/execution/runs/{run['id']}/legs/close", json=dict(leg_ids=[run['legs'][0]['id']]))
+    r = c.post(f"/api/v1/execution/runs/{run['id']}/close")
     assert r.status_code == 200                                         # closing is always allowed
 
 
@@ -183,32 +247,74 @@ def test_profit_is_booked_without_asking(lab):
 
 
 # ------------------------------------------------------------ leg engine
-def test_fixed_leg_stop_cuts_in_manual_and_the_leg_is_taken_back_on_a_reversal(lab):
-    m, app, ex, c = lab
-    run = place(c, 'DYNAMIC_LEG_CUTTING', adjust_mode='AUTO', max_loss=100000)
+def test_dynamic_ignores_single_leg_premium_spike_below_position_stop(lab):
+    m, _, ex, c = lab
+    run = place(c, 'DYNAMIC_LEG_CUTTING', max_loss=100000)
     ce = next(l for l in run['legs'] if l['option_type'] == 'CE')
+    pe = next(l for l in run['legs'] if l['option_type'] == 'PE')
     step(m, ex)
     set_price(m, ce['instrument_token'], round(ce['entry_price'] * 1.45, 2), spot=25611.7 + 60)
+    set_price(m, pe['instrument_token'], round(pe['entry_price'] * 0.55, 2))
+    assert ex.view(ex.run(run['id']))['totals']['net_pnl_rupees'] > -10_000
     ex.cycle()
-    d = detail(c, run)
-    cut = next(l for l in d['legs'] if l['id'] == ce['id'])
-    assert cut['status'] == 'CLOSED' and cut['closed_by'] == 'LEG:LEG_STOP' and d['status'] == 'OPEN'
-    assert d['exit']['legs']['CE']['state'] == 'OUT'
-    # the move runs on, then turns: spot back under the strike and VWAP, premium well off its high; two minute closes
-    # (the fixture's put price is held steady: its synthetic gamma would otherwise trip the put's own jump rule)
-    pe = next(l for l in run['legs'] if l['option_type'] == 'PE')
-    ex.ind_raw = lambda index: dict(vwap=25640.0)
-    for spot in (25611.7 + 100, 25581.7, 25581.7, 25581.7):
-        step(m, ex, spots={'NIFTY': spot, 'BANKNIFTY': 63425.9})
-        set_price(m, pe['instrument_token'], pe['entry_price'])
-        ex.cycle()
-    d = detail(c, run)
-    again = [l for l in d['legs'] if l['option_type'] == 'CE' and l['status'] == 'OPEN']
-    assert again and again[0]['opened_by'] == 'LEG:REENTRY' and again[0]['strike'] == ce['strike'] and again[0]['lots'] == ce['lots']
-    assert d['exit']['legs']['CE']['state'] == 'HELD' and d['exit']['legs']['CE']['reentries'] == 1
+    current = detail(c, run)
+    assert current['status'] == 'OPEN'
+    assert current['exit']['stop_loss_rupees'] == 10_000
 
 
-def test_threat_score_cuts_after_two_reads_in_auto_and_only_suggests_in_manual(lab):
+def test_dynamic_single_leg_close_is_rejected(lab):
+    _, _, _, c = lab
+    run = place(c, 'DYNAMIC_LEG_CUTTING')
+    r = c.post(f"/api/v1/execution/runs/{run['id']}/legs/close", json=dict(leg_ids=[run['legs'][0]['id']]))
+    assert r.status_code == 409
+    assert r.json()['error']['code'] == 'DLC_UNPAIRED_SHORT'
+    assert all(l['status'] == 'OPEN' for l in detail(c, run)['legs'])
+
+
+def test_dynamic_cut_waits_for_both_quotes_and_retries_after_entry_cutoff(lab):
+    m, _, ex, c = lab
+    run = place(c, 'DYNAMIC_LEG_CUTTING', adjust_mode='AUTO', max_loss=100000)
+    ce, pe = sorted(run['legs'], key=lambda l: l['option_type'])
+    m.clock.now = datetime(2026, 11, 23, 9, 16, tzinfo=UTC)  # 14:46 IST
+    tick_all(m, SPOTS, skip={pe['instrument_token']})
+    ex.leg_states(run, ex.xs(run))
+    with pytest.raises(ExecutionError, match='QUOTE_NOT_LIVE'):
+        ex.cut(run, 'CE', ce, m.clock(), 'LEG_THREAT', 'test', mode='AUTO')
+    pending = ex.run(run['id'])
+    assert all(l['status'] == 'OPEN' for l in pending['legs'])
+    assert pending['config']['dlc_flatten_source'] == 'LEG:LEG_THREAT'
+    m.clock.now += timedelta(seconds=15)
+    tick_all(m, SPOTS)
+    ex.cycle()
+    assert detail(c, run)['status'] == 'CLOSED'
+
+
+def test_dynamic_retries_remaining_quantity_after_partial_broker_exit(lab, monkeypatch):
+    m, _, ex, c = lab
+    run = place(c, 'DYNAMIC_LEG_CUTTING', adjust_mode='AUTO', max_loss=100000)
+    with ex.db.begin() as con:
+        con.execute(runs.update().where(runs.c.id == run['id']).values(mode='LIVE'))
+    requests = []
+
+    def fill(run_id, source, index, orders, closes):
+        requests.append([o['quantity'] for o in orders])
+        return [(o, dict(status='PARTIAL' if len(requests) == 1 and i == 1 else 'COMPLETE',
+                         filled_quantity=o['quantity'] // 2 if len(requests) == 1 and i == 1 else o['quantity'],
+                         average_price=o['price'], message=None)) for i, o in enumerate(orders)]
+
+    monkeypatch.setattr(ex, '_live', fill)
+    ex.hard_close(ex.run(run['id']), 'LEG:LEG_THREAT', m.clock(), 'test')
+    assert ex.run(run['id'])['status'] == 'OPEN'
+    ex.fast(ex.run(run['id']), m.clock())
+    assert requests == [[130, 130]]
+    m.clock.now += timedelta(seconds=15)
+    tick_all(m, SPOTS)
+    ex.fast(ex.run(run['id']), m.clock())
+    assert ex.run(run['id'])['status'] == 'CLOSED'
+    assert requests == [[130, 130], [65]]
+
+
+def test_dynamic_ignores_threat_conditions_in_all_entry_modes(lab):
     m, app, ex, c = lab
     auto = place(c, 'DYNAMIC_LEG_CUTTING', adjust_mode='AUTO', max_loss=100000)
     manual = place(c, 'DYNAMIC_LEG_CUTTING', max_loss=100000)
@@ -218,15 +324,58 @@ def test_threat_score_cuts_after_two_reads_in_auto_and_only_suggests_in_manual(l
         ce = next(l for l in r['legs'] if l['option_type'] == 'CE')
         set_price(m, ce['instrument_token'], round(ce['entry_price'] * 1.25, 2))
     ex.cycle()
-    assert detail(c, auto)['exit']['legs']['CE']['reads'] == 1         # one read is not enough
     step(m, ex, seconds=3, spots=up)
     for r in (auto, manual):
         ce = next(l for l in r['legs'] if l['option_type'] == 'CE')
         set_price(m, ce['instrument_token'], round(ce['entry_price'] * 1.25, 2))
     ex.cycle()
-    a, b = detail(c, auto), detail(c, manual)
-    assert next(l for l in a['legs'] if l['option_type'] == 'CE')['closed_by'] == 'LEG:LEG_THREAT'
-    assert all(l['status'] == 'OPEN' for l in b['legs']) and b['suggestions'][0]['source'] == 'LEG_CUT'
+    for run in (auto, manual):
+        current = detail(c, run)
+        assert current['status'] == 'OPEN' and not current['suggestions']
+        assert not any(event['kind'] in ('LEG_CUT', 'ACTION') for event in current['events'])
+
+
+def test_dynamic_profit_trail_arms_and_persists_until_strictly_below_floor(lab):
+    m, _, ex, c = lab
+    run = place(c, 'DYNAMIC_LEG_CUTTING')
+    actual = ex.run(run['id'])
+    ex.dlc_profit_trail(actual, m.clock(), 1499, 100)
+    assert detail(c, run)['exit']['floor'] is None
+    ex.dlc_profit_trail(actual, m.clock(), 2000, 100)
+    ex.xstate.pop(run['id'])
+    actual = ex.run(run['id'])
+    assert actual['config']['exit']['dlc_trail'] == dict(peak=2000, floor=1200)
+    ex.dlc_profit_trail(actual, m.clock(), 1200, 100)
+    assert ex.run(run['id'])['status'] == 'OPEN'
+    ex.dlc_profit_trail(actual, m.clock(), 1199.99, 100)
+    closed = detail(c, run)
+    assert closed['status'] == 'CLOSED'
+    assert all(leg['closed_by'] == 'EXIT:TRAIL' for leg in closed['legs'])
+
+
+def test_dynamic_displays_both_cut_signals_and_protected_reentry_without_orders(lab, monkeypatch):
+    m, _, ex, c = lab
+    run = place(c, 'DYNAMIC_LEG_CUTTING')
+    monkeypatch.setattr('backend.exit_supervisor.leg_threat', lambda *args: (55, []))
+    monkeypatch.setattr('backend.exit_supervisor.leg_reversal', lambda *args: (65, []))
+    for _ in range(2):
+        step(m, ex)
+        ex.cycle()
+    active = detail(c, run)
+    assert {side: leg['reads'] for side, leg in active['exit']['legs'].items()} == {'CE': 2, 'PE': 2}
+    assert active['status'] == 'OPEN' and active['totals']['open_legs'] == 2
+    pe = next(leg for leg in active['legs'] if leg['option_type'] == 'PE')
+    hedge = dict(action='BUY', option_type='CE', strike=25800, lots=2)
+    assert c.post(f"/api/v1/execution/runs/{run['id']}/apply", json=dict(items=[hedge])).status_code == 200
+    assert c.post(f"/api/v1/execution/runs/{run['id']}/legs/close", json=dict(leg_ids=[pe['id']])).status_code == 200
+    for _ in range(2):
+        step(m, ex)
+        ex.cycle()
+    watched = detail(c, run)
+    missing = watched['exit']['legs']['PE']
+    assert missing['state'] == 'OUT' and missing['reversal'] == 65 and missing['closes'] == 2
+    assert missing['reentry_blocked'] is None and len(watched['legs']) == 3
+    assert watched['status'] == 'OPEN' and not watched['suggestions']
 
 
 # ------------------------------------------------------------ iron condor strikes

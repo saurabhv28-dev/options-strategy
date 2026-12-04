@@ -1,10 +1,9 @@
 import React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { NavLink, useNavigate, useSearchParams } from 'react-router-dom';
-import { act, contract, explain, get, invalidateAll, num, ordinal, rs, rs2, shortExpiry, tone, words, useSettings, type Overview, type Panel, type Preview, type Run, type Strategy } from './api';
+import { PBS, PbsEntryTicket } from './pbs-entry';
+import { act, contract, explain, get, invalidateAll, num, ordinal, rs, rs2, shortExpiry, tone, words, useSettings, useReplay, type Overview, type Panel, type Preview, type Run, type Strategy } from './api';
 
-export const PATTERNS: [string, string][] = [['GRADUAL_DRIFT', 'Gradual drift'], ['SUDDEN_MOVE', 'Sudden move'], ['VOL_EXPANSION', 'Vol expansion'],
-  ['THETA_DECAY_TRAP', 'Theta trap'], ['WHIPSAW', 'Whipsaw'], ['GAMMA_SQUEEZE', 'Gamma squeeze']];
 const fitColor = (s: number | null) => s == null ? 'var(--muted)' : s >= 75 ? 'var(--up)' : s >= 55 ? 'var(--warn)' : 'var(--dn)';
 
 export function useIndex() {
@@ -38,6 +37,7 @@ const legsText = (s: Strategy) => {
 
 export function TradePage() {
   const { index, params, set } = useIndex();
+  const replay = useReplay();
   const expiry = params.get('expiry') || '';
   const lots = Math.max(1, Math.min(50, Number(params.get('lots') || 1)));
   const q = useQuery({ queryKey: ['lab', index, expiry, lots], queryFn: () => get<Overview>(`strategy-lab/overview?index=${index}&lots=${lots}${expiry ? '&expiry=' + expiry : ''}`), refetchInterval: 10000 });
@@ -46,9 +46,13 @@ export function TradePage() {
   if (q.isError) return <div className="page2"><div className="panel pad" role="alert">{q.error.message} <button className="btn sm" onClick={() => q.refetch()}>Retry</button></div></div>;
   const o = q.data, m = o.market, intra = m.regime.intraday;
   const best = o.strategies.reduce<Strategy | null>((b, s) => s.score != null && (!b || (b.score ?? -1) < s.score) ? s : b, null);
-  const sel = o.strategies.find(s => s.key === chosen) || best || o.strategies[0];
+  const sel = replay.active
+    ? o.strategies.find(s => s.key === (chosen || 'PROGRESSIVE_BOUNDARY_STRADDLE')) || o.strategies.find(s => s.key === 'PROGRESSIVE_BOUNDARY_STRADDLE') || o.strategies[0]
+    : o.strategies.find(s => s.key === chosen) || best || o.strategies[0];
   return <div className="page2">
-    <section className="panel strip" aria-label="Setup and market context">
+    {replay.active && <div className="replay-banner">REPLAY MODE — Synthetic Bank Nifty feed · Progressive Boundary Straddle</div>}
+
+    {!replay.active && <section className="panel strip" aria-label="Setup and market context">
       <div className="chip"><span className="lbl">Index</span><IndexSeg index={index} set={set} /></div>
       <div className="chip"><label className="lbl" htmlFor="exp">Expiry</label><select id="exp" value={o.expiry || ''} onChange={e => set('expiry', e.target.value)}>
         {o.expiries.map(e => <option key={e.expiry} value={e.expiry}>{shortExpiry(e.expiry)} · {e.trading_dte ?? '?'} DTE{e.expiry_family ? ' · ' + e.expiry_family : ''}</option>)}</select></div>
@@ -58,39 +62,52 @@ export function TradePage() {
       <div className="chip"><span className="lbl">ATM straddle vs {m.premium?.window || '1Y'}</span><span className="num" style={{ fontWeight: 600 }}>{m.premium ? `${ordinal(m.premium.percentile_rank)} pct · ${num(m.premium.current_pct, 2)}%` : '—'}</span></div>
       <div className="chip"><span className="lbl">Straddle patterns</span><span style={{ fontWeight: 600 }} className={m.active_patterns.length ? 'warn-t' : 'up'}>{m.active_patterns.length ? m.active_patterns.map(p => `${words(p.pattern)} (${p.urgency.toLowerCase()})`).join(' · ') : 'None active'}</span></div>
       <div className="chip grow"><span className="lbl">Indicators (5m)</span><span style={{ fontWeight: 600 }}>{indicatorLine(o.indicators)} <NavLink to={'/markets' + (index !== 'NIFTY' ? '?index=' + index : '')} style={{ fontWeight: 500, marginLeft: 6 }}>Details</NavLink></span></div>
-    </section>
+    </section>}
 
     <div className="stackv">
       <section className="panel" aria-label="Strategies">
-        <div className="ph"><h2>Strategies for {o.index} · {shortExpiry(o.expiry)}</h2><span className="lbl">Fit = weighted rules, not a win probability</span></div>
+        <div className="ph"><h2>{replay.active ? 'Strategies · Replay mode' : `Strategies for ${o.index} · ${shortExpiry(o.expiry)}`}</h2>
+          {!replay.active && <span className="lbl">Fit = weighted rules, not a win probability</span>}
+          {replay.active && <span className="tag replay">REPLAY</span>}
+        </div>
         <div className="tscroll"><table className="t">
-          <thead><tr><th>Strategy</th><th>Fit</th><th>Credit</th><th>Max loss</th><th>Margin</th><th>Breakevens</th><th>Record</th><th></th></tr></thead>
-          <tbody>{o.strategies.map(s => { const p = s.preview; const on = s.key === sel?.key; return <tr key={s.key} className={on ? 'sel' : ''}>
-            <td><div style={{ fontWeight: 600, fontSize: 14 }}>{s.name}{best?.key === s.key && <span className="tag b" style={{ marginLeft: 8 }}>BEST FIT</span>}</div><div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{legsText(s)}</div></td>
+          <thead><tr><th>Strategy</th><th>Fit</th><th>Credit</th><th>Max loss</th>{!replay.active && <><th>Margin</th><th>Breakevens</th></>}<th>Record</th><th></th></tr></thead>
+          <tbody>{o.strategies.map(s => { const p = s.preview; const on = s.key === sel?.key; const replayReady = s.key === 'PROGRESSIVE_BOUNDARY_STRADDLE'; return <tr key={s.key} className={on ? 'sel' : ''}>
+            <td><div style={{ fontWeight: 600, fontSize: 14 }}>{s.name}{!replay.active && best?.key === s.key && <span className="tag b" style={{ marginLeft: 8 }}>BEST FIT</span>}{replay.active && replayReady && <span className="tag replay" style={{ marginLeft: 8 }}>REPLAY READY</span>}</div><div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{legsText(s)}</div></td>
             <td><div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}><span className="bar2"><i style={{ width: (s.score || 0) + '%', background: fitColor(s.score) }} /></span><span className="num" style={{ fontWeight: 600, minWidth: 22 }}>{s.score ?? '—'}</span></div></td>
             <td className="num up">{rs(p.credit_rupees, true)}</td>
             <td className="num">{p.max_loss_rupees != null ? rs(p.max_loss_rupees) : <span className="muted">{p.max_loss_basis ? 'Unlimited' : '—'}</span>}</td>
-            <td className="num">{p.margin?.margin?.status === 'OK' ? rs(p.margin.margin.required_rupees) : <span className="muted">{p.margin ? words(p.margin.margin?.status || p.margin.status) : '—'}</span>}</td>
-            <td className="num">{p.breakevens?.length ? p.breakevens.map(b => num(b, 0)).join(' – ') : '—'}</td>
+            {!replay.active && <><td className="num">{p.margin?.margin?.status === 'OK' ? rs(p.margin.margin.required_rupees) : <span className="muted">{p.margin ? words(p.margin.margin?.status || p.margin.status) : '—'}</span>}</td>
+            <td className="num">{p.breakevens?.length ? p.breakevens.map(b => num(b, 0)).join(' – ') : '—'}</td></>}
             <td className="muted">{s.stats?.closed ? `${num(s.stats.win_rate_pct, 0)}% of ${s.stats.closed}` : 'None yet'}</td>
-            <td><button className={'btn sm' + (on ? ' pri' : '')} onClick={() => setChosen(s.key)}>{on ? 'Selected' : 'Select'}</button></td></tr>; })}</tbody>
+            <td>{replay.active && !replayReady
+              ? <span className="muted" style={{ fontSize: 11 }}>Coming soon</span>
+              : <button className={'btn sm' + (on ? ' pri' : '')} onClick={() => setChosen(s.key)}>{on ? 'Selected' : 'Select'}</button>}</td></tr>; })}</tbody>
         </table></div>
-        {sel && <div className="why"><span className="lbl" style={{ marginRight: 4 }}>Why {sel.name.toLowerCase()} {sel.score != null && sel.score >= 55 ? 'fits' : 'scores ' + (sel.score ?? '—')}:</span>
+        {sel && !replay.active && <div className="why"><span className="lbl" style={{ marginRight: 4 }}>Why {sel.name.toLowerCase()} {sel.score != null && sel.score >= 55 ? 'fits' : 'scores ' + (sel.score ?? '—')}:</span>
           {sel.factors.map(f => f.status === 'MISSING' ? <span key={f.key} className="c miss">{f.note}</span> : <span key={f.key} className="c">{f.note} <b className="num">{num(f.score, 0)}/10</b></span>)}</div>}
       </section>
-      {sel && <Ticket key={sel.key + (o.expiry || '') + lots} s={sel} o={o} />}
+      {sel && (replay.active ? <ReplayTicket /> : sel.key === PBS ? <PbsTicket o={o} s={sel} /> :
+        <Ticket key={sel.key + (o.expiry || '') + lots} s={sel} o={o} />)}
     </div>
-    <p className="disclaim">Fit scores and regime labels are rule-based evidence, not probabilities. Live premiums are compared against end-of-day history.</p>
+    {!replay.active && <p className="disclaim">Fit scores and regime labels are rule-based evidence, not probabilities. Live premiums are compared against end-of-day history.</p>}
   </div>;
+}
+
+function PbsTicket({ s, o }: { s: Strategy; o: Overview }) {
+  const nav = useNavigate();
+  return <section className="panel ticketw" aria-label="Order ticket">
+    <div className="ph"><h2>Order ticket · {s.name}</h2></div>
+    <PbsEntryTicket key={o.server_time.slice(0, 10)} o={o} onOpened={run => nav('/positions?run=' + run.id)} />
+  </section>;
 }
 
 function Ticket({ s, o }: { s: Strategy; o: Overview }) {
   const nav = useNavigate(); const client = useQueryClient(); const settings = useSettings().data;
-  const dynamic = s.key === 'DYNAMIC_LEG_CUTTING', pt = s.key === 'POINT_TRACKER', autoCapable = dynamic || pt, condor = s.key === 'IRON_CONDOR';
+  const dynamic = s.key === 'DYNAMIC_LEG_CUTTING', autoCapable = s.key === 'POINT_TRACKER', condor = s.key === 'IRON_CONDOR';
   const live = o.execution.mode === 'LIVE', fullAuto = !!settings?.broker.full_auto_allowed;
   const [maxLoss, setMaxLoss] = React.useState(5000);
-  const [mode, setMode] = React.useState(autoCapable ? (pt ? 'AUTO' : 'AUTO_CONFIRM') : 'MANUAL');
-  const [patterns, setPatterns] = React.useState<string[]>(PATTERNS.map(p => p[0]));
+  const [mode, setMode] = React.useState(autoCapable ? 'AUTO' : 'MANUAL');
   const legAt = (action: string, kind: string) => s.preview.legs.find(l => l.action === action && l.option_type === kind)?.strike ?? 0;
   const [picks, setPicks] = React.useState({ sell_ce: legAt('SELL', 'CE'), buy_ce: legAt('BUY', 'CE'), sell_pe: legAt('SELL', 'PE'), buy_pe: legAt('BUY', 'PE') });
   const custom = condor && (picks.sell_ce !== legAt('SELL', 'CE') || picks.buy_ce !== legAt('BUY', 'CE') || picks.sell_pe !== legAt('SELL', 'PE') || picks.buy_pe !== legAt('BUY', 'PE'));
@@ -107,8 +124,8 @@ function Ticket({ s, o }: { s: Strategy; o: Overview }) {
     if (live && !armed) { setArmed(true); return; }
     setBusy(true); setError(''); setArmed(false);
     try {
-      const run = await act<Run>('strategy-lab/execute', 'POST', { strategy: s.key, index: o.index, expiry: o.expiry, lots: o.lots, max_loss: maxLoss || null,
-        adjust_mode: autoCapable ? mode : 'MANUAL', patterns: dynamic ? patterns : undefined, ...(condor ? picks : {}) });
+      const run = await act<Run>('strategy-lab/execute', 'POST', { strategy: s.key, index: o.index, expiry: o.expiry, lots: o.lots,
+        max_loss: dynamic ? p.max_loss_rupees : maxLoss || null, adjust_mode: autoCapable ? mode : 'MANUAL', ...(condor ? picks : {}) });
       await invalidateAll(client);
       nav('/positions?run=' + run.id + (o.index !== 'NIFTY' ? '&index=' + o.index : ''));
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
@@ -127,7 +144,7 @@ function Ticket({ s, o }: { s: Strategy; o: Overview }) {
     <div className="lbl tk-h">Cost and margin</div>
     <dl className="kvgrid">
       <div><dt className="lbl">Net credit</dt><dd className="num up">{rs(p.credit_rupees, true)}</dd></div>
-      <div><dt className="lbl">Max loss</dt><dd className="num">{p.max_loss_rupees != null ? rs(p.max_loss_rupees) : 'Unlimited'}</dd></div>
+      <div><dt className="lbl">{dynamic ? 'Position loss stop' : 'Max loss'}</dt><dd className="num">{p.max_loss_rupees != null ? rs(p.max_loss_rupees) : dynamic ? '—' : 'Unlimited'}</dd></div>
       <div><dt className="lbl">Margin (Kite basket)</dt><dd className="num">{marginOk ? rs(m!.margin!.required_rupees) : m ? words(m.margin?.status || m.status) : '—'}</dd>
         {marginOk && m!.margin!.hedge_benefit_rupees > 0 && <span className="lbl">hedge benefit {rs(m!.margin!.hedge_benefit_rupees)}</span>}</div>
       <div><dt className="lbl">{live ? 'Zerodha funds after' : 'Paper funds after'}</dt><dd className={'num' + (m?.sufficient === false ? ' dn' : '')}>{marginOk && m?.available_rupees != null ? rs(m.available_rupees - m.margin!.required_rupees) : '—'}</dd>
@@ -141,13 +158,11 @@ function Ticket({ s, o }: { s: Strategy; o: Overview }) {
     </div>}
     </div><div className="tk-col">
     <div className="lbl tk-h">Settings and place</div>
-    <div className="formrow">
+    {dynamic ? <p className="muted">Whole-position exits use the {rs(p.max_loss_rupees)} net-loss stop, the 40% profit trail, and the 15:15 IST square-off.</p> : <div className="formrow">
       <label className="lbl">Adjustments<select value={mode} disabled={!autoCapable} onChange={e => setMode(e.target.value)}>
         <option value="MANUAL">Manual</option>{autoCapable && <option value="AUTO_CONFIRM">Auto · confirm</option>}{autoCapable && <option value="AUTO" disabled={live && !fullAuto}>Auto{live && !fullAuto ? ' (off for real money)' : ''}</option>}</select></label>
       <label className="lbl">Max loss exit (₹)<input className="num" type="number" step={500} min={0} value={maxLoss} onChange={e => setMaxLoss(Number(e.target.value))} /></label>
-    </div>
-    {dynamic && mode !== 'MANUAL' && <div className="pattern-row" aria-label="Patterns to act on">{PATTERNS.map(([k, label]) => <label key={k}><input type="checkbox" checked={patterns.includes(k)}
-      onChange={e => setPatterns(ps => e.target.checked ? [...ps, k] : ps.filter(x => x !== k))} />{label}</label>)}</div>}
+    </div>}
     {condor && <div className="tk-pad" aria-label="Condor strikes"><div className="lbl">Your four strikes {custom ? '' : '(defaults)'}</div>
       <div className="cpick">{([['buy_ce', 'Buy CE (wing)'], ['sell_ce', 'Sell CE'], ['sell_pe', 'Sell PE'], ['buy_pe', 'Buy PE (wing)']] as const).map(([k, label]) =>
         <label key={k} className="lbl">{label}<select value={picks[k]} onChange={e => setPicks(x => ({ ...x, [k]: Number(e.target.value) }))}>
@@ -168,5 +183,86 @@ function Ticket({ s, o }: { s: Strategy; o: Overview }) {
       {o.execution.day && <span className="muted">Today {o.execution.mode === 'LIVE' ? 'Real' : 'Paper'} book: <span className={tone(o.execution.day.total_rupees)}>{rs(o.execution.day.total_rupees, true)}</span> after charges</span>}
     </div>
     </div></div>
+  </section>;
+}
+
+type Feed = { id: string; filename: string; dte: string; regime: string; label: string; source: string; n_real_days: number };
+const REPLAY_DTES = ['DTE1', 'DTE2', 'DTE3', 'DTE4', 'DTE5'];
+const REPLAY_REGIMES = ['volatile', 'whipsaw', 'trending', 'calm'];
+const REPLAY_SPEEDS = ['1x', '10x', '60x', 'max'] as const;
+
+function ReplayTicket() {
+  const nav = useNavigate(); const client = useQueryClient();
+  const [dte, setDte] = React.useState('DTE3');
+  const [regime, setRegime] = React.useState('calm');
+  const [speed, setSpeed] = React.useState('1x');
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const feeds = useQuery({ queryKey: ['replay-feeds'], queryFn: () => get<{ feeds: Feed[] }>('replay/feeds') });
+  const selectedFeed = React.useMemo(() => {
+    if (!feeds.data?.feeds) return null;
+    return feeds.data.feeds.find(f => f.dte === dte && f.regime === regime) || null;
+  }, [feeds.data, dte, regime]);
+
+  async function start() {
+    if (!selectedFeed) return;
+    setBusy(true); setError('');
+    try {
+      await act('replay/start', 'POST', { feed_id: selectedFeed.id, speed });
+      await client.invalidateQueries({ queryKey: ['replay-state'] });
+      await client.invalidateQueries({ queryKey: ['replay-runs'] });
+      nav('/positions');
+    } catch (e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  return <section className="panel ticketw" style={{ borderColor: 'color-mix(in srgb, var(--warn) 50%, var(--border))' }} aria-label="Replay ticket">
+    <div className="ph"><h2>Replay ticket · Progressive Boundary Straddle</h2><span className="tag replay">REPLAY</span></div>
+    <div className="tk-grid">
+      <div className="tk-col">
+        <div className="lbl tk-h">Synthetic feed</div>
+        <div style={{ padding: '8px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <label className="lbl">DTE bucket
+            <select value={dte} onChange={e => setDte(e.target.value)}>
+              {REPLAY_DTES.map(d => <option key={d} value={d}>{d} ({d === 'DTE1' ? 'Thu expiry' : d === 'DTE2' ? 'Wed' : d === 'DTE3' ? 'Tue' : d === 'DTE4' ? 'Mon' : 'Fri'})</option>)}
+            </select>
+          </label>
+          <label className="lbl">Regime
+            <select value={regime} onChange={e => setRegime(e.target.value)}>
+              {REPLAY_REGIMES.map(r => <option key={r} value={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</option>)}
+            </select>
+          </label>
+          {selectedFeed && <span className="muted" style={{ fontSize: 11 }}>Feed: {selectedFeed.label} · {selectedFeed.source === 'real' ? `${selectedFeed.n_real_days} real days` : selectedFeed.source} · Bank Nifty × 25</span>}
+          {!selectedFeed && feeds.data && <span className="muted" style={{ fontSize: 11 }}>No feed for {dte} × {regime}</span>}
+        </div>
+      </div>
+      <div className="tk-col">
+        <div className="lbl tk-h">Strategy</div>
+        <div style={{ padding: '8px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ fontWeight: 600, fontSize: 14 }}>Progressive Boundary Straddle</div>
+          <span className="muted" style={{ fontSize: 12 }}>Sell ATM call and put · boundaries tighten as profit grows</span>
+          <span className="muted" style={{ fontSize: 12 }}>Milestones at 10% and 15% of combined premium</span>
+          <span className="muted" style={{ fontSize: 12 }}>Exits on boundary breach or 15:15 IST square-off</span>
+        </div>
+      </div>
+      <div className="tk-col">
+        <div className="lbl tk-h">Speed and start</div>
+        <div style={{ padding: '8px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <label className="lbl">Playback speed
+            <select value={speed} onChange={e => setSpeed(e.target.value)}>
+              {REPLAY_SPEEDS.map(s => <option key={s} value={s}>{s === 'max' ? 'Max (instant)' : s}</option>)}
+            </select>
+          </label>
+          <span className="muted" style={{ fontSize: 11 }}>Replay drives synthetic second-by-second data through the real PBS engine. Slippage: 0.5 pts per side.</span>
+        </div>
+        {error && <div className="alert" style={{ margin: '0 16px 8px' }}>{error}</div>}
+        <div className="ticketgo">
+          <button className="btn wide pri" disabled={busy || !selectedFeed} onClick={start}>
+            {busy ? 'Starting replay…' : 'Start replay'}
+          </button>
+          <span className="muted">Replay opens on the Positions tab. Speed can be changed while running.</span>
+        </div>
+      </div>
+    </div>
   </section>;
 }

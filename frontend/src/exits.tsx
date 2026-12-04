@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { act, get, invalidateAll, num, rs, shortExpiry, stratName, tone, words, type Confirmation, type ExitView, type RunDetail } from './api';
+import { act, get, invalidateAll, ist, num, rs, shortExpiry, stratName, tone, words, type Confirmation, type ExitView, type Leg, type RunDetail } from './api';
 
 /** A short two-tone alert, started only after the page has had a user gesture (browsers block audio before that). */
 function beep() {
@@ -72,6 +72,7 @@ export function ExitPanel({ run }: { run: RunDetail }) {
   const x: ExitView | undefined = run.exit;
   if (!x) return null;
   const net = run.totals.net_pnl_rupees;
+  if (x.stop_loss_rupees != null) return <DynamicExitPanel x={x} run={run} />;
   const legs = Object.entries(x.legs || {});
   return <section className="panel" aria-label="Exit plan">
     <div className="ph"><h2>Exit plan</h2><span className="lbl">square-off {x.times.square_off} · flat by {x.times.flat_by}</span></div>
@@ -98,8 +99,79 @@ export function ExitPanel({ run }: { run: RunDetail }) {
         <div className="lbl">Re-entries today {s.reentries} / 2</div>
       </div>)}</div>}
       {x.half_done && <div className="lbl">Half the lots already booked.</div>}
-      <p className="muted" style={{ fontSize: 11, lineHeight: 1.5 }}>Profit exits and leg cuts {run.config.adjust_mode === 'AUTO' ? 'run on their own' : 'run on their own for profit; leg cuts are suggested or asked'}. Max loss, the fixed leg stop and the 3:15 PM square-off always close on their own. A loss from any other rule asks first.
+      <p className="muted" style={{ fontSize: 11, lineHeight: 1.5 }}>Profit exits run automatically. Soft signals {run.config.adjust_mode === 'AUTO' ? 'execute automatically' : 'appear as suggestions or ask for confirmation'}. Max loss and the 3:15 PM square-off close on their own.
         Achievable decay from {x.achievable_basis ? x.achievable_basis.split('+').map(b => b === 'BLACK_SCHOLES_IV' ? 'each leg\'s implied volatility' : b === 'SQRT_TIME' ? 'the square-root-of-time rule' : words(b)).join(' and ') : 'not yet computed'}.</p>
     </div>
   </section>;
+}
+
+function DynamicExitPanel({ x, run }: { x: ExitView; run: RunDetail }) {
+  const advisory = x.leg_advisory;
+  const armedAt = advisory && Math.max(advisory.min_profit, advisory.charge_multiple * run.totals.est_exit_charges_rupees);
+  const net = run.totals.net_pnl_rupees;
+  const stale = advisory?.as_of != null && Date.now() - Date.parse(advisory.as_of) >= 120_000;
+  return <section className="panel" aria-label="Exit plan">
+    <div className="ph"><h2>Exit plan</h2><span className="lbl">Square-off {x.times.square_off} IST</span></div>
+    <div className="xp">
+      <dl className="kvgrid">
+        <div><dt className="lbl">Position loss stop</dt><dd className="num">{rs(x.stop_loss_rupees)}</dd></div>
+        <div><dt className="lbl">Net now</dt><dd className={'num ' + tone(net)}>{rs(net, true)}</dd></div>
+        <div><dt className="lbl">Peak net profit</dt><dd className="num">{rs(x.peak)}</dd></div>
+        <div><dt className="lbl">Profit booking floor</dt><dd className="num">{x.floor != null ? rs(x.floor) : 'Waiting to arm'}</dd></div>
+      </dl>
+      <p className="muted">Books the position on a drop of more than {pct(x.giveback)} from peak while net profit is positive.
+        {x.floor == null && armedAt != null && ` Arms at ${rs(armedAt)} net profit.`}</p>
+      {advisory && run.status === 'OPEN' && <>
+        <div className="xp-row"><h3>Leg signals</h3><span className="lbl">Advisory · {advisory.as_of ? `${ist(advisory.as_of)} IST${stale ? ' · stale' : ''}` : 'waiting for a minute check'}</span></div>
+        {advisory.flattening ? <p className="warn-t">Closing remaining exposure. Re-entry is unavailable.</p> : <div className="xp-legs">
+          {(['CE', 'PE'] as const).map(kind => {
+            const leg = x.legs?.[kind];
+            const openLeg = run.legs.find(item => item.status === 'OPEN' && item.side === 'SELL' && item.option_type === kind);
+            const out = leg?.state === 'OUT';
+            const threshold = out ? advisory.reentry_score : advisory.cut_score;
+            const required = out ? advisory.reentry_checks : advisory.cut_checks;
+            const count = out ? leg.closes : leg?.reads;
+            const score = out ? leg.reversal : leg?.threat;
+            const items = out ? leg.reversal_items : leg?.threat_items;
+            const ready = !stale && (count ?? 0) >= required && score != null && score >= threshold;
+            const label = out ? 'Re-entry' : 'Cut';
+            return <div className="xp-leg" key={kind}>
+              <div className="xp-row"><b>{kind} {leg || openLeg ? num(leg?.strike ?? openLeg?.strike, 0) : ''}</b>
+                <span className="tag">{out ? 'Out · watching' : openLeg ? 'Held' : 'No short leg'}</span></div>
+              {leg || openLeg ? <>
+                <div className="xp-row"><span className="lbl">{label} score <b className="num">{score ?? '—'}</b> / {threshold}</span>
+                  <span className="lbl">{Math.min(count ?? 0, required)} / {required} minute checks</span></div>
+                {stale ? <span className="lbl">Waiting for a fresh check</span> : out && leg.reentry_blocked ? <span className="warn-t">{leg.reentry_blocked}</span> :
+                  <strong className={ready ? 'warn-t' : 'lbl'}>{signalDistance(label, score, count, threshold, required)}</strong>}
+                {!!items?.length && <div className="xp-items">{items.map(item => <span key={item.key} className="c">{item.label} <b className="num">{item.points > 0 ? '+' : ''}{item.points}</b></span>)}</div>}
+              </> : <span className="lbl">Waiting for a recorded contract on this side.</span>}
+            </div>;
+          })}
+        </div>}
+      </>}
+    </div>
+  </section>;
+}
+
+function signalDistance(label: string, score: number | null | undefined, count: number | null | undefined, threshold: number, required: number) {
+  if (score == null) return 'Waiting for live prices';
+  if (score < threshold) return `${threshold - score} score points away`;
+  const checksLeft = Math.max(0, required - (count ?? 0));
+  return checksLeft ? `${checksLeft} more qualifying ${checksLeft === 1 ? 'check' : 'checks'}` : `${label} signal met`;
+}
+
+export function LegCutDistance({ leg, exit }: { leg: Leg; exit: ExitView }) {
+  const advisory = exit.leg_advisory;
+  const state = exit.legs[leg.option_type];
+  if (leg.status !== 'OPEN' || leg.side !== 'SELL' || !advisory) return <span className="muted">—</span>;
+  if (advisory.flattening) return <span className="warn-t">Closing remaining exposure</span>;
+  if (!advisory.as_of || Date.now() - Date.parse(advisory.as_of) >= 120_000 || leg.quote_status !== 'LIVE' || state?.state !== 'HELD' || state.strike !== leg.strike) {
+    return <span className="muted">Waiting for live check</span>;
+  }
+  const { cut_score: threshold, cut_checks: required } = advisory;
+  const reads = state.threat != null && state.threat >= threshold ? Math.min(required, state.reads ?? 0) : 0;
+  return <>
+    <span className={reads === required ? 'warn-t' : ''}>{signalDistance('Cut', state.threat, reads, threshold, required)}</span>
+    <small>{state.threat ?? '—'} / {threshold} score · {reads} / {required} minute checks</small>
+  </>;
 }

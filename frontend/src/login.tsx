@@ -21,10 +21,10 @@ export function LoginPage() {
       if (pick === 'LIVE') { if (c?.mode !== 'LIVE') await act('execution/settings', 'PUT', { mode: 'LIVE', confirm: typed }); }
       else if (c?.mode === 'LIVE') await act('execution/settings', 'PUT', { mode: 'PAPER' });
       try { sessionStorage.removeItem('view-only'); } catch { /* ignore */ }
-      await invalidateAll(client); nav('/trade');
+      await invalidateAll(client); nav('/cockpit');
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
-  function viewOnly() { try { sessionStorage.setItem('view-only', '1'); } catch { /* ignore */ } nav('/trade'); }
+  function viewOnly() { try { sessionStorage.setItem('view-only', '1'); } catch { /* ignore */ } nav('/cockpit'); }
   return <div className="login">
     <section className="hero">
       <div className="brand2"><span className="logo2" style={{ width: 36, height: 36, fontSize: 15, borderRadius: 8 }}>OI</span><strong style={{ fontSize: 17 }}>Options Desk</strong></div>

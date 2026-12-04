@@ -5,20 +5,18 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import './style.css';
 import './desk.css';
 import { MarketConnection } from './live';
-import { act, get, invalidateAll, num, pts, rs, tone, useDesk, useSettings, explain, ThemeContext, type Settings } from './api';
-import { TradePage } from './trade';
-import { PositionsPage } from './positions';
-import { MarketsPage } from './markets';
+import { act, get, invalidateAll, num, pts, rs, tone, useDesk, useSettings, explain, ThemeContext, ReplayContext, type Settings } from './api';
 import { JournalPage } from './journal';
 import { SettingsPage } from './settings';
 import { LoginPage } from './login';
+import { RecorderControl } from './recorder';
 import { LossPopup } from './exits';
 import { ReviewPage } from './review';
 import { DiagonalPage } from './diagonal';
-import { AccumulatorPage } from './accumulator';
-import { ReplayPage } from './replay';
-
-const TABS: [string, string][] = [['/trade', 'Trade'], ['/diagonal', 'Diagonal'], ['/accumulator', 'Accumulator'], ['/positions', 'Positions'], ['/replay', 'Replay'], ['/markets', 'Markets'], ['/journal', 'Journal'], ['/review', 'Review'], ['/settings', 'Settings']];
+import { CockpitPage } from './cockpit';
+import { CashPage } from './cash';
+import { StrategyReplayPage } from './strategy-replay';
+const TABS: [string, string][] = [['/cockpit', 'Cockpit'], ['/cash', 'Cash'], ['/review', 'Review'], ['/strategy-replay', 'Strategy Replay'], ['/journal', 'Journal'], ['/settings', 'Settings']];
 
 function useTheme() {
   const read = () => { try { return localStorage.getItem('theme') || 'dark'; } catch { return 'dark'; } };
@@ -27,24 +25,26 @@ function useTheme() {
   return [theme, setTheme] as const;
 }
 
-/** Paper / Real switch. Real needs the server checks and the typed confirmation REAL. */
+/** Paper / Real / Replay switch. Real needs the server checks and the typed confirmation REAL. */
 function ModeSwitch() {
   const desk = useDesk().data; const settings = useSettings(); const client = useQueryClient();
+  const replay = React.useContext(ReplayContext);
   const [open, setOpen] = React.useState(false); const [typed, setTyped] = React.useState(''); const [busy, setBusy] = React.useState(false); const [error, setError] = React.useState('');
   const live = desk?.mode === 'LIVE';
   async function switchTo(mode: 'PAPER' | 'LIVE') {
     setBusy(true); setError('');
-    try { await act('execution/settings', 'PUT', { mode, confirm: mode === 'LIVE' ? typed : undefined }); setOpen(false); setTyped(''); await invalidateAll(client); }
+    try { await act('execution/settings', 'PUT', { mode, confirm: mode === 'LIVE' ? typed : undefined }); setOpen(false); setTyped(''); replay.setActive(false); await invalidateAll(client); }
     catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
   async function recheck() { setBusy(true); try { client.setQueryData(['exec-settings'], await get<Settings>('execution/settings?refresh=true')); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
   const s = settings.data;
   return <>
     <div className="seg" role="group" aria-label="Execution mode">
-      <button className={!live ? 'on' : ''} disabled={busy || !desk} onClick={() => live ? switchTo('PAPER') : setOpen(false)}>Paper</button>
-      <button className={live ? 'on real' : ''} disabled={busy || !desk} onClick={() => { if (!live) { setOpen(o => !o); void settings.refetch(); } }}>Real</button>
+      <button className={!live && !replay.active ? 'on' : ''} disabled={busy || !desk} onClick={() => { if (live) switchTo('PAPER'); replay.setActive(false); setOpen(false); }}>Paper</button>
+      <button className={live && !replay.active ? 'on real' : ''} disabled={busy || !desk} onClick={() => { if (!live && !replay.active) { setOpen(o => !o); void settings.refetch(); } else if (replay.active) { replay.setActive(false); } }}>Real</button>
+      <button className={replay.active ? 'on replay' : ''} disabled={busy || !desk} onClick={() => { if (!replay.active) { replay.setActive(true); setOpen(false); } }}>Replay</button>
     </div>
-    {open && !live && <div className="pop" role="dialog" aria-label="Switch to Real">
+    {open && !live && !replay.active && <div className="pop" role="dialog" aria-label="Switch to Real">
       <div className="ph"><h2>Switch to Real money</h2><button className="btn sm" onClick={() => setOpen(false)}>Close</button></div>
       {!s ? <p className="muted" style={{ padding: 16 }}>Loading checks…</p> : <>
         <ul className="checklist">{s.checks.map(c => <li key={c.key} className={c.ok ? '' : 'bad'}><span className="mk">{c.ok ? '✓' : '✕'}</span><div><b>{c.label}</b>{c.detail && <span>{c.detail}</span>}</div></li>)}</ul>
@@ -62,10 +62,12 @@ function ModeSwitch() {
 function TopBar() {
   const [params] = useSearchParams(); const q = useDesk(); const d = q.data;
   const live = d?.mode === 'LIVE';
+  const replay = React.useContext(ReplayContext);
+  const replayActive = replay.active || d?.replay?.active === true;
   const keep = new URLSearchParams(); if (params.get('index')) keep.set('index', params.get('index')!);
   const feedOk = d?.kite.authenticated && d.kite.stream_status === 'CONNECTED';
-  return <header className={'top' + (live ? ' real' : '')}>
-    <div className="brand2"><span className="logo2">OI</span><strong>Options Desk</strong></div>
+  return <header className={'top' + (live ? ' real' : '') + (replayActive ? ' replay-top' : '')}>
+    <div className="brand2"><span className="logo2">OI</span><strong>Options Desk</strong>{replayActive && <span className="replay-badge">REPLAY</span>}</div>
     <nav className="tabs" aria-label="Main">{TABS.map(([to, label]) => <NavLink key={to} to={to + (keep.toString() ? '?' + keep : '')}>{label}</NavLink>)}</nav>
     <div className="right">
       {(['NIFTY', 'BANKNIFTY'] as const).map(i => { const x = d?.indices[i]; return <div className="kv" key={i}><span className="lbl">{i}</span>
@@ -74,6 +76,7 @@ function TopBar() {
       <div className="kv"><span className="lbl">MARKET · KITE</span><span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span className={'dot ' + (!d ? '' : feedOk ? 'ok' : d.kite.authenticated ? 'warn' : 'bad')} />
         {!d ? '…' : (d.market.open ? 'Open' : 'Closed') + ' · ' + (!d.kite.authenticated ? 'Kite logged out' : feedOk ? 'Live' : 'Feed ' + d.kite.stream_status.toLowerCase())}</span></div>
+      <RecorderControl />
       <ModeSwitch />
       <div className="kv"><span className="lbl">{d?.funds.label || 'FUNDS'}</span><span className="num">{d?.funds.status === 'OK' ? rs(d.funds.available_rupees) : d ? explain(d.funds.status) : '—'}</span></div>
     </div>
@@ -85,30 +88,34 @@ function Desk() {
   const viewOnly = (() => { try { return sessionStorage.getItem('view-only') === '1'; } catch { return false; } })();
   React.useEffect(() => {
     // Without a Kite session the desk opens on the sign-in page (unless the user chose to look around without one).
-    if (desk.data && desk.data.kite.configured && !desk.data.kite.authenticated && !viewOnly && loc.pathname !== '/login') nav('/login', { replace: true });
+    if (desk.data && desk.data.kite.configured && !desk.data.kite.authenticated && !viewOnly && !['/login', '/strategy-replay'].includes(loc.pathname)) nav('/login', { replace: true });
   }, [desk.data, viewOnly, loc.pathname, nav]);
   return <div className="desk"><TopBar /><LossPopup />
+    {!!desk.data?.square_off_pending && <div className="page2" style={{ paddingBottom: 0 }}>
+      <div className="alert w flat" role="alert">15:15 IST square-off pending for {desk.data.square_off_pending} intraday {desk.data.square_off_pending === 1 ? 'position' : 'positions'}.
+        {desk.data.kite.authenticated && desk.data.kite.stream_status === 'CONNECTED' && desk.data.market.open ? ' Automatic retries are active.' : ' Square-off needs an open market and usable quotes from Kite.'}</div>
+    </div>}
     {desk.data?.mode !== 'LIVE' && (desk.data?.open_live_runs || 0) > 0 && <div className="page2" style={{ paddingBottom: 0 }}><div className="alert w flat">You still hold {desk.data!.open_live_runs} Real position{desk.data!.open_live_runs === 1 ? '' : 's'}. Switch to Real in the top bar to see and manage {desk.data!.open_live_runs === 1 ? 'it' : 'them'}.</div></div>}
     <Routes>
-      <Route path="/trade" element={<TradePage />} />
-      <Route path="/positions" element={<PositionsPage />} />
-      <Route path="/markets" element={<MarketsPage />} />
+      <Route path="/cockpit" element={<CockpitPage />} />
+      <Route path="/cash" element={<CashPage />} />
       <Route path="/journal" element={<JournalPage />} />
       <Route path="/review" element={<ReviewPage />} />
+      <Route path="/strategy-replay" element={<StrategyReplayPage />} />
       <Route path="/diagonal" element={<DiagonalPage />} />
-      <Route path="/accumulator" element={<AccumulatorPage />} />
-      <Route path="/replay" element={<ReplayPage />} />
       <Route path="/settings" element={<SettingsPage />} />
-      <Route path="*" element={<Navigate to="/trade" replace />} />
+      <Route path="*" element={<Navigate to="/cockpit" replace />} />
     </Routes>
   </div>;
 }
 
 function App() {
   const theme = useTheme();
-  return <ThemeContext.Provider value={theme}><MarketConnection />
+  const [replayActive, setReplayActive] = React.useState(false);
+  const replayCtx = React.useMemo(() => ({ active: replayActive, setActive: setReplayActive }), [replayActive]);
+  return <ReplayContext.Provider value={replayCtx}><ThemeContext.Provider value={theme}><MarketConnection />
     <Routes><Route path="/login" element={<div className="desk"><LoginPage /></div>} /><Route path="*" element={<Desk />} /></Routes>
-  </ThemeContext.Provider>;
+  </ThemeContext.Provider></ReplayContext.Provider>;
 }
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {

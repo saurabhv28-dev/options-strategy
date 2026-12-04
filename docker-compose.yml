@@ -19,7 +19,11 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://options:${POSTGRES_PASSWORD:-local-research-only}@db:5432/intelligence
-    volumes: ["./reports/backfill_5y:/archive:ro", "./backend/env:/workspace/backend/.env:ro"]
+      FEED_ARCHIVE_DATABASE_URL: postgresql+psycopg://options:${POSTGRES_PASSWORD:-local-research-only}@archive-db:5432/ticks
+      FEED_ARCHIVE_FROM: ${FEED_ARCHIVE_FROM:-2026-12-04}
+      FEED_RECORDER_STATUS_URL: http://recorder:8766/api/v1/recorder/status
+      RECORDER_DESK_SESSION_FILE: /var/lib/options-kite/session.json
+    volumes: ["./reports/backfill_5y:/archive:ro", "./backend/env:/workspace/backend/.env:ro", "recorder-login:/var/lib/options-kite"]
     ports: ["127.0.0.1:8000:8000", "127.0.0.1:8765:8000"]
     depends_on:
       db: {condition: service_healthy}
@@ -28,6 +32,45 @@ services:
       interval: 5s
       timeout: 3s
       retries: 30
+  archive-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    cpus: 1.25
+    mem_limit: 1g
+    environment:
+      POSTGRES_USER: options
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-research-only}
+      POSTGRES_DB: ticks
+    volumes: ["tick-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U options -d ticks"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  recorder:
+    image: options-intelligence-recorder
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["python", "-m", "backend.recorder_app"]
+    restart: unless-stopped
+    cpus: 1.5
+    mem_limit: 1g
+    environment:
+      DATABASE_URL: postgresql+psycopg://options:${POSTGRES_PASSWORD:-local-research-only}@archive-db:5432/ticks
+      RECORDER_DESK_SESSION_FILE: /var/lib/options-kite/session.json
+      RECORDER_BATCH_SECONDS: "120"
+    volumes:
+      - ./backend/env:/workspace/backend/.env:ro
+      - ./reports/backfill_5y:/archive:ro
+      - recorder-login:/var/lib/options-kite:ro
+      - recorder-spool:/var/lib/options-recorder
+    ports: ["127.0.0.1:8766:8766"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8766/api/v1/recorder/status')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
   ui:
     build: ./frontend
     ports: ["127.0.0.1:5173:80"]
@@ -35,3 +78,6 @@ services:
       api: {condition: service_healthy}
 volumes:
   application-db:
+  tick-db:
+  recorder-login:
+  recorder-spool:

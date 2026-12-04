@@ -1,0 +1,31 @@
+.strategy-replay-page { display:grid; gap:15px; }
+.strategy-replay-page .sr-title h1 { margin:0 0 3px; font-size:26px; }
+.strategy-replay-page .sr-panel { overflow:hidden; min-width:0; }
+.strategy-replay-page .sr-panel h2 { margin:0; }
+.strategy-replay-page .sr-body { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:14px 16px; }
+.strategy-replay-page p { margin:0; }
+.strategy-replay-page fieldset { padding:0; border:0; margin:0; min-width:0; }
+.strategy-replay-page .sr-fields { display:flex; flex-wrap:wrap; gap:9px 12px; }
+.strategy-replay-page .sr-fields label,.strategy-replay-page .sr-case,.strategy-replay-page .sr-chart label { display:grid; gap:4px; align-content:start; }
+.strategy-replay-page .sr-fields input[type=number] { width:92px; }
+.strategy-replay-page .sr-entry { flex:1 1 220px; max-width:360px; }
+.strategy-replay-page .sr-strategies { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.strategy-replay-page .sr-strategies legend { margin-bottom:5px; }
+.strategy-replay-page .sr-strategies label { display:inline-flex; gap:6px; }
+.strategy-replay-page .sr-strategies input { min-height:initial; margin:0; accent-color:var(--accent); }
+.strategy-replay-page .sr-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px 14px; }
+.strategy-replay-page .sr-facts div { display:grid; gap:4px; }
+.strategy-replay-page .sr-facts span { color:var(--muted); }
+.strategy-replay-page .sr-scroll { overflow:auto; max-width:100%; }
+.strategy-replay-page table { width:100%; border-collapse:collapse; text-align:left; }
+.strategy-replay-page th,.strategy-replay-page td { padding:8px 10px; border-bottom:1px solid var(--border); }
+.strategy-replay-page th { color:var(--muted); font-weight:600; white-space:nowrap; }
+.strategy-replay-page details { min-width:0; }
+.strategy-replay-page details summary { cursor:pointer; color:var(--link); padding:5px 0; }
+.strategy-replay-page .sr-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.strategy-replay-page .sr-case,.strategy-replay-page .sr-chart label { justify-self:start; max-width:100%; }
+.strategy-replay-page .sr-detail { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); border-top:1px solid var(--border); padding-top:12px; }
+.strategy-replay-page .sr-chart { min-width:0; display:grid; gap:8px; }
+.strategy-replay-page .sr-events { padding-inline-start:22px; }
+.strategy-replay-page .sr-events li { padding-bottom:6px; }
+.strategy-replay-page .sr-events span { margin-right:8px; color:var(--muted); }

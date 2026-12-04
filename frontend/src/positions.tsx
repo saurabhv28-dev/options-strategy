@@ -9,17 +9,23 @@ type KitePositions = { status: string; message?: string; positions: { tradingsym
 
 export function PositionsPage() {
   const [params, setParams] = useSearchParams();
+  const client = useQueryClient();
   const desk = useDesk().data; const live = desk?.mode === 'LIVE';
+  const replayActive = desk?.replay?.active === true;
   const runs = useQuery({ queryKey: ['runs', 'OPEN'], queryFn: () => get<{ runs: Run[]; book: string }>('execution/runs?status=OPEN'), refetchInterval: 5000 });
   const closed = useQuery({ queryKey: ['runs', 'CLOSED'], queryFn: () => get<{ runs: Run[]; book: string }>('execution/runs?status=CLOSED&limit=10'), refetchInterval: 30000 });
+  const replayRuns = useQuery({ queryKey: ['replay-runs'], queryFn: () => get<{ runs: Run[] }>('replay/runs'), refetchInterval: 1000, enabled: replayActive });
   const summary = useQuery({ queryKey: ['exec-summary'], queryFn: () => get<Summary>('execution/summary'), refetchInterval: 10000 });
   const kite = useQuery({ queryKey: ['broker-positions'], queryFn: () => get<KitePositions>('execution/broker/positions'), refetchInterval: 15000, enabled: live });
-  const open = runs.data?.runs || [];
+  const replayOpen = replayRuns.data?.runs?.filter(r => r.status === 'OPEN') || [];
+  const open = [...replayOpen, ...(runs.data?.runs || [])];
   const done = closed.data?.runs || [];
   const allRuns = [...open, ...done];
   const selected = params.get('run') && allRuns.some(r => r.id === params.get('run')) ? params.get('run')! : open[0]?.id || done[0]?.id;
   const selectedIsClosed = done.some(r => r.id === selected);
+  const isReplayRun = selected === 'replay-live';
   const s = summary.data; const day = s?.day;
+  const [clearing, setClearing] = React.useState(false);
   const lossUsed = day ? Math.max(0, -day.total_rupees) : 0;
   const book = live ? 'Real' : 'Paper';
   const margin = live ? null : s?.paper_account?.margin_blocked_rupees;
@@ -46,18 +52,25 @@ export function PositionsPage() {
           <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><b>{stratName(r.strategy)} · {r.index_symbol} {shortExpiry(r.expiry)}</b><span className="tag">CLOSED</span></span>
           <span className={'num ' + tone(r.net_pnl)}>{rs(r.net_pnl, true)} net · {ist(r.closed_at)}</span></button>)}
       </>}
-      <span className="muted" style={{ fontSize: 12 }}>{book} book · switch {live ? 'to Paper' : 'to Real'} in the top bar to see {live ? 'paper' : 'real'} positions</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
+        <span className="muted" style={{ fontSize: 12 }}>{book} book · switch {live ? 'to Paper' : 'to Real'} in the top bar to see {live ? 'paper' : 'real'} positions</span>
+        {done.length > 0 && <button className="btn sm" disabled={clearing} onClick={async () => {
+          setClearing(true);
+          try { await act('execution/runs/closed', 'DELETE'); await Promise.all([closed.refetch(), summary.refetch(), client.invalidateQueries({ queryKey: ['runs'] })]); }
+          catch {} finally { setClearing(false); }
+        }}>{clearing ? 'Clearing…' : 'Clear closed'}</button>}
+      </div>
     </div>}
 
     {runs.isPending ? <div className="panel pad" role="status">Loading positions…</div> : runs.isError ? <div className="panel pad" role="alert">{runs.error.message}</div> :
       !selected ? <section className="panel"><div className="empty2"><b>No {book.toLowerCase()} positions</b><span>Pick a strategy on the Trade tab and place it.</span><NavLink className="btn pri" to="/trade">Open Trade</NavLink></div></section> :
-        <RunView id={selected} kite={kite.data} closed={selectedIsClosed} />}
+        <RunView id={selected} kite={kite.data} closed={selectedIsClosed} replay={isReplayRun} />}
   </div>;
 }
 
-function RunView({ id, kite, closed }: { id: string; kite?: KitePositions; closed?: boolean }) {
+function RunView({ id, kite, closed, replay }: { id: string; kite?: KitePositions; closed?: boolean; replay?: boolean }) {
   const client = useQueryClient();
-  const q = useQuery({ queryKey: ['run', id], queryFn: () => get<RunDetail>('execution/runs/' + id), refetchInterval: closed ? false : 5000 });
+  const q = useQuery({ queryKey: ['run', id], queryFn: () => get<RunDetail>(replay ? 'replay/runs/' + id : 'execution/runs/' + id), refetchInterval: closed ? false : replay ? 1000 : 5000 });
   const [checked, setChecked] = React.useState<Set<string>>(new Set());
   const [error, setError] = React.useState(''); const [busy, setBusy] = React.useState(false);
   const [pick, setPick] = React.useState(0); const [dismissed, setDismissed] = React.useState<string[]>([]);
@@ -77,7 +90,7 @@ function RunView({ id, kite, closed }: { id: string; kite?: KitePositions; close
   const all = openLegs.length > 0 && openLegs.every(l => checked.has(l.id));
   const toggle = (legId: string) => setChecked(s => { const n = new Set(s); if (n.has(legId)) n.delete(legId); else n.add(legId); return n; });
   const mode = run.config.adjust_mode || 'MANUAL';
-  const pending = closed ? [] : run.events.filter(e => e.kind === 'ACTION' && e.status === 'PENDING' && !e.confirm_loss);
+  const pending = closed || run.exit?.stop_loss_rupees != null ? [] : run.events.filter(e => e.kind === 'ACTION' && e.status === 'PENDING' && !e.confirm_loss);
   const sugg = closed ? [] : run.suggestions.filter(s => !dismissed.includes(s.source));
   const top = sugg[Math.min(pick, Math.max(0, sugg.length - 1))];
   const t = run.totals;

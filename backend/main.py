@@ -1,5 +1,6 @@
 import csv
 import io
+import os
 from datetime import date, datetime
 from typing import Literal
 from uuid import uuid4
@@ -20,15 +21,19 @@ from backend.straddle_routes import mount_straddle
 from backend.indicator_service import IndicatorService
 from backend.execution_service import ExecutionService
 from backend.feed_recorder import FeedRecorder
+from backend.archive_feeds import ArchiveFeeds
 from backend.feed_routes import mount_feed
 from backend.strategy_routes import mount_strategy
 from backend.review_service import ReviewService
 from backend.review_routes import mount_review
 from backend.diagonal_routes import mount_diagonal
+from backend.theta_stall_routes import mount_theta_stall
 from backend.call_income_routes import mount_call_income
+from backend.cash_routes import mount_cash
 from backend.point_tracker_routes import mount_point_tracker
 from backend.replay_service import ReplayManager
 from backend.replay_routes import mount_replay
+from backend.strategy_replay_routes import ReplayJobs, mount_strategy_replay
 from contextlib import asynccontextmanager
 
 Index = Literal['NIFTY','BANKNIFTY']
@@ -80,17 +85,33 @@ def create_app(bind=None, market=None, premiums=None, regimes=None, indicators=N
     regime = (regimes or RegimeService(service, premium, db)).attach()
     indicator = (indicators or IndicatorService(service, regime)).attach()
     executor = (execution or ExecutionService(service, premium, regime, db)).attach()
-    recorder = (feed or FeedRecorder(service, db)).attach()
+    archive_url = os.environ.get('FEED_ARCHIVE_DATABASE_URL') if bind is None else None
+    if archive_url and feed is None:
+        archive = sa.create_engine(archive_url, pool_size=2, max_overflow=0, pool_timeout=3, pool_pre_ping=True,
+                                   connect_args={'connect_timeout': 3, 'options': '-c default_transaction_read_only=on -c statement_timeout=180000'})
+        recorder = ArchiveFeeds(service, db, archive, date.fromisoformat(os.environ['FEED_ARCHIVE_FROM']),
+                                os.environ.get('FEED_RECORDER_STATUS_URL'))
+    else:
+        recorder = (feed or FeedRecorder(service, db)).attach()
     reviewer = review or ReviewService(service, premium, regime, executor, db)
+    strategy_replays = ReplayJobs(db, service.calendar, recorder if isinstance(recorder, ArchiveFeeds) else None)
     @asynccontextmanager
     async def lifespan(app):
-        service.start()
-        regime.start()
-        reviewer.start()
-        yield
-        reviewer.stop()
-        regime.stop()
-        service.stop()
+        recorder.start()
+        try:
+            service.start()
+            executor.start_square_off()
+            regime.start()
+            reviewer.start()
+            strategy_replays.recover()
+            yield
+        finally:
+            strategy_replays.shutdown()
+            reviewer.stop()
+            regime.stop()
+            executor.stop_square_off()
+            service.stop()
+            recorder.stop()
     app = FastAPI(title='Options Intelligence · research and paper execution',version='1.1.0', lifespan=lifespan)
     db = bind if bind is not None else engine()
 
@@ -189,9 +210,14 @@ def create_app(bind=None, market=None, premiums=None, regimes=None, indicators=N
     mount_feed(app,recorder,executor)
     mount_review(app,reviewer)
     mount_diagonal(app,executor,recorder)
+    mount_theta_stall(app,premium,service,recorder)
     mount_call_income(app,service,premium,regime,indicator,executor)
+    mount_cash(app,service)
     mount_point_tracker(app)
-    mount_replay(app, ReplayManager())
+    replay_mgr = ReplayManager()
+    mount_replay(app, replay_mgr)
+    mount_strategy_replay(app, strategy_replays)
+    app.state.replay = replay_mgr
     app.state.market = service
     app.state.premiums = premium
     app.state.regimes = regime

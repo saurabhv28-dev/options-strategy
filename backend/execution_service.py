@@ -7,27 +7,26 @@ keeps the mode it was opened in, so adjustments and stops on a LIVE run always g
 """
 import os
 import threading
-import time
 from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 import sqlalchemy as sa
 from backend.charges import basket_charges, order_charges, rates_from, schedule
 from backend.exit_engine import SETTINGS as EXIT_SETTINGS
-from backend.exit_supervisor import ExitSupervisor
+from backend.exit_supervisor import DLC, DLC_MAX_LOSS, ExitSupervisor, dlc_unpaired_short
 from backend.diagonal_supervisor import DiagonalManager
 from backend.diagonal_engine import KEY as DIAGONAL
 from backend.execution_storage import runs, legs, events, marks, broker_orders, mode_log, paper_accounts, execution_prefs
-from backend.live_broker import LiveBroker
+from backend.live_broker import LiveBroker, TERMINAL
 from backend.market_calendar import IST
 from backend.market_data import iso, stamp
 from backend.straddle_engine import PATTERNS, detect_patterns
 from backend.strategy_engine import (ENGINE_VERSION, STRATEGIES, DEFAULTS, condor_check, fill_price, leg_plan, leg_pnl, preview, snap,
-                                     suggestions, auto_candidates)
+                                     suggestions)
 from backend.pbs_engine import initial_boundaries as pbs_initial, check_milestones as pbs_milestones, boundary_breach as pbs_breach, pbs_view
+from backend.pbs_entry import AdaptiveEntry, PBS
 
 STRADDLE_TYPES = ('PLAIN_STRADDLE', 'DYNAMIC_LEG_CUTTING', 'POINT_TRACKER', 'PROGRESSIVE_BOUNDARY_STRADDLE')
 ADJUST_MODES = ('MANUAL', 'AUTO_CONFIRM', 'AUTO')
-PENDING_SECONDS = 600
 EXEC_MODES = ('PAPER', 'LIVE')
 LIVE_CONFIRM = 'REAL'
 EXIT_QUOTE_MAX_AGE = 120  # seconds: an exit may use a quote this old (a quiet contract must not block a stop)
@@ -61,15 +60,17 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
         self.open_tokens = set()
         self.open_expiries = set()  # (index, expiry) of open legs: the premium engine keeps these tracked
         self.preview_tokens = set()
-        self.cooldowns = {}
         self.last_minute = None
         self.error_code = None
         self.loaded = False
+        self.square_off_stop = threading.Event()
+        self.square_off_worker = None
         self.broker = broker or LiveBroker(market, env)
         self.mode = 'PAPER'  # never restored: every restart comes back in Paper
         self.mode_since = None
         self.rates = rates_from(env)
         self.paper_start_capital = float(env.get('PAPER_START_CAPITAL', '1000000'))
+        self.pbs_entry = AdaptiveEntry(self)
         self._xinit()
 
     # ------------------------------------------------------------ wiring
@@ -77,6 +78,26 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
         self.market.extensions['execution'] = self
         self.load_prefs()
         return self
+
+    def start_square_off(self):
+        if self.db is None or (self.square_off_worker and self.square_off_worker.is_alive()):
+            return
+        self.square_off_stop.clear()
+        self.square_off_worker = threading.Thread(target=self.run_square_off, name='execution-square-off', daemon=True)
+        self.square_off_worker.start()
+
+    def stop_square_off(self):
+        if self.square_off_worker:
+            self.square_off_stop.set()
+            self.square_off_worker.join()
+
+    def run_square_off(self):
+        while not self.square_off_stop.is_set():
+            try:
+                self.square_off_cycle(self.market.clock())
+            except Exception as exc:
+                self.error_code = 'SQUARE_OFF_' + type(exc).__name__.upper()
+            self.square_off_stop.wait(1)
 
     # ------------------------------------------------------------ saved risk limits
     PREF_KEYS = ('daily_loss_limit', 'max_open_runs', 'margin_buffer_pct')
@@ -327,6 +348,8 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
         if self.db is None:
             return
         now = self.market.clock()
+        if not (self.square_off_worker and self.square_off_worker.is_alive()):
+            self.square_off_cycle(now)
         minute = now.replace(second=0, microsecond=0)
         if not self.loaded:
             self.refresh_tokens()
@@ -342,9 +365,15 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
             error = None
             for run in self.load_runs('OPEN'):
                 try:  # one run's failed stop or adjustment (for example a Kite rejection) must not skip the others
+                    if self.square_off_due(run, now) and self.session_open(now):
+                        continue
                     if self.settle_if_expired(run):
                         continue
-                    self.mark(run, minute)
+                    view = self.mark(run, minute)
+                    if run['strategy'] == DLC:
+                        if self.session_open(now):
+                            self.dlc_observe(run, now, view)
+                        continue
                     self.supervise(run['id'])
                     after = self.run(run['id'])
                     if after['status'] == 'OPEN' and after['strategy'] == 'POINT_TRACKER':
@@ -355,9 +384,6 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
                         self.dd_minute(after, now)
                     elif after['status'] == 'OPEN':
                         self.exit_minute(after, now)
-                        after = self.run(after['id'])
-                        if after['status'] == 'OPEN':
-                            self.reentry_minute(after, now)
                 except ExecutionError as exc:
                     error = 'EXECUTION_' + exc.code
                 except Exception as exc:  # an unexpected error on one run is recorded, never stops the others
@@ -377,8 +403,8 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
         d['expiry'] = str(d['expiry']) if d.get('expiry') else None
         return d
 
-    def load_runs(self, status=None, limit=50, run_id=None, mode=None, since=None, until=None):
-        """Runs newest first. `mode` picks one book (PAPER or LIVE); `since`/`until` bound opened_at (paper accounts)."""
+    def load_runs(self, status=None, limit=50, run_id=None, mode=None, since=None, until=None, *, closed_on=None):
+        """Runs newest first by open time, or by close time on the requested IST date."""
         q = sa.select(runs)
         if run_id:
             q = q.where(runs.c.id == run_id)
@@ -390,8 +416,13 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
             q = q.where(runs.c.opened_at >= since)
         if not run_id and until is not None:
             q = q.where(runs.c.opened_at < until)
+        order = (runs.c.opened_at.desc(),)
+        if closed_on is not None:
+            midnight = datetime.combine(closed_on, datetime.min.time(), IST).astimezone(timezone.utc)
+            q = q.where(runs.c.closed_at >= midnight, runs.c.closed_at < midnight + timedelta(days=1))
+            order = (runs.c.closed_at.desc(), runs.c.id)
         with self.db.connect() as con:
-            rows = con.execute(q.order_by(runs.c.opened_at.desc()).limit(limit)).all()
+            rows = con.execute(q.order_by(*order).limit(limit)).all()
             ids = [r.id for r in rows]
             all_legs = con.execute(sa.select(legs).where(legs.c.run_id.in_(ids)).order_by(legs.c.entry_at, legs.c.option_type, legs.c.strike, legs.c.id)).all() if ids else []
         out = []
@@ -540,7 +571,7 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
                     regime=regime, segment=seg)
 
     def suggestions_for(self, run, analysis):
-        if run['status'] != 'OPEN':
+        if run['status'] != 'OPEN' or run['strategy'] == DLC:
             return []
         if run['strategy'] == DIAGONAL:
             return self.dd_suggestions(run)
@@ -548,8 +579,6 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
             strikes, atm, spot_q = self.chain(run['index_symbol'], run['expiry'])
         params = dict(DEFAULTS[run['index_symbol']], **{k: run['config'][k] for k in ('short_offset', 'wing_width') if run['config'].get(k)})
         items = suggestions(analysis.get('patterns', []), run['legs'], atm, spot_q['ltp'] if spot_q else None, sorted(strikes), params, run['config']['lots'])
-        if run['strategy'] == 'DYNAMIC_LEG_CUTTING' and run['config'].get('adjust_mode', 'MANUAL') != 'AUTO':
-            items = self.leg_suggestions(run) + items
         with self.market.lock:
             for s in items:
                 for it in s['items']:
@@ -618,7 +647,7 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
             s['avg_adjustments'] = round(s['adjustments'] / s['closed'], 2) if s['closed'] else None
         return out
 
-    def blockers(self):
+    def blockers(self, *, require_complete_pnl=False):
         m = self.market
         out = []
         if self.db is None:
@@ -633,8 +662,11 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
         if self.db is not None:
             if len(self.load_runs('OPEN', mode=self.mode)) >= self.max_open_runs:
                 out.append('MAX_OPEN_RUNS_REACHED')
-            if self.day_pnl()['breached']:
+            day = self.day_pnl()
+            if day['breached']:
                 out.append('DAILY_LOSS_LIMIT_REACHED')
+            if require_complete_pnl and not day['complete']:
+                out.append('DAILY_PNL_UNAVAILABLE')
         if self.mode == 'LIVE':
             out += [b for b in self.live_blockers() if b not in out]
         return out
@@ -779,11 +811,13 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
                 failed = [c for c in live['checks'] if not c['ok']]
                 raise ExecutionError('LIVE_CHECKS_FAILED', 409, dict(failed=failed))
             record.update(ip=live['ip']['current_ip'], available_rupees=live['funds'].get('available_rupees'))
-        if mode != self.mode and self.db is not None:
-            with self.db.begin() as con:
-                con.execute(mode_log.insert().values(id=str(uuid4()), at=self.market.clock(), mode=mode, record=record))
-        if mode != self.mode:
-            self.mode, self.mode_since = mode, self.market.clock()
+        with self.lock:
+            if mode != self.mode:
+                if self.db is not None:
+                    with self.db.begin() as con:
+                        con.execute(mode_log.insert().values(id=str(uuid4()), at=self.market.clock(), mode=mode, record=record))
+                self.mode, self.mode_since = mode, self.market.clock()
+                self.pbs_entry.proposals.clear()
         return self.settings()
 
     def mode_history(self, limit=20):
@@ -848,7 +882,19 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
     def event(self, con, run_id, kind, record, status=None, at=None):
         con.execute(events.insert().values(id=str(uuid4()), run_id=run_id, at=at or self.market.clock(), kind=kind, status=status, record=record))
 
-    def execute(self, strategy, index, expiry, lots, config, score=None):
+    def execute(self, strategy, index, expiry, lots, config, score=None, *, pbs_approval=None):
+        if strategy != PBS:
+            return self._execute(strategy, index, expiry, lots, config, score)
+        if index != 'NIFTY':
+            raise ExecutionError('PBS_NIFTY_ONLY', 422)
+        if config.get('adjust_mode', 'MANUAL') != 'MANUAL':
+            raise ExecutionError('PBS_MANUAL_ONLY', 422)
+        with self.lock:
+            approved = self.pbs_entry.proposals.pop(pbs_approval, None)
+            _, fills = self.pbs_entry.validate(approved, index, expiry, lots, config.get('max_loss'))
+            return self._execute(strategy, index, expiry, lots, config, score, adaptive=(approved, fills))
+
+    def _execute(self, strategy, index, expiry, lots, config, score=None, *, adaptive=None):
         if self.db is None:
             raise ExecutionError('EXECUTION_STORAGE_UNAVAILABLE', 503)
         if strategy not in STRATEGIES:
@@ -856,6 +902,8 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
         if self.tracked_info(index, expiry) is None:
             raise ExecutionError('EXPIRY_NOT_TRACKED', 422)
         mode = self.mode
+        if strategy == DLC:
+            config = dict(config, adjust_mode='MANUAL', patterns=[], max_loss=DLC_MAX_LOSS)
         if mode == 'LIVE' and config.get('adjust_mode') == 'AUTO' and not self.broker.full_auto:
             raise ExecutionError('LIVE_FULL_AUTO_DISABLED', 422, dict(hint='Use AUTO_CONFIRM, or set EXEC_LIVE_FULL_AUTO=true on the server'))
         blocked = self.blockers()
@@ -863,17 +911,20 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
             raise ExecutionError(blocked[0], 409, dict(blockers=blocked))
         params = dict(DEFAULTS[index], **{k: config[k] for k in ('short_offset', 'wing_width') if config.get(k)})
         with self.lock:
-            with self.market.lock:
-                strikes, atm, spot_q = self.chain(index, expiry)
-                if atm is None or not spot_q or spot_q['data_status'] != 'LIVE':
-                    raise ExecutionError('SPOT_NOT_LIVE', 409)
-                plan = leg_plan(strategy, atm, sorted(strikes), params)
-                if strategy == 'IRON_CONDOR' and config.get('strikes'):
-                    plan, bad = condor_check(config['strikes'], strikes)
-                    if bad:
-                        raise ExecutionError(bad, 422, dict(strikes=config['strikes']))
-                fills = [self._fill(index, expiry, a, k, s, lots) for a, k, s in plan]
-                spot = spot_q['ltp']
+            if adaptive:
+                _, fills = adaptive
+            else:
+                with self.market.lock:
+                    strikes, atm, spot_q = self.chain(index, expiry)
+                    if atm is None or not spot_q or spot_q['data_status'] != 'LIVE':
+                        raise ExecutionError('SPOT_NOT_LIVE', 409)
+                    plan = leg_plan(strategy, atm, sorted(strikes), params)
+                    if strategy == 'IRON_CONDOR' and config.get('strikes'):
+                        plan, bad = condor_check(config['strikes'], strikes)
+                        if bad:
+                            raise ExecutionError(bad, 422, dict(strikes=config['strikes']))
+                    fills = [self._fill(index, expiry, a, k, s, lots) for a, k, s in plan]
+                    spot = spot_q['ltp']
             run_id = str(uuid4())
             cfg = dict(config, lots=lots, short_offset=params['short_offset'], wing_width=params['wing_width'])
             status, alert = 'FILLED', None
@@ -889,6 +940,20 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
                 if aff['status'] != 'OK':
                     raise ExecutionError(aff['status'], 409, aff)
                 cfg['margin_at_entry'] = dict(required_rupees=aff['margin']['required_rupees'], available_rupees=aff['available_rupees'])
+            if adaptive:
+                approval, _ = adaptive
+                assessment, refreshed = self.pbs_entry.validate(approval, index, expiry, lots, cfg.get('max_loss'), final=True)
+                proposed = assessment['proposal']
+                spot, atm = proposed['entry_spot'], proposed['strike']
+                if mode == 'PAPER':
+                    fills = refreshed
+                else:
+                    # Keep the preflight limit as a minimum selling price.
+                    for original, fresh in zip(fills, refreshed):
+                        fresh['limit'] = max(original['limit'], fresh['limit'])
+                    fills = refreshed
+                cfg['pbs_entry_assessment'] = assessment
+            if mode == 'LIVE':
                 done = self._live(run_id, 'ENTRY', index, fills)
                 fills = [self._filled(f, r) for f, r in done if r and r['filled_quantity'] > 0]
                 if not fills:
@@ -909,6 +974,9 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
                 self.event(con, run_id, 'ENTRY', dict(message=('Real position opened at Kite' if mode == 'LIVE' else 'Paper position opened'), spot=spot, atm=atm, mode=mode,
                                                       fills=[dict(side=f['side'], tradingsymbol=f['tradingsymbol'], quantity=f['quantity'], price=f['price'], basis=f['basis']) for f in fills]),
                            status, now)
+                if adaptive:
+                    self.event(con, run_id, 'PBS_ENTRY_DECISION',
+                               dict(assessment=cfg['pbs_entry_assessment'], message='PBS entry approved and revalidated'), 'APPROVED', now)
                 if alert:
                     self.event(con, run_id, 'ALERT', alert, 'OPEN', now)
             self.refresh_tokens()
@@ -1013,6 +1081,14 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
             if run['status'] != 'OPEN':
                 raise ExecutionError('RUN_CLOSED', 409)
             live = run['mode'] == 'LIVE'
+            dynamic = run['strategy'] == 'DYNAMIC_LEG_CUTTING'
+            if dynamic and live:
+                with self.db.connect() as con:
+                    unresolved = con.scalar(sa.select(broker_orders.c.id).where(
+                        broker_orders.c.run_id == run_id, broker_orders.c.broker_order_id.is_not(None),
+                        broker_orders.c.status.not_in(TERMINAL)).limit(1))
+                if unresolved:
+                    raise ExecutionError('DLC_BROKER_ORDER_UNRESOLVED', 409)
             by_id = {l['id']: l for l in run['legs']}
             closes, opens = [], []
             with self.market.lock:
@@ -1048,6 +1124,20 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
             hedge_only = run['strategy'] == DIAGONAL and all(f['side'] == 'BUY' for f in opens)   # buying protection is always allowed
             if opens and not hedge_only and self.after(EXIT_SETTINGS['no_risk_after']):
                 raise ExecutionError('RISK_CUTOFF', 409, dict(hint='Nothing that adds risk after 2:45 PM; closing legs is still allowed'))
+            if dynamic:
+                reductions = {c['leg']['id']: c['quantity'] for c in closes}
+                remaining = [(l, l['quantity'] - reductions.get(l['id'], 0)) for l in run['legs']
+                             if l['status'] == 'OPEN' and l['quantity'] > reductions.get(l['id'], 0)]
+                flattening = not remaining and not opens
+                if run['config'].get('dlc_flatten_source') and not flattening:
+                    raise ExecutionError('DLC_EXIT_PENDING', 409)
+                if dlc_unpaired_short(remaining + [(f, f['quantity']) for f in opens]):
+                    if source.startswith('AUTO:') and not opens:
+                        return self.close(run_id, source)
+                    raise ExecutionError('DLC_UNPAIRED_SHORT', 409)
+                if live and flattening and not run['config'].get('dlc_flatten_source'):
+                    run['config']['dlc_flatten_source'] = source
+                    self._update_run_config(run_id, run['config'])
             status, alert = 'FILLED', None
             margin_after = None
             if not live:
@@ -1124,7 +1214,6 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
                                                    net_rupees=round(realized - paid, 2), source=source), 'FILLED', now)
         with self.db.begin() as con:  # a question about a position that no longer exists is withdrawn
             con.execute(events.update().where(events.c.run_id == run_id, events.c.kind == 'ACTION', events.c.status == 'PENDING').values(status='EXPIRED'))
-        self.cooldowns.pop(run_id, None)
         self.samples.pop(run_id, None)
         st = self.xstate.pop(run_id, None)
         if st is not None:
@@ -1218,7 +1307,9 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
             raise ExecutionError('INVALID_MODE', 422)
         with self.lock:
             run = self.run(run_id)
-            if adjust_mode != 'MANUAL' and run['strategy'] not in ('DYNAMIC_LEG_CUTTING', 'POINT_TRACKER'):
+            if run['strategy'] == DLC:
+                adjust_mode, patterns, max_loss = 'MANUAL', [], DLC_MAX_LOSS
+            if adjust_mode != 'MANUAL' and run['strategy'] != 'POINT_TRACKER':
                 raise ExecutionError('AUTO_ONLY_FOR_DYNAMIC_LEG_CUTTING', 422)
             if adjust_mode == 'AUTO' and run['mode'] == 'LIVE' and not self.broker.full_auto:
                 raise ExecutionError('LIVE_FULL_AUTO_DISABLED', 422, dict(hint='Use AUTO_CONFIRM, or set EXEC_LIVE_FULL_AUTO=true on the server'))
@@ -1238,6 +1329,8 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
             with self.db.connect() as con:
                 row = con.execute(sa.select(events).where(events.c.id == action_id, events.c.run_id == run_id, events.c.kind == 'ACTION')).first()
             if not row or row.status != 'PENDING':
+                raise ExecutionError('ACTION_NOT_PENDING', 409)
+            if self.run(run_id)['strategy'] == DLC:
                 raise ExecutionError('ACTION_NOT_PENDING', 409)
             status = 'REJECTED'
             if row.record.get('confirm_loss'):
@@ -1281,56 +1374,21 @@ class ExecutionService(DiagonalManager, ExitSupervisor):
                 con.execute(marks.insert().values(id=str(uuid4()), run_id=run['id'], minute=minute, segment=seg, record=record))
         except sa.exc.IntegrityError:
             pass
+        return v
 
     def supervise(self, run_id):
-        """Max-loss stop and automatic M5 adjustments (DYNAMIC_LEG_CUTTING in AUTO / AUTO_CONFIRM only)."""
+        """Run the configured max-loss stop for strategies with a configurable stop."""
         run = self.run(run_id)
-        if run['status'] != 'OPEN':
+        if run['status'] != 'OPEN' or run['strategy'] == DLC:
             return
         cfg, now = run['config'], self.market.clock()
-        mode = cfg.get('adjust_mode', 'MANUAL')
         pnl = self.view(run)['totals']['net_pnl_rupees']  # after charges paid and estimated exit charges
-        evs = self.events_for(run_id)
         if cfg.get('max_loss') and pnl is not None and pnl <= -float(cfg['max_loss']):
             # hard exit in every mode, even at a loss (plan v2)
             self.hard_close(run, 'STOP_LOSS', now, 'Net P&L %.0f reached the max loss %.0f' % (pnl, float(cfg['max_loss'])))
-            return
-        if mode == 'MANUAL' or run['strategy'] not in ('DYNAMIC_LEG_CUTTING',):
-            return
-        pending = [e for e in evs if e['kind'] == 'ACTION' and e['status'] == 'PENDING' and not e.get('confirm_loss') and not str(e.get('pattern', '')).startswith('LEG_')]
-        for e in pending:
-            if (now - stamp(e['at'])).total_seconds() > PENDING_SECONDS:
-                with self.db.begin() as con:
-                    con.execute(events.update().where(events.c.id == e['id']).values(status='EXPIRED'))
-                pending = [p for p in pending if p['id'] != e['id']]
-        applied = sum(1 for e in evs if e['kind'] == 'ADJUSTMENT' and str(e.get('source', '')).startswith('AUTO:') and not str(e.get('source', '')).startswith('AUTO:LEG_'))
-        if pending or applied >= int(cfg.get('max_adjustments', 3)):
-            return
-        analysis = self.analysis(run)
-        cool = self.cooldowns.setdefault(run_id, {})
-        pick = plan = None
-        for cand in auto_candidates(analysis.get('patterns', []), set(cfg.get('patterns') or PATTERNS), cool, time.monotonic(), int(cfg.get('cooldown_minutes', 30)) * 60):
-            plan = next((s for s in self.suggestions_for(run, dict(patterns=[cand])) if s['source'] == cand['pattern']), None)
-            if plan and self.after(EXIT_SETTINGS['no_risk_after']) and any(not it.get('close_leg_id') for it in plan['items']):
-                plan = None  # nothing that adds risk after 2:45 PM
-            if plan:  # a pattern with nothing to do (for example the losing leg is already at ATM) must not hide the next one
-                pick = cand
-                break
-        if not plan:
-            return
-        cool[pick['pattern']] = time.monotonic()
-        items = [{k: it[k] for k in ('close_leg_id', 'action', 'option_type', 'strike', 'lots') if k in it} for it in plan['items']]
-        record = dict(pattern=pick['pattern'], urgency=pick['urgency'], title=plan['title'], message='%s → %s' % (pick['pattern'], plan['title']),
-                      items=items, est_net_cash_rupees=plan.get('net_cash_rupees'))
-        if mode == 'AUTO':
-            with self.db.begin() as con:
-                self.event(con, run_id, 'ACTION', record, 'APPLIED')
-            self.apply(run_id, items, 'AUTO:' + pick['pattern'])
-        else:
-            with self.db.begin() as con:
-                self.event(con, run_id, 'ACTION', record, 'PENDING')
 
     def status(self):
         return dict(engine_version=ENGINE_VERSION, mode=self.mode, live_orders='ENABLED_ON_SERVER' if self.broker.enabled else 'DISABLED_ON_SERVER', open_tokens=len(self.open_tokens),
                     last_minute=iso(self.last_minute) if self.last_minute else None, error_code=self.error_code,
-                    daily_loss_limit=self.daily_loss_limit, max_open_runs=self.max_open_runs)
+                    daily_loss_limit=self.daily_loss_limit, max_open_runs=self.max_open_runs,
+                    square_off_worker_running=bool(self.square_off_worker and self.square_off_worker.is_alive()))

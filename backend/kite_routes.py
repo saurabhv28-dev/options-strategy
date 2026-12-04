@@ -1,5 +1,6 @@
 """Loopback browser boundary. Broker tokens never enter a JSON response."""
 import asyncio
+import os
 import secrets
 import time
 from datetime import date
@@ -9,6 +10,7 @@ from fastapi import HTTPException, Request, Query, WebSocket, WebSocketDisconnec
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from backend.kite_adapter import CALLBACK, UI
+from backend.recorder_credentials import publish_session
 
 Index=Literal['NIFTY','BANKNIFTY']
 ORIGINS={'http://localhost:5173','http://127.0.0.1:5173','http://127.0.0.1:8765','http://127.0.0.1:8000'}
@@ -118,6 +120,12 @@ def mount(app,service,benchmarks):
                 service.error_code='AUTH_CALLBACK_REJECTED'
                 service.event('AUTH_CALLBACK_REJECTED')
             elif service.authenticate(token):
+                path = os.environ.get('RECORDER_DESK_SESSION_FILE')
+                if path:
+                    try:
+                        publish_session(path, service.adapter, service.clock())
+                    except (OSError, ValueError):
+                        service.event('RECORDER_SESSION_HANDOFF_FAILED')
                 browser_sessions.clear()
                 sid=secrets.token_urlsafe(32)
                 browser_sessions[sid]=time.monotonic()+24*3600
