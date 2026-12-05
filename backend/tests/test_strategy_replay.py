@@ -125,3 +125,26 @@ def test_ranking_compares_only_common_completed_entries():
     rows, common = ranking(cases, keys, False)
     assert common == ['11:00']
     assert [(r['strategy'],r['net']) for r in rows] == [(STRADDLE,20),(PBS,20)]
+
+def test_native_pbs_replay_completes(archive_db, after_entry_cutoff):
+    """PBS NATIVE mode uses margin_preview which passes cache_key to the broker."""
+    add_packets(archive_db)
+    cfg = ReplaySettings(session=DAY, expiry=DAY, strategies=[PBS], entry_mode='NATIVE').model_dump(mode='json')
+    archive = Archive(archive_db, cfg, CALENDAR)
+    result = replay(archive, Event(), lambda _: None)
+    case = next(c for c in result['cases'] if c['strategy'] == PBS)
+    assert case['status'] in ('COMPLETED', 'NO_SIGNAL', 'DATA_GAP', 'OPEN_AT_END'), case
+
+
+def test_failed_job_stores_exception_type(archive_db, after_entry_cutoff, monkeypatch):
+    """The error field should contain the actual exception, not a generic message."""
+    def boom(*args, **kwargs):
+        raise ValueError('test sentinel error')
+    monkeypatch.setattr('backend.strategy_replay_routes.preflight', boom)
+    manager = ReplayJobs(archive_db, CALENDAR)
+    job = manager.submit_preflight(dict(config(PBS), entries=['15:13:03']))
+    manager.worker.join(10)
+    saved = manager.read(job['id'])
+    assert saved['status'] == 'FAILED'
+    assert 'ValueError' in saved['error']
+    assert 'test sentinel error' in saved['error']

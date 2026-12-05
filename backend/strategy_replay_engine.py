@@ -24,7 +24,7 @@ FILL_MODEL = 'Recorded bid/ask at the touch; queue position, liquidity and broke
 
 
 class ResearchBroker(LiveBroker):
-    def paper_affordability(self, orders, available):
+    def paper_affordability(self, orders, available, cache_key=None):
         return dict(status='OK', margin=dict(status='OK', required_rupees=0), available_rupees=available)
 
     def place(self, *args, **kwargs):

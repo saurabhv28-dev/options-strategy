@@ -171,9 +171,10 @@ class ReplayJobs:
                 self.write(job_id, status=status, **output)
         except ReplayDataError as exc:
             self.write(job_id, status='BLOCKED', error=str(exc))
-        except Exception:
+        except Exception as exc:
             logger.exception('Strategy replay job %s failed', job_id)
-            self.write(job_id, status='FAILED', error='Replay could not complete. Check the API log.')
+            message = f'{type(exc).__name__}: {exc}'
+            self.write(job_id, status='FAILED', error=message[:200])
         finally:
             with self.lock:
                 self.active_id, self.cancel_event, self.progress = None, None, None
